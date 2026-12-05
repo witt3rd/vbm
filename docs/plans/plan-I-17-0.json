@@ -1,0 +1,146 @@
+{
+  "initiative_id": "e779b7a5-d044-4733-8872-6142067c9d8e",
+  "initiative_slug": "I-17",
+  "assessment": {
+    "current_state": "scripts/score Part 2 is landed and Tier 1 (16 scripts, 521 cases) is green; all 17 lib/vbm-* directories have card.toml, VERSION, and deps, but none has [scores] or a per-library score command yet, and 0 of 17 Lean libraries use Lean 4.35.0 module/@[expose] public section. registry/ holds 8 planned/external TOMLs and legacy vbm-json/vbm-sse score cards; lib/*/.land/pins.lock is currently empty across all 17 libraries.",
+    "rationale": "Execute docs/PLAN.md strictly in priority order as small (~150-line), file-disjoint, single-outcome items so workers can land concurrently without touching shared generated files. Priority 1 (scripts/score Part 3 + card scoring + README regen) unblocks #6 and completes library scoring before registry/process hygiene (#1/#2/#3) and Lean 4.35.0 module hygiene.",
+    "priorities": "Wave 1: Priority 1 (scripts/score --write and batch scoring for all 17 lib/vbm-* libraries, README/table check, close #6) and Priority 2 (#1 depends_on/pins.lock gate, #2 https lock URL verification, #3 reconcile negative self-test docs vs DECISIONS 19-20). Wave 2 (gated on Priority 1 & 2): Priority 3 Lean 4.35.0 module + @[expose] public section opt-in starting with leaf/high-fan-in foundations (vbm-simd, vbm-work, vbm-json, vbm-llm) and Priority 4 next ROADMAP library vbm-rt maturation.",
+    "risks": "1) Running lake env lean --run on all 17 libraries in one item would exceed the 45-min / 150-line budget, so scripts/score --write must be split from per-library card updates. 2) Editing lib/vbm-simd before its consumers (vbm-json, vbm-sse) are scored or without checking lake build could break downstream module imports, so Priority 3 is sequenced after Priority 1 and ordered bottom-up by deps. 3) Worker sandboxes are offline, so mise exec -- fails if mise tries to fetch missing aqua tools; workers should run scripts/tier1.sh directly or use preinstalled toolchain binaries."
+  },
+  "items": [
+    {
+      "slug": "score-part3-write-and-cards",
+      "title": "Priority 1a: Add --write to scripts/score and update docs/scoring.md Part 3",
+      "files": [
+        "scripts/score",
+        "scripts/test_score.sh",
+        "docs/scoring.md"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "score-all-17-libs-and-readme",
+      "title": "Priority 1b: Score all 17 lib/vbm-* cards, emit manifests/cards, regen README (closes #6)",
+      "files": [
+        "lib/vbm-areas/card.toml",
+        "lib/vbm-context/card.toml",
+        "lib/vbm-decision/card.toml",
+        "lib/vbm-dispatcher/card.toml",
+        "lib/vbm-forecast/card.toml",
+        "lib/vbm-journal/card.toml",
+        "lib/vbm-json/card.toml",
+        "lib/vbm-llm/card.toml",
+        "lib/vbm-memory/card.toml",
+        "lib/vbm-orchestrator/card.toml",
+        "lib/vbm-prob/card.toml",
+        "lib/vbm-rng/card.toml",
+        "lib/vbm-rt/card.toml",
+        "lib/vbm-scoreboard/card.toml",
+        "lib/vbm-simd/card.toml",
+        "lib/vbm-sse/card.toml",
+        "lib/vbm-work/card.toml",
+        "README.md"
+      ],
+      "deps": [
+        "score-part3-write-and-cards"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "registry-depends-on-gate",
+      "title": "Priority 2 (#1): Gate depends_on against .land/pins.lock in registry-validate & test_registry.sh",
+      "files": [
+        "scorecard/registry-validate",
+        "scripts/test_registry.sh"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "registry-https-lock-urls",
+      "title": "Priority 2 (#2): Verify & enforce https lock URLs for vbm-json, vbm-sse, vbm-llm releases",
+      "files": [
+        "scorecard/scorecard_pins.py",
+        "scripts/test_pins.sh"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "reconcile-selftest-docs-decisions",
+      "title": "Priority 2 (#3): Reconcile negative self-test guidelines/skills with DECISIONS 19-20",
+      "files": [
+        "guidelines/gates-need-negative-self-tests.md",
+        "guidelines/fast-gate-small-changes.md",
+        "skills/prove-and-gate/SKILL.md"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-simd",
+      "title": "Priority 3a: Opt lib/vbm-simd into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/"
+      ],
+      "deps": [
+        "score-all-17-libs-and-readme"
+      ],
+      "priority": 2
+    },
+    {
+      "slug": "lean435-module-vbm-work",
+      "title": "Priority 3b: Opt lib/vbm-work into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-work/VbmWork.lean",
+        "lib/vbm-work/VbmWork/"
+      ],
+      "deps": [
+        "score-all-17-libs-and-readme"
+      ],
+      "priority": 2
+    },
+    {
+      "slug": "lean435-module-vbm-json",
+      "title": "Priority 3c: Opt lib/vbm-json into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJson.lean",
+        "lib/vbm-json/LeanJson/",
+        "lib/vbm-json/LeanJsonSimd/"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 2
+    },
+    {
+      "slug": "lean435-module-vbm-llm",
+      "title": "Priority 3d: Opt lib/vbm-llm into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm.lean",
+        "lib/vbm-llm/VbmLlm/"
+      ],
+      "deps": [
+        "lean435-module-vbm-json"
+      ],
+      "priority": 2
+    },
+    {
+      "slug": "vbm-rt-abi-header-maturation",
+      "title": "Priority 4: Mature lib/vbm-rt freestanding C/WASM runtime shim & ABI generators",
+      "files": [
+        "lib/vbm-rt/scripts/",
+        "lib/vbm-rt/tests/",
+        "lib/vbm-rt/README.md"
+      ],
+      "deps": [
+        "score-all-17-libs-and-readme",
+        "registry-depends-on-gate",
+        "reconcile-selftest-docs-decisions"
+      ],
+      "priority": 3
+    }
+  ]
+}
