@@ -1,7 +1,11 @@
-import VbmForecast.Rep
+module
+
+public import VbmForecast.Rep
 /-! # S3: ordered rules (ranked probability, pinball, interval)
 
 Exact fixed-point scores over a scale `s` (`docs/spec.md`, section 3.4). The ranked probability score is stated through its binary threshold events (`obs ≤ vals_j` against the cumulative `F_j`); the interval score is stated directly and the proofs show it is twice the sum of two pinball scores. RPS and Brier units are `1/s^2`; pinball and interval units are `1/s` times the observation unit. Every claim is exact: no epsilon. -/
+@[expose] public section
+
 namespace VbmForecast
 
 /-- Running sums of `ps` from the accumulator `acc`: `acc + p₀, acc + p₀ + p₁, ...`. -/
@@ -59,3 +63,5 @@ def intervalScoreV (s : Scale) (e : IntervalEvent) : Except Refusal Int := do
 def intervalTotal (s : Scale) (es : List IntervalEvent) : Int := sumInt (es.map (intervalScore s))
 
 end VbmForecast
+
+end

@@ -1,7 +1,11 @@
-import VbmForecast.Rep
+module
+
+public import VbmForecast.Rep
 /-! # S6: comparison, bootstrap, minimum sample and verdict
 
 Two forecasters scored on the same events (`docs/spec.md`, sections 5 and 6). The comparison consumes per-event losses, so it is independent of every rule. The paired differences, the bootstrap resample sums (driven by draws that are an INPUT, a plain `List Nat`: no generator is imported), the exact order-statistic interval `ci`, the minimum-sample rule and the verdict. A NEGATIVE difference means A has the lower loss. -/
+@[expose] public section
+
 namespace VbmForecast
 
 /-- The verdict: a conclusion, or a typed "not answerable from this evidence" below the minimum sample. -/
@@ -85,3 +89,5 @@ def compareForecasters (lim : Limits) (s t R : Nat) (a b : List Int) (draws : Li
           | .ok c => .ok (verdict lim d.length (diffSum d) c, m, some c)
 
 end VbmForecast
+
+end

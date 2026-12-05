@@ -1,7 +1,11 @@
-import VbmForecast.Rep
+module
+
+public import VbmForecast.Rep
 /-! # S5: calibration
 
 Reliability bins, the reliability table, the calibration error and calibration in the large (`docs/spec.md`, section 4). All counts are exact `Nat`; all rates are unreduced `Ratio`s. Bin `j` is `[e_j, e_{j+1})`, the last bin also contains `s`. -/
+@[expose] public section
+
 namespace VbmForecast
 
 /-- The bin search from bin index `j` over the upper edges `ups`: the first bin whose upper edge is above `p`; the last bin also takes `p` equal to its upper edge. -/
@@ -95,3 +99,5 @@ def citl (s : Scale) (lim : Limits) (es : List BinaryEvent) : Except Refusal (Ra
   pure (m, o, g)
 
 end VbmForecast
+
+end

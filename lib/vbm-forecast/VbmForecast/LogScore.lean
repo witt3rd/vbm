@@ -1,7 +1,11 @@
-import VbmForecast.Rep
+module
+
+public import VbmForecast.Rep
 /-! # S4: the logarithmic score
 
 Two tools (`docs/spec.md`, section 3.2). (A) The exact comparison of two forecasters on the same events, with no logarithm: the forecaster whose realised-outcome probabilities have the larger product has the strictly lower total log loss. (B) `log2Enclosure`: integers `(lo, hi)` with `lo ≤ 2^F * log2 (num / den) ≤ hi` and `hi - lo ≤ 2`, the claim being the exact power relation `Log2Lower` / `Log2Upper` (no logarithm function exists in `Init`). Base 2, units of `2^-F` bits. -/
+@[expose] public section
+
 namespace VbmForecast
 
 /-! ## (A) The exact comparison -/
@@ -89,3 +93,5 @@ def log2EnclosureV (lim : Limits) (num den F : Nat) : Except Refusal (Int × Int
   if lim.logBits < F then .error (.tooMany limitLogBits F lim.logBits) else log2Enclosure num den F
 
 end VbmForecast
+
+end

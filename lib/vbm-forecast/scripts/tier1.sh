@@ -27,13 +27,13 @@ echo "-- a comment that says sorry" > "$st"; [ -n "$(forbidden "$st")" ] || { ec
 echo "tier1: forbidden-constructs scan: negative self-tests ok (each forbidden word is flagged, the tier1-allow marker is honoured)"
 
 # 1a. VbmForecast/ imports Init (implicitly) and other VbmForecast modules only: no Std, no Lean, no VbmForecastProofs, no `prelude`.
-bad_imports() { grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' "$@" | grep -vE ':[0-9]+:import VbmForecast(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true; }
+bad_imports() { grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' "$@" | grep -vE ':[0-9]+:(public[[:space:]]+)?import VbmForecast(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true; }
 bad=$(bad_imports $(find VbmForecast -name '*.lean') VbmForecast.lean)
 if [ -n "$bad" ]; then echo "tier1: VbmForecast may import only VbmForecast modules (Init is implicit):" >&2; echo "$bad" >&2; exit 1; fi
 for imp in 'import Lean' 'import Std.Data.HashMap' 'import VbmForecastProofs.State' 'prelude' 'public import Lean.Data.Json' 'import VbmForecastX'; do
   printf '%s\n' "$imp" > "$st"; [ -n "$(bad_imports "$st")" ] || { echo "tier1: the import scan does not flag: $imp" >&2; exit 1; }
 done
-printf 'import VbmForecast.State\n' > "$st"; [ -z "$(bad_imports "$st")" ] || { echo "tier1: the import scan flags an allowed import" >&2; exit 1; }
+printf 'import VbmForecast.State\npublic import VbmForecast.State\n' > "$st"; [ -z "$(bad_imports "$st")" ] || { echo "tier1: the import scan flags an allowed import" >&2; exit 1; }
 echo "tier1: import scan: negative self-tests ok (each import outside Init and VbmForecast is flagged)"
 
 scripts/lint-pipefail.sh   # a producer piped into an early-exiting consumer is flaky by construction; the lint has a negative self-test

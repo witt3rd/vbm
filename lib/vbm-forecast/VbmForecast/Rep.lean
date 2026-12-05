@@ -1,6 +1,10 @@
+module
+
 /-! # S1: representation, refusals, limits and validation
 
 Fixed-point probabilities over a scale, unreduced exact ratios, the typed refusals, the named limits, the raw input structures and the validators (`docs/spec.md`, sections 1, 2 and 7). Every validator is total and returns `Except Refusal Unit`: a refusal is a value, never a default. -/
+@[expose] public section
+
 namespace VbmForecast
 
 /-- The probability scale `s`; a probability is a numerator over `s`. It must be positive (`checkScale`). -/
@@ -223,3 +227,5 @@ def validateInterval (s : Scale) (e : IntervalEvent) : Except Refusal Unit := do
   checkInterval e.lo e.hi
 
 end VbmForecast
+
+end

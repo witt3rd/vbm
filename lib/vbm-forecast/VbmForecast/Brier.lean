@@ -1,7 +1,11 @@
-import VbmForecast.Rep
+module
+
+public import VbmForecast.Rep
 /-! # S2: the Brier score, binary and categorical
 
 Exact fixed-point Brier scores over a scale `s` (`docs/spec.md`, section 3.1): the score of one event, the validated entry points, the total over a sample, the mean as an unreduced `Ratio`, and the expectation under a true distribution (the quantity whose minimum is the propriety statement). Units `1 / s^2`. Every claim is exact: no epsilon. -/
+@[expose] public section
+
 namespace VbmForecast
 
 /-- The Brier score of one binary event: `(p - y*s)^2` with `y = 1` if `hit`, else `0`. Units `1/s^2`. -/
@@ -59,3 +63,5 @@ def sqDist : List Int → List Int → Int
   | _, _ => 0
 
 end VbmForecast
+
+end
