@@ -1,9 +1,13 @@
-import VbmContext.State
-import VbmContext.Excerpt
+module
+
+public import VbmContext.State
+public import VbmContext.Excerpt
 /-! Old-block elision: bulky blocks that are old are replaced, in one batch, by a one-line placeholder that names the tool and the handle under which the whole text is kept. The decision is made from block sizes and
 recency against the fixed budget `keepTurns` and from nothing else: no window, no token limit of a model. Every block is kept (so roles and call order survive); the first block (the task) and the latest `keepTurns` turns are never
 edited; a block already elided is never elided again; the change is a cache break and is counted: the epoch rises by one exactly when the context changed. A turn starts at an assistant block and runs to the next one. -/
 namespace VbmContext
+
+@[expose] public section
 
 inductive Role | user | assistant
   deriving DecidableEq
@@ -72,5 +76,7 @@ def Ctx.elide (c : Ctx) : Ctx :=
 
 /-- Admit a new block at the end: an append is not a break (the earlier bytes are as they were). -/
 def Ctx.push (c : Ctx) (b : Block) : Ctx := ⟨c.blocks ++ [b], c.epoch⟩
+
+end
 
 end VbmContext

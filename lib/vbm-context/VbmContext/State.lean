@@ -1,6 +1,10 @@
+module
+
 /-! The typed state of an agent step: a compact, typed record that replaces the transcript, the typed patches a model may write
 back, and a total, deterministic compaction. Pure data and total functions over `Init` only; the claims are in `VbmContextProofs`. -/
 namespace VbmContext
+
+@[expose] public section
 
 /-- Where a fact came from: the index of the journal record (the full history stays in the journal, so it stays retrievable). -/
 abbrev Handle := Nat
@@ -70,5 +74,7 @@ def step {Obs Act : Type} (M : Model Obs Act) (n : Nat) (s : State) (o : Obs) : 
 
 /-- Count of items, standing in for a token estimate (a real one is a byte count over a rendering). -/
 def State.size (s : State) : Nat := s.plan.length + s.facts.length + s.open_.length + s.work.length
+
+end
 
 end VbmContext

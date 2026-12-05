@@ -1,9 +1,13 @@
-import VbmContext.State
-import VbmContext.Budget
+module
+
+public import VbmContext.State
+public import VbmContext.Budget
 /-! The excerpt (the pointer spill): a text bound for the context that is over its budget is shown as its head and its tail with a note that says which tool produced it, how much was omitted and under which
 handle the whole text is kept. A text within the budget is shown whole. The function is pure and the whole text is the caller's to keep (writing it is I/O, not here): the excerpt is a VIEW and nothing is
 capped in what is stored. Sizes are UTF-8 bytes; head and tail are whole characters. The budget is a number the caller passes (the fixed `excerptBytes` unless a tool brings its own): no window is read. -/
 namespace VbmContext
+
+@[expose] public section
 
 /-- UTF-8 bytes of a text given as characters. -/
 def bytesOf (cs : List Char) : Nat := (cs.map Char.utf8Size).sum
@@ -40,5 +44,7 @@ def excerpt (tool : String) (budget : Nat) (h : Handle) (out : String) : String 
 
 /-- The excerpt of a tool result at its admission under the fixed budget. -/
 def toolExcerpt (tool : String) (h : Handle) (out : String) : String := excerpt tool excerptBytes h out
+
+end
 
 end VbmContext

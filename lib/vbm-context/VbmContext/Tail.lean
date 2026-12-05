@@ -1,8 +1,12 @@
+module
+
 /-! The ephemeral tail: what is true right now about the machine, written onto the end of ONE request by the agent core and thrown away.
 A tail is configured as data (`EphemeralSpec`: ordered named slots, each with a byte cap, and a total cap) and is a pure function of that configuration and
 a trusted view of the machine (`V`). It takes no history and no model text as input, so it can neither be forged nor retained; every slot text passes an opaque redaction hook.
 Slots over their own cap, and every slot that does not fit the total cap, are DROPPED and NAMED (a typed marker): nothing is cut silently. What a slot says is the caller's (`render`). -/
 namespace VbmContext
+
+@[expose] public section
 
 /-- A named slot with the byte cap of its rendered text. `N` is the caller's closed alphabet of slot names. -/
 structure Slot (N : Type) where
@@ -43,5 +47,7 @@ def Tail.marker {N : Type} (nameStr : N → String) (t : Tail N) : Option String
 
 /-- The segments of the request's last part: the shown texts, then the marker. -/
 def Tail.segments {N : Type} (nameStr : N → String) (t : Tail N) : List String := t.pieces ++ (t.marker nameStr).toList
+
+end
 
 end VbmContext

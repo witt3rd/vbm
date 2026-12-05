@@ -1,7 +1,11 @@
-import VbmContext.Prompt
+module
+
+public import VbmContext.Prompt
 /-! The request of one call and the history it comes from: the history exactly as it is, then the tail. The history of the next call is this history plus the reply plus the observation, and the function
 that makes it has NO argument for the tail, so a tail can never be retained. The layers of a full request, in order: primary prompt, workspace, typed state, last observation, ephemeral tail. -/
 namespace VbmContext
+
+@[expose] public section
 
 /-- The request of one call: the history, then the tail's segments (the render equation: nothing before, between or inside the history). -/
 def request (history tail : List String) : List String := history ++ tail
@@ -21,5 +25,7 @@ def historyOf (h0 : List String) (cs : List Call) : List String := cs.foldl (fun
 /-- A full request: the primary prompt, the workspace layer, the rendered typed state, the last observation, then the tail. -/
 def fullRequest (p : PrimaryPrompt) (workspace state : List String) (obs : String) (tail : List String) : List String :=
   context p workspace (state ++ [obs]) ++ tail
+
+end
 
 end VbmContext
