@@ -1,8 +1,13 @@
-import VbmProb.Refusal
+module
+
+public import VbmProb.Refusal
+
 /-! # Apportionment: the largest-remainder method over natural numbers
 
 `apportion n ws` splits `n` units in proportion to the weights `ws`: each index gets the floor of its exact share, and the units left over go one each to the indices with the largest remainders, the EARLIEST index first among equal remainders (`docs/spec.md`, "Fixed point"). Integers only, total, and the only refusal is a total weight of 0. The scale is passed as its unit count (`Scale.n`), so this module needs no `Prob` and no `Scale`. -/
 namespace VbmProb
+
+@[expose] public section
 
 namespace Apportion
 
@@ -35,5 +40,7 @@ Refuses `zeroTotalWeight` when every weight is 0 (or there are none). -/
 def apportion (n : Nat) (ws : List Nat) : Except Refusal (List Nat) :=
   if ws.sum = 0 then .error .zeroTotalWeight
   else .ok (Apportion.units n ws)
+
+end
 
 end VbmProb

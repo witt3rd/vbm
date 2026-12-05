@@ -1,10 +1,16 @@
-import VbmProb.Scaled
-import VbmProb.Apportion
-import VbmProb.Dist.Normalize
+module
+
+public import VbmProb.Scaled
+public import VbmProb.Apportion
+public import VbmProb.Dist.Normalize
+
 /-! # Distributions at a fixed-point scale: `Dist.toScaled`, `Dist.ofScaled`
 
 `toScaled` turns a distribution into whole numbers of units that sum to the scale: the `Rat` probabilities are brought to a common denominator `D` (the least common multiple of the denominators), the numerators `pᵢ·D` are naturals that sum to `D`, and `Apportion.units` (largest remainder) shares the scale among them; the keys are kept, in order, and weights of 0 are kept. `ofScaled` reads such weights back, exactly: they must sum to the scale and have strictly increasing keys; the probability at a key is `w / n` (`docs/spec.md`, "Distribution"). The properties FX13 and FX14 are proved in `VbmProbProofs.Dist.Scaled`. -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -29,4 +35,7 @@ def ofScaled (lim : Limits) (sc : Scale) (ws : List (α × Nat)) : Except Refusa
   | none => normalize lim (ws.map (fun a => (a.1, (a.2 : Rat))))
 
 end Dist
+
+end
+
 end VbmProb

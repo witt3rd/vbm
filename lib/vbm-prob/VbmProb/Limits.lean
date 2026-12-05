@@ -1,7 +1,11 @@
+module
+
 /-! # Named limits, the size of a number, and the key carrier
 
 The limits that protect the machine (`docs/spec.md`, "Named limits"): each is a field and a parameter of the entry points that take external data, never a hidden constant. `Rat.bits` measures an input number against `maxBits`. `Key` is the carrier of atom keys: a strict total order with a decidable `<`, with instances for `Nat`, `Int` and `Rat`. -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- The bounds a caller states for external data. -/
 structure Limits where
@@ -70,5 +74,7 @@ instance : Key Rat where
     | inr h => cases Rat.le_iff_lt_or_eq.mp h with
       | inl h => exact .inr (.inr h)
       | inr h => exact .inr (.inl h.symm)
+
+end
 
 end VbmProb

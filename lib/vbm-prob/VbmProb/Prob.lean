@@ -1,8 +1,13 @@
-import VbmProb.Refusal
+module
+
+public import VbmProb.Refusal
+
 /-! # Probability
 
 A probability is an exact `Rat` in [0, 1], valid by construction (`docs/spec.md`, "Probability"). Core's `Rat` is the value; this file adds only the refinement and its operations. -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- A probability: an exact rational in the closed interval from 0 to 1. -/
 structure Prob where
@@ -65,4 +70,7 @@ def add (p q : Prob) : Except Refusal Prob :=
   else .error (.sumExceedsOne (p.val + q.val))
 
 end Prob
+
+end
+
 end VbmProb

@@ -1,9 +1,15 @@
-import VbmProb.Dist.Query
-import VbmProb.Dist.Normalize
+module
+
+public import VbmProb.Dist.Query
+public import VbmProb.Dist.Normalize
+
 /-! # Mixing two distributions: `mixture`
 
 The convex combination of two distributions (`docs/spec.md`, `Dist.mixture`): weight `1 - lam` on `a` and `lam` on `b`. The two atom lists are merged by key into rows holding the probability each side gives that key (0 when the key is absent from a side); the merge is structural recursion on a fuel equal to the total number of atoms, so it is evaluated by the kernel. Each row's weight is `(1 - lam)·pa + lam·pb`; rows of weight 0 are dropped. The refusals come in the stated order: `numberTooLarge` for the weight, then `tooManyAtoms` for the union of the supports. The properties (DS11 to DS14) are proved in `VbmProbProofs.Dist.Mixture`. -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Dist
 
 /-- The sorted merge of two atom lists with strictly increasing keys, by fuel: a row is a key with the probability
@@ -48,4 +54,7 @@ def mixture {α : Type} [Key α] (lim : Limits) (lam : Prob) (a b : Dist α) : E
   else mixCore lam a b
 
 end Dist
+
+end
+
 end VbmProb

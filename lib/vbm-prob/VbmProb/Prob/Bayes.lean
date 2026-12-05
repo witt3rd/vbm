@@ -1,8 +1,14 @@
-import VbmProb.Prob
+module
+
+public import VbmProb.Prob
+
 /-! # Bayes' rule and conditional probability
 
 The total probability of the evidence, the posterior of a hypothesis, and `P(A|B)`, each an exact `Rat` quotient that is a probability by construction (`docs/spec.md`, "Probability"). -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Prob
 
 /-- A product of two probabilities is at most its left factor (on the values). -/
@@ -49,4 +55,7 @@ def conditional (joint marginal : Prob) : Except Refusal Prob :=
   else .ok (ratio joint marginal (Rat.not_lt.mp h1) h0)
 
 end Prob
+
+end
+
 end VbmProb

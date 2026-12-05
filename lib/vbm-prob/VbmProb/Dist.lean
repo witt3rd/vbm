@@ -1,9 +1,14 @@
-import VbmProb.Prob
-import VbmProb.Limits
+module
+
+public import VbmProb.Prob
+public import VbmProb.Limits
+
 /-! # Finite distributions: `Dist`, `make`, `point`
 
 A finite distribution over an ordered carrier (`docs/spec.md`, "Distribution"): the atoms have strictly increasing keys, every probability is positive (a zero atom is not stored), and the probabilities sum to exactly 1. Two distributions are equal exactly when their atom lists are (`Dist.ext`). `make` checks external atoms in the stated order and refuses with the first offence; the properties (DS1 to DS3) are proved in `VbmProbProofs.Dist`. -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- A finite distribution: atoms with strictly increasing keys, positive probabilities, summing to exactly 1. -/
 structure Dist (α : Type) [Key α] where
@@ -81,4 +86,7 @@ def make (lim : Limits) (atoms : List (α × Prob)) : Except Refusal (Dist α) :
       | none => .error (.atomSumNotOne (atoms.map (·.2.val)).sum)
 
 end Dist
+
+end
+
 end VbmProb

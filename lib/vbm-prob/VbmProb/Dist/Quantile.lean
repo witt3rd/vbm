@@ -1,8 +1,14 @@
-import VbmProb.Dist.Query
+module
+
+public import VbmProb.Dist.Query
+
 /-! # The quantile of a distribution
 
 `quantile d q` is the smallest key `k` of the support with `q ≤ cdf d k`, for a level `q` in (0, 1] (`docs/spec.md`, "Queries"); a level outside that range is refused with a typed value. The properties (DS8, DS9) are proved in `VbmProbProofs.Dist.Quantile`. -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -17,4 +23,7 @@ def quantile (d : Dist α) (q : Rat) : Except Refusal α :=
     | none => .error (.levelAboveOne q)
 
 end Dist
+
+end
+
 end VbmProb

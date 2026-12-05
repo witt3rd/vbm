@@ -1,9 +1,14 @@
-import VbmProb.Prob
-import VbmProb.Limits
+module
+
+public import VbmProb.Prob
+public import VbmProb.Limits
+
 /-! # Fixed point: scales, and probabilities as whole numbers of units
 
 A `Scale` is a positive number of units in a whole. `toScaled` rounds a probability to the nearest unit (ties up) in integers only; `ofScaled` is exact (`docs/spec.md`, "Fixed point"). -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- A fixed-point scale: the number of units in a whole, never 0. -/
 structure Scale where
@@ -47,5 +52,7 @@ def ofScaledInt (sc : Scale) (k : Int) : Except Refusal Prob :=
   if k < 0 then .error (.belowZero ((k : Rat) / (sc.n : Rat)))
   else if (sc.n : Int) < k then .error (.aboveOne ((k : Rat) / (sc.n : Rat)))
   else ofScaled sc k.toNat
+
+end
 
 end VbmProb

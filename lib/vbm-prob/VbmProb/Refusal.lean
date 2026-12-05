@@ -1,7 +1,11 @@
+module
+
 /-! # The typed refusal
 
 The one inductive every fallible function of the library returns on failure: a constructor per way to refuse, never a default value (`docs/spec.md`, "Typed refusals"). Positions are 0-based indices of the FIRST offending element. -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- Why a function refused its input. Every constructor is a way to refuse; none is a default. -/
 inductive Refusal where
@@ -50,5 +54,7 @@ inductive Refusal where
   /-- Conditioning on an event of probability 0. -/
   | nullEvent
   deriving DecidableEq, Repr
+
+end
 
 end VbmProb

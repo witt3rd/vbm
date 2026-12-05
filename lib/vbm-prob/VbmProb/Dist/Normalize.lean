@@ -1,9 +1,15 @@
-import VbmProb.Dist
-import VbmProb.Dist.Canon
+module
+
+public import VbmProb.Dist
+public import VbmProb.Dist.Canon
+
 /-! # Normalising weights: `normalize`
 
 A distribution from non-negative weights in any order and with repeated keys (`docs/spec.md`, `Dist.normalize`). The refusals come in the stated order (`tooManyAtoms`, `numberTooLarge i`, `negativeWeight i`); then the weights are put through `canon` (sorted by key, equal keys merged), zero weights are dropped, and each remaining atom gets `w / W`, exactly. The property DS5 is proved in `VbmProbProofs.Dist.Normalize`. -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Dist
 
 /-- A rational as a probability when it lies in [0, 1] (the other case is never met by `normalize`, which proves it). -/
@@ -39,4 +45,7 @@ def normalize {α : Type} [Key α] (lim : Limits) (ws : List (α × Rat)) : Exce
     | none => normCore ws
 
 end Dist
+
+end
+
 end VbmProb

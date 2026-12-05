@@ -1,8 +1,14 @@
-import VbmProb.Dist
+module
+
+public import VbmProb.Dist
+
 /-! # Queries on a distribution: `mass`, `expect`, `mean`, `cdf`
 
 The probability of an event, the expectation of a rational-valued function, the mean over a rational carrier, and the cumulative distribution (`docs/spec.md`, "Queries"). All sums are exact `Rat` sums over the atom list in order. The properties (DS6, DS7, DS10) are proved in `VbmProbProofs.Dist.Query`. -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -55,4 +61,7 @@ def mean (d : Dist Rat) : Rat := d.expect id
 def cdf (d : Dist α) (x : α) : Prob := d.mass (fun a => !decide (x < a))
 
 end Dist
+
+end
+
 end VbmProb

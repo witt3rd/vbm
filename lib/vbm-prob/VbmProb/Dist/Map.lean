@@ -1,9 +1,15 @@
-import VbmProb.Dist.Query
-import VbmProb.Dist.Normalize
+module
+
+public import VbmProb.Dist.Query
+public import VbmProb.Dist.Normalize
+
 /-! # Pushing a distribution forward: `map`, `mapMono`, `shift`
 
 The pushforward of a distribution along a function (`docs/spec.md`, `Dist.map`): the atoms `(f aᵢ, pᵢ)` are put through `canon` (sorted by image, equal images merged by adding their probabilities) and kept as a distribution; `mapMono` is the same for a strictly increasing `f`, with no sort and no merge; `shift` adds a constant to every key. The properties (DS15, DS16) are proved in `VbmProbProofs.Dist.Map`. -/
 namespace VbmProb
+
+@[expose] public section
+
 namespace Dist
 
 variable {α β : Type} [Key α] [Key β]
@@ -78,4 +84,7 @@ def shift {γ : Type} [Key γ] [AddKey γ] (c : γ) (d : Dist γ) : Dist γ :=
   mapMono (fun a => a + c) (fun _ _ h => AddKey.add_lt_add_right h c) d
 
 end Dist
+
+end
+
 end VbmProb
