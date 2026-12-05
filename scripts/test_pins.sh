@@ -40,6 +40,11 @@ mk rogue v1.0.2; want rogue "is not accepted.*(does not verify|not signed)"
 mk unlocked; mkdir -p "$T/unlocked/vendor/liby"; echo y > "$T/unlocked/vendor/liby/f"; want unlocked "not exactly their lock"
 mk url; want url "allowlisted" nonlocal
 mk https v1.0.0 "$REV" "$HASH" https://example.org/evil/libx; want https "allowlisted" nonlocal
+mk sshgit v1.0.0 "$REV" "$HASH" git@github.com:witt3rd/vbm-simd.git; want sshgit "ssh address.*https://"
+mk sshurl v1.0.0 "$REV" "$HASH" ssh://git@github.com/witt3rd/vbm-simd.git; want sshurl "ssh address.*https://"
+mk httpurl v1.0.0 "$REV" "$HASH" http://github.com/witt3rd/vbm-simd.git; want httpurl "allowlisted.*https://" nonlocal
+mk subtree; printf 'libx https://github.com/witt3rd/vbm-land.git libx/v1.0.0 %s lib/libx %s root\n' "$REV" "$HASH" > "$T/subtree/.land/pins.lock"; want subtree "allowlisted|not accepted" nonlocal
+mk subtree_ssh; printf 'libx git@github.com:witt3rd/vbm-simd.git libx/v1.0.0 %s lib/libx %s root\n' "$REV" "$HASH" > "$T/subtree_ssh/.land/pins.lock"; want subtree_ssh "ssh address.*https://"
 mk oldlock; mkdir -p "$T/oldlock/scripts"; echo "libx $REV $HASH LibA LibA/" > "$T/oldlock/scripts/pinned-libs.lock"; want oldlock "retired lock"
 mk gitpkg; sed -i 's/"type":"path"/"type":"git"/' "$T/gitpkg/lake-manifest.json"; want gitpkg "a git package"
 mk short; echo "libx $T/remote v1.0.0 $REV" > "$T/short/.land/pins.lock"; want short "5 fields"

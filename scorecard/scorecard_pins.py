@@ -19,10 +19,18 @@ def parse_lock(text):
         l = raw.split("#")[0].strip()
         if not l: continue
         f = l.split()
-        if len(f) != 5: raise ValueError(f"{LOCK}:{n}: want 'NAME URL TAG REV TREE_SHA256' (5 fields)")
-        name, url, tag, rev, h = f
-        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or not re.fullmatch(r"[0-9a-f]{40}", rev) or not re.fullmatch(r"[0-9a-f]{64}", h):
-            raise ValueError(f"{LOCK}:{n}: bad name, tag (vX.Y.Z), rev (40 hex) or tree hash (64 hex)")
+        if len(f) == 5:
+            name, url, tag, rev, h = f
+            tag_re = r"v[0-9]+\.[0-9]+\.[0-9]+"
+        elif len(f) == 7:
+            name, url, tag, rev, path, h, role = f
+            tag_re = r"[a-z0-9][a-z0-9_-]*/v[0-9]+\.[0-9]+\.[0-9]+"
+            if path != f"lib/{name}" or role not in ("root", "dep"):
+                raise ValueError(f"{LOCK}:{n}: bad subtree path ('lib/{name}') or role ('root'|'dep')")
+        else:
+            raise ValueError(f"{LOCK}:{n}: want 'NAME URL TAG REV TREE_SHA256' (5 fields) or 'NAME URL TAG COMMIT PATH TREE_SHA256 ROLE' (7 fields)")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or not re.fullmatch(tag_re, tag) or not re.fullmatch(r"[0-9a-f]{40}", rev) or not re.fullmatch(r"[0-9a-f]{64}", h):
+            raise ValueError(f"{LOCK}:{n}: bad name, tag (vX.Y.Z or NAME/vX.Y.Z), rev (40 hex) or tree hash (64 hex)")
         out.append({"name": name, "url": url, "tag": tag, "rev": rev, "hash": h})
     return out
 
@@ -40,10 +48,16 @@ def provision(wt, env, allowlist=scorecard_policy.ALLOWLIST, allow_local=False, 
     done = []
     for e in lock:
         url = e["url"]
+        if url.startswith(("git@", "ssh://")):
+            raise ValueError(f"{e['name']}: {url} is an ssh address: lock URLs must use https:// (not ssh/git@)")
         if not (allow_local and url.startswith(("/", "file://"))):
             m = scorecard_policy.GITHUB.match(url)
-            if not url.startswith("https://") or not m or not os.path.isfile(allowlist) or f"{m.group(1)}/{m.group(2)}" not in scorecard_policy.tomllib.load(open(allowlist, "rb"))["repos"]:
-                raise ValueError(f"{e['name']}: {url} is not an allowlisted GitHub repository: the release cannot be checked")
+            if not url.startswith("https://") or not m or not os.path.isfile(allowlist):
+                raise ValueError(f"{e['name']}: {url} is not an allowlisted GitHub repository (https:// required): the release cannot be checked")
+            with open(allowlist, "rb") as af:
+                repos = scorecard_policy.tomllib.load(af)["repos"]
+            if f"{m.group(1)}/{m.group(2)}" not in repos:
+                raise ValueError(f"{e['name']}: {url} is not an allowlisted GitHub repository (https:// required): the release cannot be checked")
         scratch = tempfile.mkdtemp(prefix="pins.")
         try:
             os.makedirs(os.path.join(scratch, ".land")); shutil.copy(signers, os.path.join(scratch, ".land", "land.signers"))
