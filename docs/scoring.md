@@ -1,6 +1,6 @@
 # Library Scoring (`scripts/score` and `lib/<name>/score`)
 
-Status: normative definition (Part 2 of 3: source, proof, and trust metrics).
+Status: normative definition (Part 3 of 3: source, proof, trust metrics, and `--write` onto `card.toml`).
 
 Every family library under `lib/<name>/` computes its own advisory `[scores]` and `[scores.provenance]` block for `lib/<name>/card.toml` (`docs/hub-cards.md`, section 1.3). Scores are **advisory only** and never gate a landing or release. Until a library exposes `lib/<name>/score`, its card carries no `[scores]` section and the library is **unscored**.
 
@@ -10,7 +10,7 @@ This document defines every common core metric in `docs/hub-cards.md` section 1.
 
 ## 1. Common Core Metrics
 
-| Metric | Type | Source in `lib/<name>/` | Measurement | Status (Part 2) |
+| Metric | Type | Source in `lib/<name>/` | Measurement | Status (Part 3) |
 |---|---|---|---|---|
 | `spec_lines` | int >= 0 | Pure specification `.lean` files (e.g. `spec/**/*.lean` when present; otherwise `0` unless separated from `code_lines`) | Newline count (`b"\n"`) of tracked regular files | Implemented |
 | `code_lines` | int >= 0 | Executable/compiled `.lean` library modules (root `<Lib>.lean`, `<Lib>/**/*.lean`, `<Lib>Simd`, `<Lib>Wire`, `<Lib>Tool`, excluding `*Proofs*`, `vectors/`, `tests/`, `scripts/`, `bench/`, `docs/`, `lakefile.lean`) | Newline count (`b"\n"`) of tracked regular files | Implemented |
@@ -70,16 +70,17 @@ Per `docs/hub-cards.md` section 1.3 ("unscored is a state, not a number"), `scri
 2. **`proved_claims` and `total_claims`:** Measured from the typed `List Obligation` evaluation of `LAND_LEAN_LEDGER_MODULE` via `land-lean ledger --no-write` (never by regex-matching `docs/proof-ledger.md`). Libraries without `LAND_LEAN_LEDGER_MODULE` in `.land/lean.conf` (such as `vbm-context`, `vbm-journal`, `vbm-memory`, `vbm-rt`, `vbm-simd`) or unbuilt trees omit both fields.
 3. **`trust_ledger_entries`:** Measured by `.land/tool/lean/trust_ledger.py` `parse()` over `docs/trust-ledger.md` (or `[trust] ledger` in `scorecard.toml`). Libraries without a trust ledger file (such as `vbm-rt`) omit `trust_ledger_entries`.
 
-Because `docs/hub-cards.md` section 2.2 rule 6 forbids committing an incomplete `[scores]` block into `card.toml`, `scripts/score` in Part 2 prints the measured `[scores]` fields and `[scores.provenance]` to stdout and does **not** implement `--write` onto `lib/*/card.toml` (Part 3).
+With `--write`, `scripts/score` updates `[scores]` and `[scores.provenance]` in `<lib-dir>/card.toml` in place, preserving all hand-written fields above `[scores]` and any existing `[scores.custom]` table. When a metric is omitted as unmeasurable (above), it is omitted from `[scores]` rather than invented as `0` or `0.0`.
 
 ---
 
 ## 4. Command Interface (`scripts/score`)
 
 ```text
-scripts/score <lib-dir>
+scripts/score [--write] <lib-dir>
 ```
 
 - Reads `<lib-dir>` (a library directory such as `lib/vbm-json`).
-- Prints deterministic TOML containing `[scores]` (all measurable core metrics) and `[scores.provenance]` (`commit`, `tool_version`) to stdout.
-- Exits `0` on success, `2` on invalid input (missing directory, unsafe path).
+- Without `--write`, prints deterministic TOML containing `[scores]` (all measurable core metrics) and `[scores.provenance]` (`commit`, `tool_version`) to stdout.
+- With `--write`, atomically updates `[scores]` and `[scores.provenance]` in `<lib-dir>/card.toml` in place, preserving hand-written metadata above `[scores]` and any `[scores.custom]` table. Writing again with unchanged inputs is a no-op (byte-identical `card.toml`).
+- Exits `0` on success, `2` on invalid input (missing directory, missing/invalid/symlinked `card.toml`, unknown flags, unsafe path).

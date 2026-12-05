@@ -255,6 +255,65 @@ assert s["proved_claims"] == 1 and s["total_claims"] == 1, f"updated typed ledge
   fi
 fi
 
+# --write mode: updates card.toml in place, preserves hand-written fields and [scores.custom], is idempotent, and rejects missing/symlinked/invalid card.toml.
+must_fail "--write rejects missing card.toml" "$sc" --write "$F"
+
+cat > "$F/card.toml" <<'TOML'
+name = "vbm-demo"
+scope = "Demo library."
+kind = "library"
+status = "live"
+license = "Apache-2.0"
+consumers = []
+
+[links]
+docs = "lib/vbm-demo/docs"
+TOML
+git -C "$T" add -A && git -C "$T" commit -qm "feat(demo): add card.toml"
+
+"$sc" --write "$F"
+sha_w=$(git -C "$T" rev-parse HEAD)
+python3 -c '
+import sys, tomllib
+d = tomllib.load(open(sys.argv[1], "rb"))
+assert d["name"] == "vbm-demo" and d["links"]["docs"] == "lib/vbm-demo/docs"
+assert d["scores"]["spec_lines"] == 3 and d["scores"]["trusted_native_lines"] == 8
+assert d["scores"]["provenance"]["commit"] == sys.argv[2]
+' "$F/card.toml" "$sha_w" && ran_case || fail "--write failed on fresh card.toml"
+
+# Idempotency: running --write again produces byte-identical card.toml.
+cp "$F/card.toml" "$T/card.before"
+"$sc" --write "$F"
+cmp -s "$F/card.toml" "$T/card.before" && ran_case || fail "--write is not idempotent"
+
+# Preserves [scores.custom] and updates stale [scores] values on new commit.
+cat >> "$F/card.toml" <<'TOML'
+
+[scores.custom]
+wasm_bytes = 1234
+TOML
+# Move [scores.custom] before [scores.provenance] by re-running --write after a code change.
+printf 'more\n' >> "$F/abi/shim.c"
+git -C "$T" commit -qam "feat(demo): bump native line"
+sha_w2=$(git -C "$T" rev-parse HEAD)
+"$sc" --write "$F"
+python3 -c '
+import sys, tomllib
+d = tomllib.load(open(sys.argv[1], "rb"))
+assert d["scores"]["trusted_native_lines"] == 9
+assert d["scores"]["custom"]["wasm_bytes"] == 1234
+assert d["scores"]["provenance"]["commit"] == sys.argv[2]
+' "$F/card.toml" "$sha_w2" && ran_case || fail "--write did not preserve [scores.custom] or update [scores]"
+
+# Negative cases for --write: symlinked card.toml, invalid TOML card.toml, unknown flag.
+mv "$F/card.toml" "$T/real_card.toml"
+ln -s "$T/real_card.toml" "$F/card.toml"
+must_fail "--write rejects symlinked card.toml" "$sc" --write "$F"
+rm "$F/card.toml"
+printf 'not = [valid toml\n' > "$F/card.toml"
+must_fail "--write rejects invalid card.toml" "$sc" --write "$F"
+must_fail "unknown flag rejected" "$sc" --bogus "$F"
+
 # Negative case: missing directory exits 2.
 must_fail "missing directory rejected" "$sc" "$T/nonexistent"
 

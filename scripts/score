@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """scripts/score: deterministic source, proof and trust measurement for a VBM library directory (docs/scoring.md).
-  scripts/score <lib-dir>
-Outputs [scores] and [scores.provenance] TOML to stdout.
+  scripts/score [--write] <lib-dir>
+Outputs [scores] and [scores.provenance] TOML to stdout, or with --write updates <lib-dir>/card.toml in place.
 Reuses scorecard/scorecard's newline-count and read-guard conventions, .land/tool/lean/trust_ledger.py, and land-lean; emits no wall-clock timestamps."""
-import os, re, shlex, shutil, stat, subprocess, sys, tomllib
+import argparse, os, re, shlex, shutil, stat, subprocess, sys, tempfile, tomllib
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_ROOT, ".land", "tool", "lean"))
@@ -294,10 +294,7 @@ def measure(lib_dir):
     return res
 
 
-def main(argv):
-    if len(argv) != 1 or argv[0].startswith("-"):
-        die("usage: scripts/score <lib-dir>")
-    m = measure(argv[0])
+def format_scores(m):
     lines = [
         "[scores]",
         f"spec_lines = {m['spec_lines']}",
@@ -314,7 +311,107 @@ def main(argv):
         f'commit = "{m["commit"]}"',
         f'tool_version = "{m["tool_version"]}"',
     ]
-    sys.stdout.write("\n".join(lines) + "\n")
+    return "\n".join(lines) + "\n"
+
+
+def split_scores_section(text):
+    """Return (prefix_before_scores, custom_section_or_empty, suffix_after_scores).
+    Preserves hand-written fields above [scores] and any [scores.custom] table."""
+    lines = text.splitlines(keepends=True)
+    header_re = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
+    scores_start = None
+    scores_end = len(lines)
+    custom_lines = []
+    in_scores = False
+    in_custom = False
+    for idx, line in enumerate(lines):
+        m = header_re.match(line)
+        if m:
+            sec = m.group(1).strip()
+            if sec == "scores":
+                if scores_start is None:
+                    scores_start = idx
+                in_scores = True
+                in_custom = False
+                continue
+            elif sec == "scores.provenance" and in_scores:
+                in_custom = False
+                continue
+            elif sec == "scores.custom" and in_scores:
+                in_custom = True
+                custom_lines.append(line)
+                continue
+            elif in_scores:
+                scores_end = idx
+                break
+        if in_custom:
+            custom_lines.append(line)
+    if scores_start is None:
+        return text, "", ""
+    prefix = "".join(lines[:scores_start])
+    suffix = "".join(lines[scores_end:])
+    custom = "".join(custom_lines).strip()
+    return prefix, custom, suffix
+
+
+def write_card(lib_dir, block):
+    raw = safe_read(lib_dir, "card.toml")
+    if raw is None:
+        die(f"missing or unsafe card.toml in {lib_dir}")
+    try:
+        text = raw.decode("utf-8")
+        tomllib.loads(text)
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+        die(f"invalid card.toml in {lib_dir}: {e}")
+    prefix, custom, suffix = split_scores_section(text)
+    prefix = prefix.rstrip("\n")
+    parts = [prefix] if prefix else []
+    m_block = block.rstrip("\n")
+    if custom:
+        prov_marker = "\n[scores.provenance]"
+        idx = m_block.find(prov_marker)
+        if idx >= 0:
+            m_block = m_block[:idx] + "\n\n" + custom + "\n" + m_block[idx:]
+        else:
+            m_block = m_block + "\n\n" + custom
+    parts.append(m_block)
+    if suffix.strip():
+        parts.append(suffix.lstrip("\n").rstrip("\n"))
+    new_text = "\n\n".join(parts) + "\n"
+    try:
+        tomllib.loads(new_text)
+    except tomllib.TOMLDecodeError as e:
+        die(f"internal error: generated invalid TOML: {e}")
+    card_path = os.path.join(os.path.realpath(lib_dir), "card.toml")
+    if new_text == text:
+        return
+    fd, tmp_path = tempfile.mkstemp(prefix=".card.toml.", dir=os.path.dirname(card_path))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new_text)
+        os.replace(tmp_path, card_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def main(argv):
+    p = argparse.ArgumentParser(prog="scripts/score", add_help=False)
+    p.add_argument("--write", action="store_true")
+    p.add_argument("lib_dir", nargs="?")
+    try:
+        args, extra = p.parse_known_args(argv)
+    except SystemExit:
+        die("usage: scripts/score [--write] <lib-dir>")
+    if extra or not args.lib_dir or args.lib_dir.startswith("-"):
+        die("usage: scripts/score [--write] <lib-dir>")
+    m = measure(args.lib_dir)
+    block = format_scores(m)
+    if args.write:
+        write_card(args.lib_dir, block)
+    else:
+        sys.stdout.write(block)
     return 0
 
 
