@@ -1,4 +1,7 @@
-import VbmScoreboard.Direction
+module
+
+public import VbmScoreboard.Direction
+
 /-! # Scoreboard: the ratchet as pure functions
 
 The scoreboard core, stated as pure functions over typed data, generically: **a metric is a name and a number**, with a direction (which way is better, `Direction`). No binary, project, language or vendor is named here; the unit of a number is the provider's, said in the metric's name (a share in hundredths, a ratio in permille).
@@ -12,6 +15,8 @@ The scoreboard core, stated as pure functions over typed data, generically: **a 
 Choices, stated: the first reading of a name wins and the first floor of a name is the one a reset reads (a well-formed baseline has one of each); a reading for a metric that is neither in the baseline nor declared is ignored by `bank` (and `check` looks only at floors); the entry's time field is named `time` (`at` is a reserved word in Lean).
 
 The theorems and their non-vacuity witnesses are in `VbmScoreboardProofs.Core`. -/
+@[expose] public section
+
 namespace VbmScoreboard
 
 /-- A metric: a name and the direction that is better. -/
@@ -154,3 +159,5 @@ def progress (d : Direction) (floor target now : Nat) : Nat :=
   if total = 0 then 0 else min (gain d now floor) total * 1000 / total
 
 end VbmScoreboard
+
+end

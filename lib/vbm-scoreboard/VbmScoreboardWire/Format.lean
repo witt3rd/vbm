@@ -1,5 +1,8 @@
-import Lean.Data.Json
-import VbmScoreboard.Core
+module
+
+public import Lean.Data.Json
+public import VbmScoreboard.Core
+
 /-! # The wire formats of the scoreboard
 
 Three text formats, each one JSON object per line, each carrying `"v": 1` (the protocol version: a decoder refuses a version it does not know, typed, `Why.unknownVersion`). The types are the core's (`VbmScoreboard.Reading`, `Floor`, `Entry`, `Baseline`, `Direction`, `Event`); this module only reads and writes them. No project, language or metric is named here: the formats are generic.
@@ -13,6 +16,8 @@ A blank line is skipped. A line that does not decode is a typed `Refusal`: the 1
 This `Refusal` is the wire's own (`VbmScoreboardWire.Refusal`), not the core's `VbmScoreboard.Refusal` of a refused reset.
 
 The theorems and their non-vacuity witnesses are in `VbmScoreboardProofs.Wire`. -/
+@[expose] public section
+
 namespace VbmScoreboardWire
 
 open Lean
@@ -361,3 +366,5 @@ def decodeHistory (text : String) : Except Refusal (List Entry) :=
 def encodeHistory (h : List Entry) : String := encodeHistoryWith Json.compress h
 
 end VbmScoreboardWire
+
+end

@@ -1,5 +1,8 @@
-import Std.Time
-import VbmScoreboardTool.Cli
+module
+
+public import Std.Time
+public import VbmScoreboardTool.Cli
+
 /-! # vbm-scoreboard: the command-line tool
 
 THE BOUNDARY. This module reads files and the output of a provider command, calls the specified functions of `VbmScoreboard` and `VbmScoreboardWire`, prints their typed results and sets the exit code. It decides nothing: no comparison, no ranking, no refusal rule is written here. What it trusts is marked in `docs/trust-ledger.md` (the file reads and writes, the clock, the process spawn).
@@ -7,6 +10,8 @@ THE BOUNDARY. This module reads files and the output of a provider command, call
 What the machine itself needs, and the library cannot know, is the only limit: a provider that never exits is stopped after `--timeout` seconds (`defaultTimeout`; the harm is a hung caller, a held process and its memory).
 
 Writes are whole-file: a new file beside the old, then a rename over it, so a reader never sees half a file. `bank` and `add` and `reset` change the baseline and the history together: both new files are written first, then renamed in; if the second rename fails the first is put back. A crash between the two renames is the one window this does not close (stated in the trust ledger). -/
+@[expose] public section
+
 namespace VbmScoreboardTool
 
 open VbmScoreboard VbmScoreboardWire
@@ -260,3 +265,5 @@ def main (args : List String) : IO UInt32 := do
   | .error f =>
     IO.eprintln s!"scoreboard: {f.message}"
     pure f.code
+
+end

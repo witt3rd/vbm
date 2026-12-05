@@ -1,7 +1,12 @@
-import VbmScoreboardWire.Format
+module
+
+public import VbmScoreboardWire.Format
+
 /-! # The provider's outcome
 
 A provider is a command; what the tool saw of it is an `Outcome`: it ended with an exit code and printed a text, or it was stopped after a limit of seconds. `readProvider` is the whole rule: the text is read as the provider protocol ONLY when the exit code is 0; a nonzero exit or a stop is refused whatever was printed (a failed provider's partial output is never a reading); a text that does not decode is the wire's own typed refusal. Proved in `VbmScoreboardProofs.Provider`. -/
+@[expose] public section
+
 namespace VbmScoreboardWire
 
 open VbmScoreboard (Reading)
@@ -29,3 +34,5 @@ def readProvider : Outcome → Except ProviderRefusal (List Reading)
   | .exited (c + 1) _ => .error (.failed (c + 1))
 
 end VbmScoreboardWire
+
+end

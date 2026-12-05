@@ -1,10 +1,15 @@
-import VbmScoreboard
-import VbmScoreboardWire
+module
+
+public import VbmScoreboard
+public import VbmScoreboardWire
+
 /-! # The command line: words in, words out
 
 The pure half of the tool `vbm-scoreboard`: the arguments read into a command, and the typed results of the libraries written as text. It decides nothing about a scoreboard: every verdict, refusal and number is a value of `VbmScoreboard` or `VbmScoreboardWire`, and this module only names it. The half that touches the machine is `VbmScoreboardTool.Main`.
 
 Exit codes: 0 done; 1 the scoreboard says no (a regression, an unmeasured metric, a refused reset, add or bank); 2 usage; 3 the provider was refused (it failed, it was stopped, or its output is malformed); 4 a file could not be read, written or understood. -/
+@[expose] public section
+
 namespace VbmScoreboardTool
 
 open VbmScoreboard VbmScoreboardWire
@@ -129,3 +134,5 @@ def entryLine (e : Entry) : String :=
   s!"{w} {e.metric}: {n e.before} -> {n e.after}"
 
 end VbmScoreboardTool
+
+end

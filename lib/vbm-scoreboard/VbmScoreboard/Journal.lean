@@ -1,4 +1,7 @@
-import VbmScoreboard.Core
+module
+
+public import VbmScoreboard.Core
+
 /-! # Scoreboard: the journal of a change
 
 What a command-line tool needs from the core so that it decides nothing itself, as pure functions over typed data (proved in `VbmScoreboardProofs.Journal`):
@@ -7,6 +10,8 @@ What a command-line tool needs from the core so that it decides nothing itself, 
 * `bankEntries` is the history lines of a banking: ONE `banked` line for each floor whose value changed, none for a floor that did not change.
 * `addMetric` is the explicit addition of a metric with its first floor: refused for an empty name and for a metric that already has a floor; otherwise the new baseline and the `added` entry.
 * `startOf` is where a floor started: the earliest recorded value of the metric in the history (the value before its first change, or its first floor), or the floor itself when the history never mentions it. `progressOf` is the `progress` of a floor, from its start to the target named for its metric, if any. -/
+@[expose] public section
+
 namespace VbmScoreboard
 
 /-- Bank, but only when every floor held: otherwise the verdicts that say why not. -/
@@ -51,3 +56,5 @@ def progressOf (h : History) (ts : List Target) (f : Floor) : Option Nat :=
     (fun t => progress f.direction (startOf h f) t.value f.value)
 
 end VbmScoreboard
+
+end

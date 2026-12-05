@@ -1,3 +1,5 @@
-import VbmScoreboard.Direction
-import VbmScoreboard.Core
-import VbmScoreboard.Journal
+module
+
+public import VbmScoreboard.Direction
+public import VbmScoreboard.Core
+public import VbmScoreboard.Journal

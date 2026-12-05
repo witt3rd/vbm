@@ -27,23 +27,23 @@ echo "-- a comment that says sorry" > "$st"; [ -n "$(forbidden "$st")" ] || { ec
 echo "tier1: forbidden-constructs scan: negative self-tests ok (each forbidden word is flagged, the tier1-allow marker is honoured)"
 
 # 1a. VbmScoreboard/ imports Init (implicitly) and other VbmScoreboard modules only: no Std, no Lean, no VbmScoreboardProofs, no `prelude`.
-bad_imports() { grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' "$@" | grep -vE ':[0-9]+:import VbmScoreboard(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true; }
+bad_imports() { grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' "$@" | grep -vE ':[0-9]+:(public[[:space:]]+)?import VbmScoreboard(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true; }
 bad=$(bad_imports $(find VbmScoreboard -name '*.lean') VbmScoreboard.lean)
 if [ -n "$bad" ]; then echo "tier1: VbmScoreboard may import only VbmScoreboard modules (Init is implicit):" >&2; echo "$bad" >&2; exit 1; fi
 for imp in 'import Lean' 'import Std.Data.HashMap' 'import VbmScoreboardProofs.State' 'prelude' 'public import Lean.Data.Json' 'import VbmScoreboardX'; do
   printf '%s\n' "$imp" > "$st"; [ -n "$(bad_imports "$st")" ] || { echo "tier1: the import scan does not flag: $imp" >&2; exit 1; }
 done
-printf 'import VbmScoreboard.State\n' > "$st"; [ -z "$(bad_imports "$st")" ] || { echo "tier1: the import scan flags an allowed import" >&2; exit 1; }
+printf 'import VbmScoreboard.State\npublic import VbmScoreboard.State\n' > "$st"; [ -z "$(bad_imports "$st")" ] || { echo "tier1: the import scan flags an allowed import" >&2; exit 1; }
 echo "tier1: import scan: negative self-tests ok (each import outside Init and VbmScoreboard is flagged)"
 
 # 1b. VbmScoreboardWire/ (the wire layer, linked) imports Lean, VbmScoreboard and itself only: no Std, no VbmScoreboardProofs, no `prelude`.
-bad_wire_imports() { grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' "$@" | grep -vE ':[0-9]+:import (Lean|VbmScoreboard|VbmScoreboardWire)(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true; }
+bad_wire_imports() { grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' "$@" | grep -vE ':[0-9]+:(public[[:space:]]+)?import (Lean|VbmScoreboard|VbmScoreboardWire)(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true; }
 bad=$(bad_wire_imports $(find VbmScoreboardWire -name '*.lean') VbmScoreboardWire.lean)
 if [ -n "$bad" ]; then echo "tier1: VbmScoreboardWire may import only Lean, VbmScoreboard and VbmScoreboardWire modules:" >&2; echo "$bad" >&2; exit 1; fi
 for imp in 'import Std.Data.HashMap' 'import VbmScoreboardProofs.Wire' 'import VbmScoreboardProofs' 'prelude' 'public import Std' 'import VbmScoreboardWireX' 'import LeanX'; do
   printf '%s\n' "$imp" > "$st"; [ -n "$(bad_wire_imports "$st")" ] || { echo "tier1: the wire import scan does not flag: $imp" >&2; exit 1; }
 done
-for imp in 'import Lean' 'import Lean.Data.Json' 'import VbmScoreboard.Core' 'import VbmScoreboardWire.Format'; do
+for imp in 'import Lean' 'import Lean.Data.Json' 'import VbmScoreboard.Core' 'import VbmScoreboardWire.Format' 'public import Lean.Data.Json' 'public import VbmScoreboard.Core' 'public import VbmScoreboardWire.Format'; do
   printf '%s\n' "$imp" > "$st"; [ -z "$(bad_wire_imports "$st")" ] || { echo "tier1: the wire import scan flags an allowed import: $imp" >&2; exit 1; }
 done
 echo "tier1: wire import scan: negative self-tests ok (each import outside Lean, VbmScoreboard and VbmScoreboardWire is flagged)"
