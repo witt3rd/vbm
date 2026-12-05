@@ -1,10 +1,13 @@
-import VbmJournal.Basic
+module
+
+public import VbmJournal.Basic
 /-! # vbm-journal slice 1, part 2: the writer as a pure function, and the effect interface as data
 
 `step P st ev` is a pure function from a state and an event to a new state and a **plan**: the list of effects the interpreter must
 perform. The effects are the whole interface to the world: `write`, `fsync`, `fsyncDir`, `readAll`, and `truncate` (the host's
 `journalTruncate`, which drops a torn tail before appending again; the brief's four effects cannot do that, see `Effect.truncate`).
 Nothing here runs an effect; `VbmJournal.World` gives them their meaning. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- The effect interface. A plan is performed in order; a crash may stop it anywhere. -/
@@ -135,3 +138,4 @@ def stepReplyB (P : Params) (st : St) (g : Nat) (bytes : ByteArray) : St × List
   else (st, [])
 
 end VbmJournal
+end

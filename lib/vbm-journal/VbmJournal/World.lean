@@ -1,4 +1,6 @@
-import VbmJournal.Machine
+module
+
+public import VbmJournal.Machine
 /-! # vbm-journal slice 1, part 3: the world the effects act on
 
 The meaning of the effect interface, as a pure model of one file: what a `write` and an `fsync` do, and what a crash leaves.
@@ -9,6 +11,7 @@ Assumed of the operating system (docs/trust-boundary.md A1, A4, A10): a `write` 
 bytes and any prefix of the bytes written since the last `fsync`, an `fsync` makes everything written durable, and a file whose
 directory entry was not made durable may be gone after a crash. A plan runs to its end, or to a crash, before the next event
 (one interpreter per journal; the fence is the generation check). -/
+@[expose] public section
 namespace VbmJournal
 
 /-- One file. `pending` is what was written and not yet synced. -/
@@ -108,3 +111,4 @@ def World.reopenCut (P : Params) (w : World) (cut : Cut) : World :=
   w1.step P (.recover w1.m.gen (some cut))
 
 end VbmJournal
+end

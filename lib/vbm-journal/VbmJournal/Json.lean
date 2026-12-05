@@ -1,4 +1,6 @@
-import VbmJournal.Real
+module
+
+public import VbmJournal.Real
 /-! # vbm-journal slice 3, part 4: the JSON-lines journal
 
 The format of a host that keeps its journal as **JSON lines with a digest chain**, and can keep it: a line is one compact JSON object whose first key is the
@@ -16,6 +18,7 @@ JSON: it cuts the digest out of the line by position.
   but written otherwise is refused (fail closed), not reinterpreted.
 
 The flat forms (`linkB`, `decB`, `splitB`) work on the `ByteArray` of the file, and are proved equal to the list forms (the fields `linkB_eq`, `decB_eq`, `splitB_eq`). `Init` only. -/
+@[expose] public section
 namespace VbmJournal
 
 /-! ## The bytes of the format -/
@@ -284,3 +287,4 @@ def Params.jsonl (label : Bytes) : Params where
   splitB_eq := jSplitB_eq
 
 end VbmJournal
+end

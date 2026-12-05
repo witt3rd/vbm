@@ -1,8 +1,11 @@
+module
+
 /-! # vbm-journal slice 3, part 1: a flat buffer is its list
 
 The proofs keep their list shape (`VbmJournal.Bytes` is `List UInt8`); the compiled code reads and hashes `ByteArray`s, which are flat. A `ByteArray`
 is its list (`ByteArray.toList`) and a list is a `ByteArray` (`List.toByteArray`): these are the facts the refinement theorems (`VbmJournalProofs.Flat`)
 and the flat-buffer fields of `Params` rest on. `Init` only. -/
+@[expose] public section
 namespace VbmJournal
 
 theorem toList_loop (b : ByteArray) : ∀ (i : Nat) (r : List UInt8),
@@ -47,3 +50,4 @@ theorem toByteArray_append (a b : List UInt8) : (a ++ b).toByteArray = a.toByteA
   simp
 
 end VbmJournal
+end

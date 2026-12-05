@@ -1,9 +1,12 @@
-import VbmJournal.Driver
+module
+
+public import VbmJournal.Driver
 /-! # vbm-journal slice 2, part 4: the real shims
 
 The table of shims over the operating system: the `@[extern]` declarations are the **trusted C** (`native/vbm_journal.c`, one entry per shim in
 docs/trust-ledger.md); their Lean models are `VbmJournal.Sim`, the file the proofs run the driver over. Each takes the path of the file it acts on
 (the journal's, or its signature's: `<journal>.sig`) and opens and closes it, so no file descriptor is kept between effects. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- Shim `write`: append to the file, creating it (mode 0600) if there is none. -/
@@ -67,3 +70,4 @@ def Params.real : Params where
   splitB_eq := splitSpB_eq
 
 end VbmJournal
+end

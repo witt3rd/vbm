@@ -1,10 +1,13 @@
-import VbmJournal.World
+module
+
+public import VbmJournal.World
 /-! # vbm-journal slice 1, part 4: one concrete choice of the two parameters
 
 For the reference examples and the golden file. The codec is unary and canonical (a host record, `body`, is a tag and its bytes) (`Codec` laws are proved in
 `VbmJournalProofs.Laws`). The digest is a **toy**: FNV-1a over `prev ++ "\n" ++ body`, 16 hex digits. It makes the examples
 readable and deterministic; it is not collision resistant and the chain-integrity theorems do not hold for it. They are about any
 digest that binds (`Hash.Binding`); slice 2 supplies SHA-256 as a shim. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- A string as bytes (ASCII). -/
@@ -45,3 +48,4 @@ def Params.toy : Params :=
   Params.ofLists (hex16 (fnv (ascii "vbm-journal-v1"))) (fun prev body => hex16 (fnv (prev ++ nl :: body))) encUnary decUnary
 
 end VbmJournal
+end

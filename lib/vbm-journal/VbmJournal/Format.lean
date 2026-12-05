@@ -1,9 +1,12 @@
-import VbmJournal.Bytes
+module
+
+public import VbmJournal.Bytes
 /-! # vbm-journal slice 3, part 2: bytes, digests, and the plain-text formats of slices 1 and 2
 
 The vocabulary the model is written in (`Bytes`, `Digest`, the newline and the separator), decimal numbers, the signature record (`Sig`), and the two plain-text
 formats of slices 1 and 2: the line `digest ' ' body` and the signature file `index head mac`. They are the formats of `Params.ofLists`; another format (the
 JSON lines of `VbmJournal.Json`) is another `Params`, since the line and the signature file are parameters (`Params.frameLine`, `splitLine`, `sigEnc`, `sigDec`). -/
+@[expose] public section
 namespace VbmJournal
 
 /-- Bytes on disk. -/
@@ -57,3 +60,4 @@ def Sig.ofBytes (t : Bytes) : Option Sig :=
     | _, _ => none
 
 end VbmJournal
+end

@@ -1,9 +1,12 @@
-import VbmJournal.Bytes
-import VbmJournal.Format
+module
+
+public import VbmJournal.Bytes
+public import VbmJournal.Format
 /-! # vbm-journal slice 3, part 3: scanning a flat buffer
 
 Finding a byte in a `ByteArray` by index (a loop), and cutting a plain-text line at its separator on a flat buffer: `splitSpB` is `splitSp` on the buffer's
 list (`splitSpB_eq`). What the flat reader (`VbmJournal.Basic.readB`) and the flat forms of the formats are made of. `Init` only. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- The index of the first byte `x` at or after `i`. -/
@@ -108,3 +111,4 @@ theorem splitSpB_eq (l : ByteArray) :
     simp [e1, e2, hs]
 
 end VbmJournal
+end

@@ -1,9 +1,12 @@
-import VbmJournal.Concrete
+module
+
+public import VbmJournal.Concrete
 /-! # vbm-journal slice 1, part 5: the reference executable specification
 
 Scripts of events run through `World.step` with the toy parameters, rendered as text. `golden` is what `tests/golden/slice1.golden`
 holds; `VbmJournalProofs.Golden` compares them at build time, so a change of the model that changes a trace fails the build. To
 regenerate the file after a deliberate change, print `VbmJournal.Examples.golden` (`#eval IO.print VbmJournal.Examples.golden`). -/
+@[expose] public section
 namespace VbmJournal.Examples
 
 def P : Params := Params.toy
@@ -170,3 +173,4 @@ def golden : String :=
   caseEmpty ++ caseOne ++ caseTorn ++ caseStale ++ caseInflight ++ caseTamper
 
 end VbmJournal.Examples
+end

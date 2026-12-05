@@ -1,4 +1,6 @@
-import VbmJournal.Concrete
+module
+
+public import VbmJournal.Concrete
 /-! # vbm-journal slice 2, part 1: SHA-256 and HMAC-SHA256, the digest shim
 
 The digest of the chain and the mac of the signature are SHA-256 and HMAC-SHA256. **SHA-256 is the one trusted hash**: `sha256` is an
@@ -6,6 +8,7 @@ The digest of the chain and the mac of the signature are SHA-256 and HMAC-SHA256
 is the FIPS 180-4 algorithm written out in Lean. The body is what the kernel sees; the compiled code calls C. The differential test runs the two
 against each other (known answers and random inputs). HMAC (RFC 2104) is **not** a shim: it is defined here over `sha256`, so it adds nothing to the
 trusted code. The proofs take the collision resistance of `sha256` as a hypothesis (`VbmJournalProofs.Real`); nothing here proves it. -/
+@[expose] public section
 namespace VbmJournal
 
 namespace Sha
@@ -111,3 +114,4 @@ def hmacWith (H : Bytes → Bytes) (key msg : Bytes) : Bytes :=
 def hmacSha256 (key msg : Bytes) : Bytes := hmacWith sha256L key msg
 
 end VbmJournal
+end

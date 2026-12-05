@@ -1,4 +1,6 @@
-import VbmJournal.Driver
+module
+
+public import VbmJournal.Driver
 /-! # vbm-journal slice 2, part 5: the shims' models
 
 The Lean model of the table of shims: the operating system as a state (the journal file `Fs`, the signature file, and where a crash comes) in a
@@ -9,6 +11,7 @@ The files of the model are those of slice 1: a `write` and `fsync` act on `Fs` a
 effect (the `n`-th effect that changes the journal file, counting from `done`) and what the crash leaves (`keep`, `vanish`, as in `Fs.crash`); the
 effect fails, the file is what a crash at that point leaves, and the driver sees an exception. A real shim that fails is assumed to leave a file a
 crash at that point could have left. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- The model of the operating system. `done` counts the effects performed on the journal file. -/
@@ -57,3 +60,4 @@ def Shims.sim : Shims SimM where
 def SimM.go {α : Type} (x : SimM α) (s : Sim) : Except String α × Sim := x s
 
 end VbmJournal
+end

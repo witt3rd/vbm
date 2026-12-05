@@ -1,4 +1,6 @@
-import VbmJournal.Sha256
+module
+
+public import VbmJournal.Sha256
 /-! # vbm-journal slice 2, part 2: the signed head (`<journal>.sig`)
 
 The hash chain makes an edit of some record detectable, but whoever can write the file can rebuild a consistent chain or cut the journal back
@@ -9,6 +11,7 @@ The key is the host's (never in the journal, never here); `mac` below is the key
 Verification (`verdict`) **fails closed**: on a signature file that does not read, on a mac that is not the key's, on a journal cut back below the
 signed index, and on a chain whose head at the signed index is not the signed head. Records after the signed index (a crash between an append
 and the signature) are an **unsigned tail**: reported, accepted. No signature file means an unsigned journal (older), reported. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- The text the key's mac is taken of: `index:head`. -/
@@ -49,3 +52,4 @@ def Sig.make (mac : Nat → Digest → Bytes) (c : Nat) (h : Digest) : Sig := �
 def macReal (key : Bytes) (index : Nat) (head : Digest) : Bytes := hexOf (hmacSha256 key (macInput index head))
 
 end VbmJournal
+end

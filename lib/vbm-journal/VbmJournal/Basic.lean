@@ -1,6 +1,8 @@
-import VbmJournal.Bytes
-import VbmJournal.Format
-import VbmJournal.Scan
+module
+
+public import VbmJournal.Bytes
+public import VbmJournal.Format
+public import VbmJournal.Scan
 /-! # vbm-journal slice 1, part 1: records, lines and the digest chain
 
 The pure model of the host's journal (`impl/Host/Jnl.lean`, `impl/Host/JournalIO.lean`, `substrate/journal.c`). `Init` only: this
@@ -14,6 +16,7 @@ last line is the journal's **head**; it binds every byte before it. A final frag
 Two things are parameters, because the model must not choose them: the digest function (`link`, SHA-256 in the host; the shim of
 slice 2) and the entry codec (`enc` and `dec`; JSON in the host). What the proofs need of each is stated as laws in
 `VbmJournalProofs.Laws`, not assumed here. -/
+@[expose] public section
 namespace VbmJournal
 
 /-- Is this a well-formed host record: a JSON object that begins with a key (`{"`), has no newline (it is one line) and does not begin with the key `vbm`
@@ -200,3 +203,4 @@ def openCalls (es : List Entry) : List Nat := es.foldl openStep []
 def settleEntries (es : List Entry) : List Entry := (openCalls es).map fun id => .done id true
 
 end VbmJournal
+end

@@ -1,5 +1,7 @@
-import VbmJournal.World
-import VbmJournal.Sig
+module
+
+public import VbmJournal.World
+public import VbmJournal.Sig
 /-! # vbm-journal slice 2, part 3: the interpreter and the driver
 
 `Shims m` is the table of what the operating system does (docs/trust-ledger.md): the effects of the model, `write`, `fsync`, `fsyncDir`, `readAll` and
@@ -10,6 +12,7 @@ their Lean models (a state monad over the file), and **the same code** runs in b
 The driver is `Machine.step` and a loop: take the plan the machine made for an event, perform its effects in order through the table, feed the bytes
 a `readAll` returned back to the machine as `readReply`, and acknowledge the plan. A shim that fails (an `m`-exception) is fatal to the writer: the
 machine sees `crash` and the writer is idle (what slice 1 says of an effect that fails). -/
+@[expose] public section
 namespace VbmJournal
 
 /-- The table of shims, in the monad `m`. Each operates on the journal named when the table is made. -/
@@ -108,3 +111,4 @@ def readSigned (P : Params) (mac : Nat → Digest → Bytes) (sh : Shims m) : m 
 
 end
 end VbmJournal
+end
