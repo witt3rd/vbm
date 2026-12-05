@@ -1,6 +1,10 @@
+module
+
 /-! # Refusals, draws and fractions (S3)
 
 Every way a primitive refuses is a `Refusal` value inside an `Except`, never a default and never a panic. `DrawWith σ α` is a value and the advanced state, or a refusal; the spec's `Draw α` is `DrawWith Stream α` and is stated beside `Stream` (the stream slice), because `Stream` is not defined at this slice. `Fraction` is the exact dyadic rational `num / 2^bits`. -/
+@[expose] public section
+
 namespace VbmRng
 
 /-- Every way a primitive refuses. -/
@@ -31,3 +35,5 @@ structure Fraction where
   deriving DecidableEq, Repr
 
 end VbmRng
+
+end

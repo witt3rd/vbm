@@ -1,6 +1,10 @@
+module
+
 /-! # The mixer (S1)
 
 The constants, the bijective 64-bit mixer `mix`, its inverse `unmix`, and the xor-shift inverse `invXorShift`. Exact `UInt64` arithmetic only (wraps modulo 2^64); no floating point. The properties are proved in `VbmRngProofs/Mix.lean`. -/
+@[expose] public section
+
 namespace VbmRng
 
 /-- The stream increment (odd). -/
@@ -45,3 +49,5 @@ def unmix (z : UInt64) : UInt64 :=
   invXorShift 30 z
 
 end VbmRng
+
+end

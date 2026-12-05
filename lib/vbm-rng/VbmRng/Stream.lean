@@ -1,7 +1,11 @@
-import VbmRng.Mix
+module
+
+public import VbmRng.Mix
 /-! # The stream (S2)
 
 A stream is a key and a position (two words, no hidden state). Output number `i` is `mix (key + (pos + i + 1) * gamma)`, all arithmetic modulo 2^64. The properties T1-T5 are proved in `VbmRngProofs/Stream.lean`. -/
+@[expose] public section
+
 namespace VbmRng
 
 /-- The whole state of a stream. -/
@@ -31,3 +35,5 @@ def next (st : Stream) : UInt64 × Stream := (st.«at» 0, st.advance 1)
 
 end Stream
 end VbmRng
+
+end

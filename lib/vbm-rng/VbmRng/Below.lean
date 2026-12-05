@@ -1,8 +1,12 @@
-import VbmRng.Stream
-import VbmRng.Refusal
+module
+
+public import VbmRng.Stream
+public import VbmRng.Refusal
 /-! # Uniform bounded integers (S5)
 
 `uniformBelow n st` draws words `st.at 0, st.at 1, ...` in order and accepts the first one that is at least `threshold n = 2^64 % n`; the result is that word modulo `n`. The accepted words are a whole number of copies of `[0, n)`, so there is no modulo bias. At most `rejectionFuel` words are drawn; if all are rejected the draw is the typed refusal `fuelExhausted`. The properties U1-U7 are proved in `VbmRngProofs/Below.lean`. -/
+@[expose] public section
+
 namespace VbmRng
 
 /-- The most words one `uniformBelow` may draw (a named limit: it prevents an unbounded rejection loop). -/
@@ -31,3 +35,5 @@ def uniformBelowWith (fuel n : Nat) (st : Stream) : DrawWith Stream Nat :=
 def uniformBelow (n : Nat) (st : Stream) : DrawWith Stream Nat := uniformBelowWith rejectionFuel n st
 
 end VbmRng
+
+end

@@ -1,7 +1,11 @@
-import VbmRng.Below
+module
+
+public import VbmRng.Below
 /-! # Shuffle (S7)
 
 `shuffleWith fuel xs st` is Fisher-Yates from the back: for `i = L - 1` down to `1` it draws `j` below `i + 1` with `uniformBelowWith fuel` and swaps the elements at `i` and `j`. A refusal of any draw is the shuffle's refusal and no partial list is returned. The empty list and singletons consume no word. The properties S1-S4 are proved in `VbmRngProofs/Shuffle.lean`; the uniformity of the permutation (S5) is not claimed. -/
+@[expose] public section
+
 namespace VbmRng
 
 /-- The loop: `shuffleGo fuel i a st` shuffles the positions `i, i - 1, ..., 1` of `a` (the draw at position `i` is below `i + 1`). -/
@@ -22,3 +26,5 @@ def shuffleWith {α : Type} (fuel : Nat) (xs : List α) (st : Stream) : DrawWith
 def shuffle {α : Type} (xs : List α) (st : Stream) : DrawWith Stream (List α) := shuffleWith rejectionFuel xs st
 
 end VbmRng
+
+end
