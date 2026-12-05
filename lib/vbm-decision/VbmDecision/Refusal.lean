@@ -1,7 +1,10 @@
-import VbmDecision.Prob
+module
+
+public import VbmDecision.Prob
 /-! # Typed refusals (S1b)
 
 `RefusalCode` is the closed list of the ways the library refuses (spec section 9); `Refusal` is a code with the field path it concerns. A refusal is a value, never a default. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- Why a value, an answer, a threshold or a sample is refused, grouped as in the spec. -/
@@ -47,3 +50,4 @@ def ScaleRefusal.toCode : ScaleRefusal → RefusalCode
   | .exponentTooLarge => .exponentTooLarge
 
 end VbmDecision
+end

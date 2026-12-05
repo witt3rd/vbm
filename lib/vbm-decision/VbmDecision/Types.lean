@@ -1,7 +1,10 @@
-import VbmDecision.Prob
+module
+
+public import VbmDecision.Prob
 /-! # The types (S2)
 
 Types only, no logic: the decoded wire value `J`, the questions and answers, the request and response, the thresholds and their binding, and the outcomes. The kind tags and the three one-line tag maps are the only functions. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- A position on a score scale: millionths of a level index. Its bound depends on the number of levels. -/
@@ -135,3 +138,4 @@ inductive Outcome (ρ : Type) where
   deriving DecidableEq, Repr
 
 end VbmDecision
+end

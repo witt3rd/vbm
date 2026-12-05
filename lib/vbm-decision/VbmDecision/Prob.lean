@@ -1,6 +1,9 @@
+module
+
 /-! # Probabilities as whole millionths, and exact decimals (S1a)
 
 `Prob` is a natural number of millionths in `[0, scale]`; `Decimal` is an exact signed decimal. `Decimal.toScaled` and `Prob.ofDecimal` convert exactly or refuse: never rounded, never truncated. Pure data and total functions over `Init`. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- One, in millionths. -/
@@ -80,3 +83,4 @@ def SumOk (n : Nat) (ps : List Prob) : Prop :=
 instance (n : Nat) (ps : List Prob) : Decidable (SumOk n ps) := by unfold SumOk; infer_instance
 
 end VbmDecision
+end

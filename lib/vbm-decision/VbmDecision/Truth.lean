@@ -1,7 +1,10 @@
-import VbmDecision.Check
+module
+
+public import VbmDecision.Check
 /-! # The threshold truth table (S4)
 
 `decide` turns a checked answer and its thresholds into an `Outcome`. The gate comes first and fails closed (spec section 5.2, rules 1 to 3): an invalid question, an answer not well formed for it, a binding of another model or snapshot, thresholds of another kind or not valid are each a typed refusal, never a decision and never an abstention. Only when the gate passes does the table (rule 4) run. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- The binding is for the model that was requested and, if it pins a snapshot, the snapshot that answered. -/
@@ -64,3 +67,4 @@ def decide (b : Binding) (c : Context) (q : Question) (a : Answer) : Outcome Ref
   | .ok () => table b.thresholds a
 
 end VbmDecision
+end

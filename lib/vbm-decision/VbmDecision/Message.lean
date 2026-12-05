@@ -1,7 +1,10 @@
-import VbmDecision.Decode
+module
+
+public import VbmDecision.Decode
 /-! # Decoding and encoding the request and the response (S7b)
 
 `Request.encode` validates a request and writes its wire object (fields `model`, `state`, `questions`); `Request.decode` reads one back, fields in any order, exactly those three. `Response.encode` writes a response; `Response.decode` takes the question set of the request and reads it back, refusing an answer that is no question's (`unexpectedAnswer`) and a question without an answer (`missingAnswer`). The questions and answers go through the S7a readers, so every decoded question is valid and every decoded answer well formed; a decoded request passes `Request.check`. A `state` is opaque: only its outer shape is read, never a media part. The cost is an exact decimal, never converted. The root decoders refuse a value nested deeper than `maxNestingDepth`. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- Run a check on every element, stopping at the first refusal. -/
@@ -151,3 +154,4 @@ instance (qs : List (String × Question)) (r : Response) : Decidable (Response.V
   unfold Response.Valid; infer_instance
 
 end VbmDecision
+end

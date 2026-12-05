@@ -1,8 +1,11 @@
-import VbmDecision.Truth
-import VbmDecision.Message
+module
+
+public import VbmDecision.Truth
+public import VbmDecision.Message
 /-! # The audit record (S6)
 
 `audit` turns a request, a response, a name and a binding into the record of one use: the question and the answer under the name, the binding, and the outcome of `decide` on them. A refused decision still yields a record: the journal holds every use. `toJ` is canonical: a fixed field order, a `Prob` as the decimal of `Prob.toDecimal`, a refusal code by its name. `ofJ` reads a record back: an object with these fields and no others (`duplicateKey`, `unknownField`, `missingField` with the path), the question through `Question.decodeAt` (so it must be valid), the answer, binding and outcome in their canonical shapes (any other shape is `wrongKind`). The answer is read as written, never checked: a record of a malformed answer (its outcome refused) must read back. A record holds no secret, no request state and no cost. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- The record of one use of a decision model. -/
@@ -185,3 +188,4 @@ def AuditRecord.ofJ (j : J) : Except Refusal AuditRecord := do
     ← Outcome.ofJ "outcome" (← field "" kvs "outcome")⟩
 
 end VbmDecision
+end

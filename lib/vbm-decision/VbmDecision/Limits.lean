@@ -1,7 +1,10 @@
-import VbmDecision.Prob
+module
+
+public import VbmDecision.Prob
 /-! # Named limits (S1b)
 
 Only limits that protect the machine or the money, or that prevent a named harm (spec section 8). `scale`, `Prob.entryError` and `Decimal.maxExponent` are defined with the probability type (`VbmDecision/Prob`); the proofs state their values with the rest. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- Questions in one request: a request that bills for dozens of questions at once by accident. -/
@@ -32,3 +35,4 @@ def minSupport : Nat := 30
 def maxSample : Nat := 10000
 
 end VbmDecision
+end

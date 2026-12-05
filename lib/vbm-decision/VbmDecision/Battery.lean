@@ -1,7 +1,10 @@
-import VbmDecision.Truth
+module
+
+public import VbmDecision.Truth
 /-! # The battery (S10)
 
 A decision that no single question settles is made from a battery of items: each item is read as a probability (from code or from a typed `noul` answer), the score is the exact weighted mean (`Rat`), a veto may decide before the score, and a band table turns the score into one of the user's outcomes. A missing, refused or mistyped answer is a fault that abstains, never a guess; a bad battery or table is a typed `BatteryRefusal` of the author. Spec section 14. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- An item's weight: exact and non-negative. -/
@@ -333,3 +336,4 @@ def evaluate {α : Type} [DecidableEq α] (b : Battery α) (t : Table α) (as : 
       | .ok () => .ok (b.run t as)
 
 end VbmDecision
+end

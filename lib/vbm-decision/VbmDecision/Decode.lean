@@ -1,7 +1,10 @@
-import VbmDecision.Check
+module
+
+public import VbmDecision.Check
 /-! # Decoding and encoding questions and answers over `J` (S7a)
 
 A decoded wire value `J` is read into a typed `Question` or `Answer`, refusing with the field path. Every object goes through `objOf`: a duplicate key is refused, then (when the object has a closed field list) a key outside it. The structure and the numbers are read first; then `Question.check` or `checkAnswer` decides, so a decoded value is always valid or well formed. Nothing is guessed: no field is defaulted, no number clamped, no key case-folded. `encode` writes the wire form of a valid value. The decoders recurse on no `J`: only `J.depth`, the nesting guard of the root decoders, does. -/
+@[expose] public section
 namespace VbmDecision
 
 mutual
@@ -247,3 +250,4 @@ def Answer.encode : Answer → J
       ("left", b.left.toJ), ("right", b.right.toJ)]), ("confidence", c.toJ)]
 
 end VbmDecision
+end

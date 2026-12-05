@@ -1,9 +1,12 @@
-import VbmDecision.Types
-import VbmDecision.Refusal
-import VbmDecision.Limits
+module
+
+public import VbmDecision.Types
+public import VbmDecision.Refusal
+public import VbmDecision.Limits
 /-! # Checking questions and answers (S3)
 
 `Question.check` decides whether a question is well formed, `checkAnswer` whether an answer is well formed for its question, and `Question.checkThresholds` whether a set of thresholds is valid for a question. Each is a chain of guards in the order of the spec; the first guard that fails names the typed refusal. The Prop each one decides (`Question.Valid`, `WellFormed`, `Question.ThresholdsValid`) is stated apart from the check, and the proofs show the two agree. -/
+@[expose] public section
 namespace VbmDecision
 
 /-- One guard of a check: the continuation if the condition holds, else the typed refusal at the field. -/
@@ -134,3 +137,4 @@ def Question.checkThresholds (q : Question) (t : Thresholds) : Except Refusal Un
   guardWith (q.ThresholdsValid t) .badThresholds "thresholds" (.ok ())
 
 end VbmDecision
+end

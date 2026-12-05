@@ -1,11 +1,13 @@
-import VbmDecision.Audit
-import VbmDecision.Battery
-import VbmDecision.Check
-import VbmDecision.Core
-import VbmDecision.Decode
-import VbmDecision.Limits
-import VbmDecision.Message
-import VbmDecision.Prob
-import VbmDecision.Refusal
-import VbmDecision.Truth
-import VbmDecision.Types
+module
+
+public import VbmDecision.Audit
+public import VbmDecision.Battery
+public import VbmDecision.Check
+public import VbmDecision.Core
+public import VbmDecision.Decode
+public import VbmDecision.Limits
+public import VbmDecision.Message
+public import VbmDecision.Prob
+public import VbmDecision.Refusal
+public import VbmDecision.Truth
+public import VbmDecision.Types
