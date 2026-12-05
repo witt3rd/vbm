@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tier 1: the registry validator (scorecard/registry-validate): every entry in registry/ is valid, and the validator is shown able to reject: a bad file name, a missing or unknown key, a repo URL that does not match the
 # file name, a short or non-hex commit, a manifest or adapter path that escapes, a score written by a contributor ([latest] changed from main), a PR that touches anything but exactly one entry, a repo that is NOT ON THE ALLOWLIST
-# (SPEC rule 10: refused with a message naming the isolation requirement), a PR that edits the allowlist, a Level 2 request without a reason or approved by a contributor, and more approvals in a month than the cap.
+# (SPEC rule 10: refused with a message naming the isolation requirement), a PR that edits the allowlist, a Level 2 request without a reason or approved by a contributor, more approvals in a month than the cap, and depends_on drifting from .land/pins.lock.
 export LC_ALL=C
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -114,5 +114,22 @@ readers=$(grep -l 'registry/\|\*__\*\.toml' scorecard/scorecard scorecard/scorec
 case "$readers" in "registry-table registry-validate scorecard ") ran_case ;; *) fail "a new reader of registry/ appeared ($readers): a scoring job must not pick subjects from the registry or allowlist without a test here" ;; esac
 grep -n 'registry/\|__\*\.toml' scorecard/scorecard scorecard/scorecard_policy.py | grep -v -i 'allowlist\|#\|"""' > "$T/enum" || true; [ ! -s "$T/enum" ] && ran_case || fail "the scorer reads registry entries: $(cat "$T/enum")"
 scorecard/registry-table --root "$(pwd)" | grep '^| \[vbm-land\]' | grep -q '| tool | live | unscored | unscored | - |$' && ran_case || fail "the vbm-land row is not an unscored tool row with no card"
+# depends_on against .land/pins.lock (Issue #1): recomputed from the lock, fail-closed on drift, duplicates, or malformed/missing lock
+SHA40=$(printf 'a%.0s' $(seq 40)); H64=$(printf 'b%.0s' $(seq 64))
+: > "$T/empty.lock"
+good > "$T/registry/acme__widget.toml"
+V --pins-lock "$T/empty.lock" "$T/registry/acme__widget.toml" && ran_case || fail "an empty pins.lock with depends_on = [] was rejected"
+printf 'vbm-alpha https://github.com/acme/vbm-alpha v0.1.0 %s %s\nvbm-beta https://github.com/acme/hub vbm-beta/v0.2.0 %s lib/vbm-beta %s dep\n' "$SHA40" "$H64" "$SHA40" "$H64" > "$T/deps.lock"
+good | sed 's/depends_on = \[\]/depends_on = ["vbm-beta", "vbm-alpha"]/' > "$T/registry/acme__widget.toml"
+V --pins-lock "$T/deps.lock" "$T/registry/acme__widget.toml" && ran_case || fail "depends_on matching 5-field and 7-field pins.lock was rejected"
+good > "$T/registry/acme__widget.toml"
+V --pins-lock "$T/deps.lock" "$T/registry/acme__widget.toml" > "$T/out" && fail "negative self-test: empty depends_on with non-empty pins.lock was accepted"; grep -q "does not match .land/pins.lock" "$T/out" && ran_case || fail "wrong finding for depends_on drift (missing dep): $(cat "$T/out")"
+good | sed 's/depends_on = \[\]/depends_on = ["vbm-alpha", "vbm-beta", "vbm-extra"]/' > "$T/registry/acme__widget.toml"
+V --pins-lock "$T/deps.lock" "$T/registry/acme__widget.toml" > "$T/out" && fail "negative self-test: extra entry in depends_on was accepted"; grep -q "does not match .land/pins.lock" "$T/out" && ran_case || fail "wrong finding for depends_on drift (extra dep): $(cat "$T/out")"
+good | sed 's/depends_on = \[\]/depends_on = ["vbm-alpha", "vbm-alpha"]/' > "$T/registry/acme__widget.toml"
+V "$T/registry/acme__widget.toml" > "$T/out" && fail "negative self-test: duplicate depends_on was accepted"; grep -q "duplicate names" "$T/out" && ran_case || fail "wrong finding for duplicate depends_on: $(cat "$T/out")"
+printf 'bad-line\n' > "$T/bad.lock"
+V --pins-lock "$T/bad.lock" "$T/registry/acme__widget.toml" > /dev/null 2>&1 && fail "negative self-test: a malformed pins.lock was accepted" || ran_case
+V --pins-lock "$T/missing.lock" "$T/registry/acme__widget.toml" > /dev/null 2>&1 && fail "negative self-test: a missing pins.lock was accepted" || ran_case
 ran_done test_registry
-echo "tier1: registry: entries validate; bad names, keys, URLs, commits, adapter paths, contributor-written scores and multi-file PRs are rejected; a non-allowlisted repo, a self-approved or over-cap Level 2 request and an allowlist edit (protected-set) are refused: ok"
+echo "tier1: registry: entries validate; bad names, keys, URLs, commits, adapter paths, contributor-written scores and multi-file PRs are rejected; a non-allowlisted repo, a self-approved or over-cap Level 2 request, an allowlist edit (protected-set) and depends_on/pins.lock drift are refused: ok"

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate registry entries (scorecard/SPEC.md, "Registry and contribution flow"). Executes nothing of any subject; reads only the entry files.
-  scorecard/registry-validate [--allowlist FILE] [--pr-file F...] [--base-root DIR] ENTRY...
+  scorecard/registry-validate [--allowlist FILE] [--pins-lock FILE] [--pr-file F...] [--base-root DIR] ENTRY...
 Each ENTRY is checked against the schema (the common keys kind, status, what, milestone, depends_on are required; repo, commit, manifest, targets and [latest] are required for a live entry and forbidden otherwise, where the entry is unscored; the [measured] table is optional, unknown keys rejected), against the ALLOWLIST (registry/allowlist.toml; SPEC rule 10: until the Level 2 isolation exists
-only our repos are accepted) and against the monthly cap on approved Level 2 requests. With --pr-files (the changed-file list of a contribution PR) the PR must change exactly ONE file, a registry/<owner>__<repo>.toml
+only our repos are accepted) and against the monthly cap on approved Level 2 requests. With --pins-lock FILE, depends_on is recomputed from that .land/pins.lock and verified to match (fail-closed on drift or a malformed lock). With --pr-files (the changed-file list of a contribution PR) the PR must change exactly ONE file, a registry/<owner>__<repo>.toml
 entry, and its [latest] block must equal the one in --base-root (the main branch checkout) or be unscored for a new entry: a contributor can never write a score. Exit 0 valid, 1 invalid (one finding per line)."""
 import glob, os, re, sys, tomllib
 
@@ -31,7 +31,31 @@ def allowlist(path):
     return d
 
 
-def check(path, bad, allow):
+def parse_pins_lock(path):
+    try: text = open(path, encoding="utf-8").read()
+    except (OSError, UnicodeDecodeError) as e: raise SystemExit(f"registry-validate: --pins-lock {path} is not readable: {e}")
+    names = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line: continue
+        f = line.split()
+        if len(f) == 5:
+            name, _url, tag, rev, h = f
+            ok = re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag)
+        elif len(f) == 7:
+            name, _url, tag, rev, p, h, role = f
+            ok = re.fullmatch(r"[a-z0-9][a-z0-9_-]*/v[0-9]+\.[0-9]+\.[0-9]+", tag) and p == f"lib/{name}" and role in ("root", "dep")
+        else:
+            raise SystemExit(f"registry-validate: {path}:{n}: want 5 or 7 fields in .land/pins.lock")
+        if not ok or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or not re.fullmatch(r"[0-9a-f]{40}", rev) or not re.fullmatch(r"[0-9a-f]{64}", h):
+            raise SystemExit(f"registry-validate: {path}:{n}: malformed .land/pins.lock entry")
+        if name in names:
+            raise SystemExit(f"registry-validate: {path}:{n}: duplicate pin {name}")
+        names.append(name)
+    return names
+
+
+def check(path, bad, allow, pins=None):
     base = os.path.basename(path); m = NAME.match(base)
     if not m: return bad.append(f"{path}: the file name must be <owner>__<repo>.toml")
     try: d = load(path)
@@ -62,6 +86,9 @@ def check(path, bad, allow):
     if bad and any(b.startswith(path) for b in bad): return
     owner, repo = m.group(1), m.group(2)
     if not d["what"].strip() or not d["milestone"].strip() or not all(isinstance(x, str) and x for x in d["depends_on"]): bad.append(f"{path}: what and milestone are non-empty strings, depends_on a list of names")
+    elif len(d["depends_on"]) != len(set(d["depends_on"])): bad.append(f"{path}: depends_on must not contain duplicate names")
+    elif pins is not None and set(d["depends_on"]) != set(pins):
+        bad.append(f"{path}: depends_on {sorted(d['depends_on'])} does not match .land/pins.lock {sorted(pins)}")
     if not live:
         if owner not in {r.split("/")[0] for r in allow["repos"]}: bad.append(f"{path}: owner {owner} is {REFUSED}")
         return
@@ -100,9 +127,9 @@ def check(path, bad, allow):
 
 def main(argv):
     import argparse
-    a = argparse.ArgumentParser(prog="registry-validate"); a.add_argument("--pr-file", action="append"); a.add_argument("--base-root"); a.add_argument("--allowlist", default=os.path.join(ROOT, "registry", "allowlist.toml")); a.add_argument("entries", nargs="*")
-    a = a.parse_args(argv); bad = []; allow = allowlist(a.allowlist)
-    for e in a.entries: check(e, bad, allow)
+    a = argparse.ArgumentParser(prog="registry-validate"); a.add_argument("--pr-file", action="append"); a.add_argument("--base-root"); a.add_argument("--allowlist", default=os.path.join(ROOT, "registry", "allowlist.toml")); a.add_argument("--pins-lock"); a.add_argument("entries", nargs="*")
+    a = a.parse_args(argv); bad = []; allow = allowlist(a.allowlist); pins = parse_pins_lock(a.pins_lock) if a.pins_lock is not None else None
+    for e in a.entries: check(e, bad, allow, pins)
     if a.pr_file is not None:
         ok = [f for f in a.pr_file if NAME.fullmatch(os.path.basename(f)) and re.fullmatch(r"registry/[^/]+\.toml", f)]
         if len(a.pr_file) != 1 or len(ok) != 1: bad.append(f"a registry PR changes exactly ONE registry/<owner>__<repo>.toml and nothing else (scripts, workflows, scores, other entries are refused): {a.pr_file}")
