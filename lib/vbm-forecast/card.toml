@@ -7,3 +7,17 @@ consumers = []
 
 [links]
 docs = "lib/vbm-forecast/docs"
+
+[scores]
+spec_lines = 0
+proof_lines = 2779
+code_lines = 638
+trusted_native_lines = 0
+proved_claims = 25
+total_claims = 25
+unproved_escapes = 0
+trust_ledger_entries = 2
+
+[scores.provenance]
+commit = "85d1641d668305cda67738bc5ed8a0b4289d7c47"
+tool_version = "0.1.0"

@@ -7,3 +7,17 @@ consumers = []
 
 [links]
 docs = "lib/vbm-decision/docs"
+
+[scores]
+spec_lines = 0
+proof_lines = 3641
+code_lines = 1448
+trusted_native_lines = 0
+proved_claims = 42
+total_claims = 44
+unproved_escapes = 0
+trust_ledger_entries = 2
+
+[scores.provenance]
+commit = "85d1641d668305cda67738bc5ed8a0b4289d7c47"
+tool_version = "0.1.0"
