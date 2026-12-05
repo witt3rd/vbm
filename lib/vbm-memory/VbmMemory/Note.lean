@@ -1,4 +1,6 @@
-import VbmMemory.Scope
+module
+
+public import VbmMemory.Scope
 
 /-! # Note: one retained item of memory
 
@@ -8,6 +10,8 @@ module gives a note its identity (`id`) and its place, and says nothing about ho
 
 namespace VbmMemory
 
+@[expose] public section
+
 /-- A retained note: its identifier, its scope, where it came from, and the `id`s of the notes it derives from (none for an experience note). -/
 structure Note where
   id : Nat
@@ -15,5 +19,7 @@ structure Note where
   source : String
   cites : List Nat
   deriving DecidableEq, Repr
+
+end
 
 end VbmMemory

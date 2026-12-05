@@ -1,10 +1,14 @@
-import VbmMemory.Note
+module
+
+public import VbmMemory.Note
 
 /-! # Bank: the notes retained so far
 
 A bank is the memory itself: a finite list of notes, in the order they were retained, and the operations a writer performs on it. Retaining appends; it never rewrites or drops what is already there, and the notes already retained stay a prefix of the notes the bank then holds, so no two writers need to merge. Two writers retaining at once leave the same notes in either order: the two results are permutations of each other, not equal lists. A recall considers exactly the notes eligible for it: those whose scope is one of the scopes asked for. Retaining a derived note is allowed only when it derives from notes the bank already holds, and a citation names a note by its `id`, so it names exactly one held note only in a bank whose notes have distinct `id`s (`Bank.IdsUnique`); where two notes share an `id` a citation is ambiguous, and the specification says nothing about which of them an implementation must resolve it to. -/
 
 namespace VbmMemory
+
+@[expose] public section
 
 /-- The notes retained so far, oldest first. -/
 structure Bank where
@@ -34,5 +38,7 @@ def Bank.eligible (b : Bank) (ss : List Scope) : List Note :=
 /-- Retain a derived note (a consolidation): it must derive from at least one note, and from notes the bank already holds. A citation matches a note by its `id`; where two notes of the bank share an `id` the citation names either of them, and only in a bank whose `id`s are distinct (`Bank.IdsUnique`) does it name exactly one held note. -/
 def Bank.retainDerived (b : Bank) (n : Note) : Option Bank :=
   if n.cites ≠ [] ∧ ∀ c ∈ n.cites, ∃ m ∈ b.notes, m.id = c then some (b.retain n) else none
+
+end
 
 end VbmMemory

@@ -1,4 +1,6 @@
-import VbmMemory.Bank
+module
+
+public import VbmMemory.Bank
 
 /-! # Attach: the scopes an instance is attached to
 
@@ -7,6 +9,8 @@ reads from and all it may write to, and it writes nowhere else. An agent without
 instance is oriented around: that is disposition, recorded in its instructions, not structure. -/
 
 namespace VbmMemory
+
+@[expose] public section
 
 /-- What an instance is attached to: its class, the domains it works in, and an identity if it has one. -/
 structure Attach where
@@ -21,5 +25,7 @@ def Attach.scopes (a : Attach) : List Scope :=
 /-- Retain a note into a bank, but only in a scope the instance is attached to. -/
 def Attach.retain (a : Attach) (b : Bank) (n : Note) : Option Bank :=
   if n.scope ∈ a.scopes then some (b.retain n) else none
+
+end
 
 end VbmMemory
