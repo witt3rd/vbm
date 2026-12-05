@@ -57,3 +57,7 @@ is configured, are `not-measurable` with the reason named, so a verdict is `fail
 
 ## Layout
 `guidelines/` published practices · `scorecard/` the runner (Python, stdlib only), `SPEC.md`, `DECISIONS.md`, `adapters/` · `registry/` entries and scores (`scorecard/registry-validate` checks an entry or a contribution PR) · `scripts/` the process and the self-tests (`land-direct`, `tier1.sh`, `lint-public`, `sandbox-conformance.sh`, `test_*.sh`) · `project.toml` the name.
+
+## Active Plan of Record & Lean 4.35.0 `module` Hygiene
+- **Plan of record:** [`docs/PLAN.md`](docs/PLAN.md) defines the four ordered priorities for the family hub (1: `scripts/score` Part 3 for all 17 libraries & issue #6; 2: registry hygiene issues #1/#2/#3; 3: Lean 4.35.0 `module` + `@[expose] public section` hygiene across `lib/vbm-*`; 4: next `ROADMAP.md` libraries `vbm-rt`, `vbm-http1`, `vbm-jsonrpc`, `vbm-mcp`, `vbm-acp`).
+- **Lean 4.35.0 `module` convention:** Prefer `module` on line 1 with `@[expose] public section ... end` for exported declarations/theorems so proof terms stay in `.olean.private` and do not inflate downstream RAM.
