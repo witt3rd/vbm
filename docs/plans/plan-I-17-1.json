@@ -1,0 +1,192 @@
+{
+  "initiative_id": "e779b7a5-d044-4733-8872-6142067c9d8e",
+  "initiative_slug": "I-17",
+  "assessment": {
+    "current_state": "Priority 1a (scripts/score --write and docs/scoring.md Part 3) and all three Priority 2 items (#1 depends_on/pins.lock gate, #2 https lock URLs, #3 negative self-test docs vs DECISIONS 19-20) have landed cleanly on main. All 16 Tier 1 test scripts pass. However, Priority 1b is still open: all 17 lib/vbm-*/card.toml files still lack [scores] and [scores.provenance], README.md still lists every library as unscored, and 0 of 16 Lean libraries under lib/vbm-* use Lean 4.35.0 module + @[expose] public section.",
+    "rationale": "Finish Priority 1b first by splitting the 17-library scoring across 4 small, file-disjoint batches (each ~4-5 card.toml files, ~60 lines of diff, well under the 45-min cold lake build budget) followed by a README.md / registry-table verification item to close #6. Then immediately execute Priority 3 (Lean 4.35.0 module + @[expose] public section) bottom-up in dependency order starting with leaf/high-fan-in foundations (vbm-simd, vbm-work, vbm-areas, vbm-rng, vbm-prob, vbm-journal, vbm-memory, vbm-context), followed by dependent libraries (vbm-json, vbm-sse, vbm-dispatcher, vbm-orchestrator, vbm-llm), and Priority 4 (vbm-rt freestanding runtime shim maturation).",
+    "priorities": "1) Priority 1b (4 batches of scripts/score --write on lib/vbm-*/card.toml + README.md regeneration to close #6). 2) Priority 3 Lean 4.35.0 module + @[expose] public section opt-in, ordered strictly bottom-up by lib/*/deps so leaf foundations land before their consumers. 3) Priority 4 vbm-rt ABI/runtime shim maturation (gated on Priority 1b).",
+    "risks": "1) Running scripts/score --write with lake on all 17 libraries in one item can exceed the 45-min budget when .lake/build is cold; batching 4-5 libraries per item keeps each run well bounded. 2) Priority 3 edits to leaf libraries (vbm-simd, vbm-work, vbm-json) can break downstream Lean consumers if imports or @[expose] public section boundaries are incomplete; ordering items strictly by deps and running each library's lake build + tier1 prevents downstream breakage. 3) Worker sandboxes are offline, so workers should run scripts/tier1.sh directly rather than mise exec -- if mise attempts network fetches."
+  },
+  "items": [
+    {
+      "slug": "score-cards-batch-1-foundations",
+      "title": "Priority 1b (1/5): Score lib/vbm-rt, vbm-simd, vbm-work, vbm-areas cards via scripts/score --write",
+      "files": [
+        "lib/vbm-rt/card.toml",
+        "lib/vbm-simd/card.toml",
+        "lib/vbm-work/card.toml",
+        "lib/vbm-areas/card.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "score-cards-batch-2-math-state",
+      "title": "Priority 1b (2/5): Score lib/vbm-prob, vbm-rng, vbm-forecast, vbm-decision, vbm-scoreboard cards",
+      "files": [
+        "lib/vbm-prob/card.toml",
+        "lib/vbm-rng/card.toml",
+        "lib/vbm-forecast/card.toml",
+        "lib/vbm-decision/card.toml",
+        "lib/vbm-scoreboard/card.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "score-cards-batch-3-agent-core",
+      "title": "Priority 1b (3/5): Score lib/vbm-journal, vbm-memory, vbm-context, vbm-dispatcher, vbm-orchestrator cards",
+      "files": [
+        "lib/vbm-journal/card.toml",
+        "lib/vbm-memory/card.toml",
+        "lib/vbm-context/card.toml",
+        "lib/vbm-dispatcher/card.toml",
+        "lib/vbm-orchestrator/card.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "score-cards-batch-4-codecs",
+      "title": "Priority 1b (4/5): Score lib/vbm-json, vbm-sse, vbm-llm cards via scripts/score --write",
+      "files": [
+        "lib/vbm-json/card.toml",
+        "lib/vbm-sse/card.toml",
+        "lib/vbm-llm/card.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "readme-regen-and-close-6",
+      "title": "Priority 1b (5/5): Regen README.md registry table and update unscored prose (closes #6)",
+      "files": [
+        "README.md"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations",
+        "score-cards-batch-2-math-state",
+        "score-cards-batch-3-agent-core",
+        "score-cards-batch-4-codecs"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-simd",
+      "title": "Priority 3: Opt lib/vbm-simd into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-work",
+      "title": "Priority 3: Opt lib/vbm-work into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-work/VbmWork.lean",
+        "lib/vbm-work/VbmWork/"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-context",
+      "title": "Priority 3: Opt lib/vbm-context into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-context/VbmContext.lean",
+        "lib/vbm-context/VbmContext/"
+      ],
+      "deps": [
+        "score-cards-batch-3-agent-core"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-journal",
+      "title": "Priority 3: Opt lib/vbm-journal into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-journal/VbmJournal.lean",
+        "lib/vbm-journal/VbmJournal/"
+      ],
+      "deps": [
+        "score-cards-batch-3-agent-core"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-json",
+      "title": "Priority 3: Opt lib/vbm-json into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJson.lean",
+        "lib/vbm-json/LeanJson/",
+        "lib/vbm-json/LeanJsonSimd/"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd",
+        "score-cards-batch-4-codecs"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-dispatcher",
+      "title": "Priority 3: Opt lib/vbm-dispatcher into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-dispatcher/VbmDispatcher.lean",
+        "lib/vbm-dispatcher/VbmDispatcher/",
+        "lib/vbm-dispatcher/VbmDispatcherWire.lean",
+        "lib/vbm-dispatcher/VbmDispatcherWire/"
+      ],
+      "deps": [
+        "lean435-module-vbm-work",
+        "score-cards-batch-3-agent-core"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-orchestrator",
+      "title": "Priority 3: Opt lib/vbm-orchestrator into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-orchestrator/VbmOrchestrator.lean",
+        "lib/vbm-orchestrator/VbmOrchestrator/",
+        "lib/vbm-orchestrator/VbmOrchestratorWire.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorWire/"
+      ],
+      "deps": [
+        "lean435-module-vbm-work",
+        "score-cards-batch-3-agent-core"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-llm",
+      "title": "Priority 3: Opt lib/vbm-llm into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm.lean",
+        "lib/vbm-llm/VbmLlm/"
+      ],
+      "deps": [
+        "lean435-module-vbm-json"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "vbm-rt-abi-header-maturation",
+      "title": "Priority 4: Mature lib/vbm-rt freestanding C/WASM runtime shim & ABI generators",
+      "files": [
+        "lib/vbm-rt/scripts/",
+        "lib/vbm-rt/tests/",
+        "lib/vbm-rt/README.md"
+      ],
+      "deps": [
+        "readme-regen-and-close-6"
+      ],
+      "priority": 2
+    }
+  ]
+}
