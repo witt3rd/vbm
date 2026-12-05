@@ -1,7 +1,7 @@
 ---
 name: prove-and-gate
 description: >-
-  Add a theorem to a VBM library and the gate that guards it: axiom gate, closure gate, negative self-tests, the attack suite.
+  Add a theorem to a VBM library and the gate that guards it: axiom gate, proof replay, obligation ledger, closure gate, and negative self-tests.
   Use when adding or changing a proof, a claim, or any gate script.
 ---
 
@@ -19,12 +19,13 @@ description: >-
 - **Obligation ledger** (`land-lean ledger`): the claims as Lean data, one `O "slug" (.proved [``Some.theorem])` per claim in a `Ledger.lean` that does `import LandLedger` (the tool ships the vocabulary and the gate; `require «land-ledger» from ".land/tool/lean"` in the lakefile (the tool's package: never declare a library of your own for it, or a repository that vendors yours and requires it too gets an ambiguous `import LandLedger`) and list the module in `.land/lean.conf`: vbm-land `docs/lean-gates.md`). The gate renders `docs/proof-ledger.md` and fails if a named theorem is missing or is not a theorem; a failing ledger renders nothing. Each option is a key: reach (a claim proved only about a model nothing runs is demoted to partial: "proved" means proved about code that runs), the ratchet (proved may only rise), clause tags and their coverage. A Lean ledger replaces the hand-kept `docs/obligations.md` table; a repository uses one or the other.
 - **Closure gate**: `lake env lean --run scripts/ClosureGate.lean` prints `specified share P%`; for a library the floor is 100%.
 
-## Negative self-tests (the gate must be seen to fail)
-For every gate add `scripts/test_<gate>.sh`: copy a fixture, plant the fault (a `sorry`, an added axiom, a vacuous claim), run the gate, and fail the test if the gate did NOT fail. See `guidelines/gates-need-negative-self-tests.md` and the scripts in this repository's `scripts/test_*.sh`.
+## Negative self-tests (reconciled with `scorecard/DECISIONS.md` 19–20)
+The scorecard's Process honesty dimension (mandatory gate self-test suites, warm-run self-test evidence, and the attack suite) is retired (`scorecard/DECISIONS.md` 19–20). A library or subject repository is not required by the scorecard to ship `scripts/test_<gate>.sh` for every gate.
+When writing or updating a gate (such as a hub or scorecard check in `scripts/test_*.sh`, or using `land-lean axiom --selftest` / `land-lean recheck --selftest`), still prove the gate can fail on a planted fault (a `sorry`, an added axiom, a vacuous claim, a tampered input) so a broken gate is not mistaken for a pass. See `guidelines/gates-need-negative-self-tests.md`.
 
 ## Changing a gate
 Nothing waits for an approval and no file is locked: a gate, floor or definition is edited like any other file. A gate change never lands to make a number pass.
 
 ## Do not
 - Weaken a gate or a floor in the same change that needs it to pass.
-- Count a gate as done without its failing fixture.
+- Trust a new or modified gate without watching it reject a failing input.
