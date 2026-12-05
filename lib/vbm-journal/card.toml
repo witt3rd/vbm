@@ -7,3 +7,15 @@ consumers = []
 
 [links]
 docs = "lib/vbm-journal/docs"
+
+[scores]
+spec_lines = 0
+proof_lines = 3659
+code_lines = 1585
+trusted_native_lines = 170
+unproved_escapes = 0
+trust_ledger_entries = 11
+
+[scores.provenance]
+commit = "b4ae78bab0e4da0e06f9ecd6ca244be62a19932c"
+tool_version = "0.1.0"
