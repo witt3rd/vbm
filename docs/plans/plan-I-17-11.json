@@ -1,0 +1,210 @@
+{
+  "initiative_id": "e779b7a5-d044-4733-8872-6142067c9d8e",
+  "initiative_slug": "I-17",
+  "assessment": {
+    "current_state": "Priority 2 (#1 depends_on gate, #2 https lock URLs, #3 negative self-test docs vs DECISIONS 19-20) is complete. Priority 1b is 13/17 scored: 4 foundation cards (vbm-rt, vbm-simd, vbm-work, vbm-areas) still lack [scores], and README.md regeneration (closes #6) remains open. Priority 3 (Lean 4.35.0 module + @[expose] public section) is 8/16 Lean libraries complete (vbm-context, vbm-journal, vbm-memory, vbm-forecast, vbm-decision, vbm-prob, vbm-scoreboard, vbm-rng landed); 8 Lean libraries remain: 3 foundations (vbm-simd, vbm-work, vbm-areas), 4 first-level dependents (vbm-json, vbm-sse, vbm-dispatcher, vbm-orchestrator), and vbm-llm (depends on vbm-json). Priority 4 (vbm-rt maturation, then vbm-http1, vbm-jsonrpc, vbm-mcp, vbm-acp) has not started.",
+    "rationale": "Strictly follow docs/PLAN.md order. First, close Priority 1b by scoring the 4 remaining foundation cards (vbm-rt, vbm-simd, vbm-work, vbm-areas) and regenerating README.md (closes #6). Second, finish Priority 3 bottom-up by lib/*/deps across the remaining 8 Lean libraries: foundations (vbm-simd, vbm-work, vbm-areas) first, then dependents (vbm-json split into LeanJson vs LeanJsonSimd to stay <=150 lines, vbm-sse on vbm-simd; vbm-dispatcher, vbm-orchestrator on vbm-work), then vbm-llm (split into core/Anthropic vs OpenAI/OpenRouter to stay <=150 lines, depending on vbm-json). Third, begin Priority 4 with vbm-rt runtime/ABI maturation after Priority 1b closes, followed by initial scaffolding for vbm-http1 and vbm-jsonrpc once vbm-rt is mature.",
+    "priorities": "1) Priority 1b completion: score-cards-batch-1-foundations (4 remaining card.toml files) and readme-regen-and-close-6 (README.md). 2) Priority 3 Lean 4.35.0 module + @[expose] public section across the remaining 8 Lean libraries (vbm-simd, vbm-work, vbm-areas, vbm-json, vbm-sse, vbm-dispatcher, vbm-orchestrator, vbm-llm), strictly bottom-up and file-disjoint within ~150 lines per item. 3) Priority 4: vbm-rt freestanding runtime shim & ABI generator maturation, then initial vbm-http1 and vbm-jsonrpc library scaffolds under lib/.",
+    "risks": "1) Editing leaf foundations (vbm-simd, vbm-work, vbm-json) can break downstream consumers if @[expose] public section omits symbols needed by dependents; strict bottom-up deps and running downstream lake builds mitigate this. 2) Splitting vbm-json and vbm-llm into two items each keeps diffs <=150 lines, with root/Compat/Simd ordering enforced via deps[]. 3) Worker sandboxes are offline, so workers should run scripts/tier1.sh directly rather than mise exec -- if mise attempts network fetches."
+  },
+  "items": [
+    {
+      "slug": "score-cards-batch-1-foundations",
+      "title": "Priority 1b: Score lib/vbm-rt, vbm-simd, vbm-work, vbm-areas cards via scripts/score --write",
+      "files": [
+        "lib/vbm-rt/card.toml",
+        "lib/vbm-simd/card.toml",
+        "lib/vbm-work/card.toml",
+        "lib/vbm-areas/card.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "readme-regen-and-close-6",
+      "title": "Priority 1b: Regen README.md registry table and update unscored prose (closes #6)",
+      "files": [
+        "README.md"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-simd",
+      "title": "Priority 3: Opt lib/vbm-simd into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/",
+        "lib/vbm-simd/scripts/tier1.sh"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-work",
+      "title": "Priority 3: Opt lib/vbm-work into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-work/VbmWork.lean",
+        "lib/vbm-work/VbmWork/",
+        "lib/vbm-work/scripts/tier1.sh"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-areas",
+      "title": "Priority 3: Opt lib/vbm-areas into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-areas/VbmAreas.lean",
+        "lib/vbm-areas/VbmAreas/",
+        "lib/vbm-areas/spec/",
+        "lib/vbm-areas/scripts/tier1.sh"
+      ],
+      "deps": [
+        "score-cards-batch-1-foundations"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-json-core",
+      "title": "Priority 3: Opt lib/vbm-json LeanJson core modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJson.lean",
+        "lib/vbm-json/LeanJson/"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-json-simd",
+      "title": "Priority 3: Opt lib/vbm-json LeanJsonSimd and tier1 into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/",
+        "lib/vbm-json/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-core"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-sse",
+      "title": "Priority 3: Opt lib/vbm-sse into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/",
+        "lib/vbm-sse/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-dispatcher",
+      "title": "Priority 3: Opt lib/vbm-dispatcher into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-dispatcher/VbmDispatcher.lean",
+        "lib/vbm-dispatcher/VbmDispatcher/",
+        "lib/vbm-dispatcher/VbmDispatcherWire.lean",
+        "lib/vbm-dispatcher/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-work"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-orchestrator",
+      "title": "Priority 3: Opt lib/vbm-orchestrator into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-orchestrator/VbmOrchestrator.lean",
+        "lib/vbm-orchestrator/VbmOrchestrator/",
+        "lib/vbm-orchestrator/VbmOrchestratorWire.lean",
+        "lib/vbm-orchestrator/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-work"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-llm-core",
+      "title": "Priority 3: Opt lib/vbm-llm core and Anthropic modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm/Anthropic/",
+        "lib/vbm-llm/VbmLlm/Context.lean",
+        "lib/vbm-llm/VbmLlm/Error.lean",
+        "lib/vbm-llm/VbmLlm/Fault.lean",
+        "lib/vbm-llm/VbmLlm/Finish.lean",
+        "lib/vbm-llm/VbmLlm/Sse.lean",
+        "lib/vbm-llm/VbmLlm/Turn.lean",
+        "lib/vbm-llm/VbmLlm/Usage.lean",
+        "lib/vbm-llm/VbmLlm/Wire.lean"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-simd"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "lean435-module-vbm-llm-providers",
+      "title": "Priority 3: Opt lib/vbm-llm OpenAI/OpenRouter, root VbmLlm.lean, and tier1 into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm.lean",
+        "lib/vbm-llm/VbmLlm/OpenAI/",
+        "lib/vbm-llm/VbmLlm/OpenRouter/",
+        "lib/vbm-llm/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-llm-core"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "vbm-rt-abi-header-maturation",
+      "title": "Priority 4: Mature lib/vbm-rt freestanding C/WASM runtime shim & ABI generators",
+      "files": [
+        "lib/vbm-rt/scripts/",
+        "lib/vbm-rt/tests/",
+        "lib/vbm-rt/README.md"
+      ],
+      "deps": [
+        "readme-regen-and-close-6"
+      ],
+      "priority": 2
+    },
+    {
+      "slug": "vbm-http1-scaffold",
+      "title": "Priority 4: Scaffold lib/vbm-http1 library structure and core message framing spec",
+      "files": [
+        "lib/vbm-http1/"
+      ],
+      "deps": [
+        "vbm-rt-abi-header-maturation"
+      ],
+      "priority": 2
+    },
+    {
+      "slug": "vbm-jsonrpc-scaffold",
+      "title": "Priority 4: Scaffold lib/vbm-jsonrpc library structure and JSON-RPC 2.0 codec spec",
+      "files": [
+        "lib/vbm-jsonrpc/"
+      ],
+      "deps": [
+        "vbm-rt-abi-header-maturation",
+        "lean435-module-vbm-json-simd"
+      ],
+      "priority": 2
+    }
+  ]
+}
