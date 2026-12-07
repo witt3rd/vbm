@@ -1,4 +1,4 @@
-/* runtime/rt.c: the ONE freestanding runtime of vbm-sse, for the wasm32 module and the native library alike. TRUSTED, unverified (docs/trust-ledger.md, entry T10). No libc, no WASI, no imports.
+/* runtime/rt.c: the shared freestanding runtime of the VBM family, for wasm32 modules and native libraries alike. TRUSTED, unverified. No libc, no WASI, no imports.
  * Two platform parts only: (1) memory: wasm32 uses memory.copy/fill and grows linear memory from __heap_base; the native build (any 64-bit host) uses plain loops and one static arena of
  * VBM_RT_ARENA_BYTES (default 256 MiB, zero-initialised, so the OS commits pages only as they are touched); (2) the host exports of the wasm module. Everything else is shared.
  * It replaces, for exactly the objects the verified reader builds, the pieces of libleanrt the generated C calls, and the handful of libc functions lean.h and the shim use:
@@ -373,10 +373,16 @@ lean_object *initialize_Init(uint8_t builtin) {
 void lean_io_mark_end_initialization(void) {}
 
 /* ---- the host's view ---- */
+#ifndef VBM_RT_SYM
+#define VBM_RT_SYM(name) vbm_rt_##name
+#endif
+#define VBM_RT_STR2_(x) #x
+#define VBM_RT_STR_(x) VBM_RT_STR2_(x)
 #ifdef __wasm__
-__attribute__((export_name("vbm_sse_wasm_alloc"))) void *vbm_sse_wasm_alloc(size_t n) { return malloc(n); }
-__attribute__((export_name("vbm_sse_wasm_dealloc"))) void vbm_sse_wasm_dealloc(void *p) { free(p); }
-__attribute__((export_name("vbm_sse_wasm_live"))) size_t vbm_sse_wasm_live(void) { return live_; }   /* test hook: bytes allocated and not yet freed */
+#define VBM_RT_WASM_EXPORT(name) __attribute__((export_name(VBM_RT_STR_(name))))
+VBM_RT_WASM_EXPORT(VBM_RT_SYM(wasm_alloc)) void *VBM_RT_SYM(wasm_alloc)(size_t n) { return malloc(n); }
+VBM_RT_WASM_EXPORT(VBM_RT_SYM(wasm_dealloc)) void VBM_RT_SYM(wasm_dealloc)(void *p) { free(p); }
+VBM_RT_WASM_EXPORT(VBM_RT_SYM(wasm_live)) size_t VBM_RT_SYM(wasm_live)(void) { return live_; }   /* test hook: bytes allocated and not yet freed */
 #else
-size_t vbm_sse_rt_live(void) { return live_; }   /* test hook: bytes allocated and not yet freed (the leak test of scripts/test_native.sh) */
+size_t VBM_RT_SYM(live)(void) { return live_; }   /* test hook: bytes allocated and not yet freed */
 #endif
