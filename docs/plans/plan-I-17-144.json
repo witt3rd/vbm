@@ -1,0 +1,138 @@
+{
+  "initiative_id": "e779b7a5-d044-4733-8872-6142067c9d8e",
+  "initiative_slug": "I-17",
+  "assessment": {
+    "current_state": "Priority 1 (all 17 lib/vbm-* cards scored via scripts/score --write, README.md registry table updated, issue #6 closed) and Priority 2 (#1 depends_on gate, #2 https lock URLs, #3 negative self-test docs vs DECISIONS 19-20) are complete. Priority 3 (Lean 4.35.0 module + @[expose] public section) is complete for 12 of 16 Lean libraries, leaving 4 unmigrated Lean libraries at 0 module files: vbm-simd (0/28), vbm-json (0/63, depends on vbm-simd), vbm-sse (0/19, depends on vbm-simd), and vbm-llm (0/44, depends on vbm-json). Priority 4 has matured lib/vbm-rt, while vbm-http1, vbm-jsonrpc, vbm-mcp, and vbm-acp do not yet exist under lib/. Previous plans (140-143) hit a dependency deadlock because downstream items in the item dependency graph (lean435-module-vbm-json-core, lean435-module-vbm-sse, lean435-module-vbm-json, vbm-mcp-scaffold) were blocked on non-ready/non-in-flight upstream items (lean435-module-vbm-simd, vbm-http1-scaffold).",
+    "rationale": "Unblock the dependency deadlock directly by making the root upstream blockers (lean435-module-vbm-simd and vbm-http1-scaffold) explicitly ready with deps=[], and breaking any stale/orphaned dependency references (such as the legacy lean435-module-vbm-json slug vs the split lean435-module-vbm-json-core / lean435-module-vbm-json-simd slugs). Emit a clean, self-contained, acyclic DAG following docs/PLAN.md strictly in order: Priority 3 bottom-up (vbm-simd -> vbm-json-core -> vbm-json-simd, vbm-sse -> vbm-llm-core -> vbm-llm-providers), then Priority 4 scaffolds (vbm-http1-scaffold, vbm-jsonrpc-scaffold -> vbm-acp-scaffold, vbm-mcp-scaffold).",
+    "priorities": "1) Immediate remediation of deadlocked roots: dispatch lean435-module-vbm-simd (deps=[]) for Priority 3 and vbm-http1-scaffold (deps=[]) for Priority 4. 2) Unblock Priority 3 chain: vbm-json-core & vbm-sse (depend on vbm-simd) -> vbm-json-simd -> vbm-llm-core -> vbm-llm-providers. 3) Unblock Priority 4 chain: vbm-jsonrpc-scaffold (depends on vbm-json-simd) -> vbm-acp-scaffold & vbm-mcp-scaffold (depends on vbm-jsonrpc-scaffold, vbm-http1-scaffold, lean435-module-vbm-sse).",
+    "risks": "1) Stale item slugs in the item dependency graph (e.g. lean435-module-vbm-json) that no longer match current split items will keep downstream items blocked unless reconciled or superseded on import. 2) Migrating vbm-simd and vbm-json requires updating each library's scripts/tier1.sh import scan to allow 'public import' while preserving Init-only/allowed-import invariants. 3) New Priority 4 scaffolds must include card.toml, areas.json, deps, scripts/tier1.sh, and register cleanly with scripts/hub-areas."
+  },
+  "items": [
+    {
+      "slug": "lean435-module-vbm-simd",
+      "title": "Priority 3 (Unblock): Opt lib/vbm-simd into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/",
+        "lib/vbm-simd/scripts/tier1.sh"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-json-core",
+      "title": "Priority 3: Opt lib/vbm-json LeanJson core modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJson.lean",
+        "lib/vbm-json/LeanJson/"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-json-simd",
+      "title": "Priority 3: Opt lib/vbm-json LeanJsonSimd and tier1 into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/",
+        "lib/vbm-json/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-core"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-sse",
+      "title": "Priority 3: Opt lib/vbm-sse into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/",
+        "lib/vbm-sse/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-llm-core",
+      "title": "Priority 3: Opt lib/vbm-llm core and Anthropic modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm/Anthropic/",
+        "lib/vbm-llm/VbmLlm/Context.lean",
+        "lib/vbm-llm/VbmLlm/Error.lean",
+        "lib/vbm-llm/VbmLlm/Fault.lean",
+        "lib/vbm-llm/VbmLlm/Finish.lean",
+        "lib/vbm-llm/VbmLlm/Sse.lean",
+        "lib/vbm-llm/VbmLlm/Turn.lean",
+        "lib/vbm-llm/VbmLlm/Usage.lean",
+        "lib/vbm-llm/VbmLlm/Wire.lean"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-llm-providers",
+      "title": "Priority 3: Opt lib/vbm-llm OpenAI/OpenRouter, root VbmLlm.lean, and tier1 into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm.lean",
+        "lib/vbm-llm/VbmLlm/OpenAI/",
+        "lib/vbm-llm/VbmLlm/OpenRouter/",
+        "lib/vbm-llm/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-llm-core"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-http1-scaffold",
+      "title": "Priority 4 (Unblock): Scaffold lib/vbm-http1 library structure and core message framing spec",
+      "files": [
+        "lib/vbm-http1/"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "vbm-jsonrpc-scaffold",
+      "title": "Priority 4: Scaffold lib/vbm-jsonrpc library structure and JSON-RPC 2.0 codec spec",
+      "files": [
+        "lib/vbm-jsonrpc/"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-simd"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "vbm-acp-scaffold",
+      "title": "Priority 4: Scaffold lib/vbm-acp library structure and core profile spec",
+      "files": [
+        "lib/vbm-acp/"
+      ],
+      "deps": [
+        "vbm-jsonrpc-scaffold"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "vbm-mcp-scaffold",
+      "title": "Priority 4: Scaffold lib/vbm-mcp library structure and client profile spec",
+      "files": [
+        "lib/vbm-mcp/"
+      ],
+      "deps": [
+        "vbm-jsonrpc-scaffold",
+        "vbm-http1-scaffold",
+        "lean435-module-vbm-sse"
+      ],
+      "priority": 1
+    }
+  ]
+}
