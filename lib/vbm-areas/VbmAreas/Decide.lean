@@ -1,8 +1,12 @@
-import VbmAreas.Area
+module
+
+public import VbmAreas.Area
 /-! # The decision (S4)
 
 `Config.decide`: from the validated areas, the inert and protected globs, the changes and the release-candidate flag to a `Decision`. A change touches every area that owns a changed path; an unowned path runs the closest enclosing areas, or the full suite when none encloses it; a gate-defining path runs the full suite; the steps of the areas that run are listed once each, in the file's order. Areas are named by their `name`; the reserved pseudo-area `inert` comes last, when inert globs are declared. -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-- How a path changed. A rename is not a status: see `Change.renamedFrom`. -/
 inductive Status where
@@ -104,5 +108,7 @@ def Config.decide (cfg : Config) (changes : List Change) (rc : Bool) : Decision 
     unmapped := (cs.filter cfg.unmappedAt).map Change.path
     gateDefining := (cs.filter (fun c => cfg.gate c.path)).map Change.path
     skipped := cfg.names.filter (fun n => !run.contains n) }
+
+end
 
 end VbmAreas

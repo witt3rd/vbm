@@ -1,8 +1,12 @@
-import VbmAreas.Decide
+module
+
+public import VbmAreas.Decide
 /-! # The report (S5)
 
 What a repository's areas look like: where areas overlap (`inert`, when declared, counts as an area), which tracked paths no area owns and which areas enclose them, which areas have no steps, and three counts. Paths are listed in code-point order of their characters, without repeats; a pair of areas is listed once, in name order. -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-- Lexicographic order on characters by code point (`[]` is least). -/
 def lexLt : Chars → Chars → Bool
@@ -78,5 +82,7 @@ def Report.summary (cfg : Config) (tracked : List String) : Summary :=
   { overlaps := Report.overlap cfg tracked, unowned := Report.unowned cfg tracked, noSteps := Report.noSteps cfg
     areasInOverlap := (Report.overlapNames cfg tracked).length, pathsInOverlap := (Report.overlapPaths cfg tracked).length
     unmapped := (Report.unowned cfg tracked).length }
+
+end
 
 end VbmAreas

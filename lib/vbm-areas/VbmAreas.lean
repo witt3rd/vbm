@@ -1,6 +1,8 @@
-import VbmAreas.Core
-import VbmAreas.Glob
-import VbmAreas.Area
-import VbmAreas.Decide
-import VbmAreas.Reuse
-import VbmAreas.Report
+module
+
+public import VbmAreas.Core
+public import VbmAreas.Glob
+public import VbmAreas.Area
+public import VbmAreas.Decide
+public import VbmAreas.Reuse
+public import VbmAreas.Report

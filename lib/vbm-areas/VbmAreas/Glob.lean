@@ -1,7 +1,11 @@
+module
+
 /-! # The glob language (S2)
 
 A pattern is a `String`; the working form is its `toList`. `*` matches any run of characters (including `/` and the empty run), `?` exactly one character, everything else is literal; case-sensitive; the whole path must match. Malformed patterns and working directories are refused with a typed `Glob.Reason`. -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-- A path or a pattern in working form. -/
 abbrev Chars := List Char
@@ -98,5 +102,7 @@ def Glob.properPrefix : List Chars → List Chars → Bool
 /-- A path lies strictly under a directory, by whole segments; every non-empty path lies under the root `""`. -/
 def Glob.under (dir path : String) : Bool :=
   Glob.properPrefix (if dir.isEmpty then [] else Glob.segments dir.toList) (Glob.segments path.toList)
+
+end
 
 end VbmAreas

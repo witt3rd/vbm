@@ -1,8 +1,12 @@
-import VbmAreas.Glob
+module
+
+public import VbmAreas.Glob
 /-! # The areas value (S3)
 
 The areas file as data: ordered areas, each with a name, path globs, exclude globs and steps; the strict rules that make it valid, with a typed `Refusal` that names the area and the reason; the validated value; `owns`, the directories an area's globs start in, `encloses`. The version is part of the raw value. JSON parsing is a boundary and is not here: the two wire-level refusals exist so one type names every refusal, and `validate` never produces them. -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-- A step: a command line and an optional working directory. -/
 structure Step where
@@ -109,5 +113,7 @@ def Area.enclosureLength (a : Area) (p : String) : Option Nat :=
 
 /-- The areas of the file that own the path, in file order. -/
 def Areas.owners (f : AreasFile) (p : String) : List Area := f.areas.filter (fun a => a.owns p)
+
+end
 
 end VbmAreas
