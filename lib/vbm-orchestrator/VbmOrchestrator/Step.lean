@@ -1,10 +1,14 @@
-import VbmOrchestrator.Data
+module
+
+public import VbmOrchestrator.Data
 /-! # The machine
 
 `step cfg s e` is total and pure: the next state and the actions it asks for. An event that does not fit the phase changes nothing and asks for nothing. Every
 way a task ends goes through `closing` (which asks for `cleanup` exactly once) and then `closed` (which reports, once, unless the run was abandoned). -/
 namespace VbmOrchestrator
 open VbmWork
+
+@[expose] public section
 
 /-- A block the machine itself authors: a harness kind and the words that say why, no citations. -/
 def blockedOut (k : Kind) (reason : String) : Outcome := .blocked k reason []
@@ -106,5 +110,7 @@ def run (cfg : Config) : State → List Event → State × List Action
       let r := step cfg s e
       let t := run cfg r.1 es
       (t.1, r.2 ++ t.2)
+
+end
 
 end VbmOrchestrator
