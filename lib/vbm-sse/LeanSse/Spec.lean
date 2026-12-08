@@ -1,3 +1,5 @@
+module
+
 /-! # The event-stream algorithm (WHATWG HTML, "Server-sent events")
 
 The specification IS the code (one Lean core, `Init` only). This module is the whole-buffer reference: the algorithm of
@@ -10,6 +12,8 @@ Decoding a value to text (the UTF-8 decode algorithm's replacement of invalid se
 The one byte-level decision of the decode algorithm that is not about values, the removal of one leading byte order mark, is part of the algorithm here. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-- A byte string (the reference works on lists; the compiled code on arrays, with a refinement proof). -/
 abbrev Bytes := List UInt8
@@ -140,5 +144,7 @@ def stripBOM : Bytes → Bytes
 are discarded ("once the end of the file is reached, any pending data must be discarded"). -/
 def parse (bs : Bytes) : List Event × Proc :=
   runLines {} (splitLines (stripBOM bs)).1
+
+end
 
 end LeanSse

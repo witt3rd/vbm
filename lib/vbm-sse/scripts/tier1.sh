@@ -11,7 +11,7 @@ lean_sources() { find LeanSse LeanSseProofs abi vectors -name '*.lean' 2>/dev/nu
 bad=$(grep -HnE '\b(sorry|admit|axiom|unsafe|implemented_by|csimp)\b' $(lean_sources) | grep -v 'tier1-allow' || true)
 if [ -n "$bad" ]; then echo "tier1: forbidden construct(s):" >&2; echo "$bad" >&2; exit 1; fi
 # 1a. LeanSse imports Init (implicit), its own modules and the pinned VbmSimd only.
-bad=$(grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' $(find LeanSse -name '*.lean') LeanSse.lean | grep -vE ':[0-9]+:import (LeanSse|VbmSimd)(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true)
+bad=$(grep -HnE '^[[:space:]]*((public|meta|private)[[:space:]]+)*(import|prelude)\b' $(find LeanSse -name '*.lean') LeanSse.lean | grep -vE ':[0-9]+:(public[[:space:]]+(meta[[:space:]]+)?)?import (LeanSse|VbmSimd)(\.[A-Za-z0-9_]+)*[[:space:]]*$' || true)
 if [ -n "$bad" ]; then echo "tier1: LeanSse may import only LeanSse modules and VbmSimd:" >&2; echo "$bad" >&2; exit 1; fi
 # 1d. The pinned verified library is the locked one.
 # 2. Build (warningAsError is set in lakefile.lean), once, for the guards and every test.

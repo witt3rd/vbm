@@ -1,4 +1,6 @@
-import LeanSse.Spec
+module
+
+public import LeanSse.Spec
 /-! # The incremental machine
 
 One byte at a time, the whole state in a record: the bytes of the byte order mark seen so far, whether the next LF belongs to a CR that already ended a line,
@@ -7,6 +9,8 @@ a CR at the end of a chunk is `skipLF`, a BOM cut in two is `bom`, a line cut in
 reference `parse`, for every way of cutting the stream, is `LeanSseProofs.Stream`. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-- The machine's state. `bom < 3`: the stream's first `bom` bytes are a prefix of the byte order mark and are held back (`bomPrefix`); `bom = 3`: decided.
 `skipLF`: the last byte was a CR, which already ended a line, so an LF next is the second half of its CR LF. `line`: the unterminated line, last byte first. -/
@@ -61,5 +65,7 @@ def feedChunks : St → List Bytes → St × List Event
     let (s', es) := feed s c
     let (s'', es') := feedChunks s' cs
     (s'', es ++ es')
+
+end
 
 end LeanSse
