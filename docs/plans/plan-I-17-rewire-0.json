@@ -1,0 +1,93 @@
+{
+  "initiative_id": "e779b7a5-d044-4733-8872-6142067c9d8e",
+  "initiative_slug": "I-17",
+  "assessment": {
+    "current_state": "Priority 1 and Priority 2 are complete. Priority 3 (Lean 4.35.0 module + @[expose] public section) has landed for 12 libraries plus LeanJson core (8a0cf7e, 18/63 files in lib/vbm-json) and LeanSse core (a41be75, 3/19 files in lib/vbm-sse). Remaining unmigrated Priority 3 modules are lib/vbm-simd (0/28), lib/vbm-json/LeanJsonSimd, lib/vbm-sse/{Fast,Abi,Vectors,LeanSse}, and lib/vbm-llm (0/44). The queue deadlocked on stale/unready deps: lean435-module-vbm-llm -> lean435-module-vbm-json (legacy unsplit slugs), vbm-jsonrpc-scaffold -> lean435-module-vbm-json, and lean435-module-vbm-llm-core / vbm-jsonrpc-scaffold -> lean435-module-vbm-json-simd (which was blocked on already-landed lean435-module-vbm-json-core and unready lean435-module-vbm-simd).",
+    "rationale": "Rewire the dependency DAG to eliminate all stale legacy slugs (lean435-module-vbm-json, lean435-module-vbm-llm) and already-landed blockers (lean435-module-vbm-json-core). Make lean435-module-vbm-simd the explicit ready root (deps=[]), unblock lean435-module-vbm-json-simd and lean435-module-vbm-sse in parallel from vbm-simd, then chain lean435-module-vbm-llm-core -> lean435-module-vbm-llm-providers and vbm-jsonrpc-scaffold cleanly off lean435-module-vbm-json-simd.",
+    "priorities": "1) Dispatch lean435-module-vbm-simd (deps=[]) immediately to unblock Priority 3. 2) Complete Priority 3 in parallel: lean435-module-vbm-json-simd and lean435-module-vbm-sse (depend on lean435-module-vbm-simd). 3) Complete Priority 3 vbm-llm: lean435-module-vbm-llm-core -> lean435-module-vbm-llm-providers. 4) Unblock Priority 4 vbm-jsonrpc-scaffold once lean435-module-vbm-json-simd lands.",
+    "risks": "1) Legacy item rows in the work queue referencing lean435-module-vbm-json or lean435-module-vbm-llm must be superseded by this rewired DAG. 2) Migrating vbm-simd requires updating lib/vbm-simd/scripts/tier1.sh import scan to allow 'public import' while preserving Init-only invariants."
+  },
+  "items": [
+    {
+      "slug": "lean435-module-vbm-simd",
+      "title": "Priority 3 (Unblock): Opt lib/vbm-simd into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/",
+        "lib/vbm-simd/scripts/tier1.sh"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-json-simd",
+      "title": "Priority 3 (Rewired): Opt lib/vbm-json LeanJsonSimd modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-sse",
+      "title": "Priority 3 (Rewired): Opt remaining lib/vbm-sse modules (Fast, Abi, Vectors, root) into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/Fast.lean",
+        "lib/vbm-sse/LeanSse/Abi.lean",
+        "lib/vbm-sse/LeanSse/Vectors.lean"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-llm-core",
+      "title": "Priority 3 (Rewired): Opt lib/vbm-llm core and Anthropic modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm/Anthropic/",
+        "lib/vbm-llm/VbmLlm/Context.lean",
+        "lib/vbm-llm/VbmLlm/Error.lean",
+        "lib/vbm-llm/VbmLlm/Fault.lean",
+        "lib/vbm-llm/VbmLlm/Finish.lean",
+        "lib/vbm-llm/VbmLlm/Sse.lean",
+        "lib/vbm-llm/VbmLlm/Turn.lean",
+        "lib/vbm-llm/VbmLlm/Usage.lean",
+        "lib/vbm-llm/VbmLlm/Wire.lean"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-llm-providers",
+      "title": "Priority 3 (Rewired): Opt lib/vbm-llm OpenAI/OpenRouter, root VbmLlm.lean, and tier1 into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-llm/VbmLlm.lean",
+        "lib/vbm-llm/VbmLlm/OpenAI/",
+        "lib/vbm-llm/VbmLlm/OpenRouter/",
+        "lib/vbm-llm/scripts/tier1.sh"
+      ],
+      "deps": [
+        "lean435-module-vbm-llm-core"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-jsonrpc-scaffold",
+      "title": "Priority 4 (Rewired): Scaffold lib/vbm-jsonrpc library structure and JSON-RPC 2.0 codec spec",
+      "files": [
+        "lib/vbm-jsonrpc/"
+      ],
+      "deps": [
+        "lean435-module-vbm-json-simd"
+      ],
+      "priority": 1
+    }
+  ]
+}
