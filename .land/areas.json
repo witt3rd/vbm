@@ -21,6 +21,7 @@
         "VERSION",
         "docs/*",
         "guidelines/*",
+        "lib/*/card.toml",
         "mise.toml",
         "project.toml",
         "registry/*",

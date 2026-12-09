@@ -9,7 +9,7 @@ An area that declares no `uses` owns the paths of every library in its library's
 INTERIM: the specification of this composition is `Compose` in vbm-areas (Lean); this script is replaced by the tool generated from it. Refuses (exit 2, by name): an unknown key, a bad name, an area name that does not start with its library's, a path that leaves the library, a library path no area owns, an unknown or cyclic dependency, a `uses` that names a library outside `deps`."""
 import fnmatch, json, os, re, subprocess, sys
 
-HUB_PATHS = [".agents/*", ".gitignore", "AGENTS.md", "CONTRIBUTING.md", "LICENSE", "MANIFESTO.md", "NOTICE", "README.md", "ROADMAP.md", "SECURITY.md", "VERSION", "docs/*", "guidelines/*", "mise.toml", "project.toml", "registry/*", "scorecard/*", "scripts/*", "skills/*"]
+HUB_PATHS = [".agents/*", ".gitignore", "AGENTS.md", "CONTRIBUTING.md", "LICENSE", "MANIFESTO.md", "NOTICE", "README.md", "ROADMAP.md", "SECURITY.md", "VERSION", "docs/*", "guidelines/*", "lib/*/card.toml", "mise.toml", "project.toml", "registry/*", "scorecard/*", "scripts/*", "skills/*"]
 GATES = {"run": "mise exec -- scripts/repo-gates.sh"}
 # What a change to the JUDGE (anything under .land/: the vendored lander, the settings, this very file) runs: the hub's own area, and ONE small library as a canary that really exercises the vendored tool's Lean gates. Not every library: that is the whole suite, about an hour, and the release candidate runs every area anyway (vbm-land docs/areas.md, gate_areas and rule 7).
 GATE_AREAS = os.environ.get("HUB_GATE_AREAS", "hub vbm-rng").split()
