@@ -1,0 +1,49 @@
+{
+  "initiative_id": "e779b7a5-d044-4733-8872-6142067c9d8e",
+  "initiative_slug": "I-17",
+  "assessment": {
+    "current_state": "Priority 1 (scripts/score Part 3, all 17 cards scored, #6 closed, README updated) and Priority 2 (#1/#2/#3) are complete. Priority 3 (Lean 4.35.0 module + @[expose] public section) is complete for 13 of 16 Lean libraries' spec/API modules (including all of vbm-llm and LeanJson in vbm-json), leaving only vbm-simd (0/12 VbmSimd modules), vbm-json's LeanJsonSimd (0/4 modules, depends on vbm-simd), and vbm-sse's remaining 4 LeanSse modules (LeanSse.lean, Abi.lean, Fast.lean, Vectors.lean, depends on vbm-simd). In Priority 4, vbm-rt, vbm-jsonrpc, and vbm-mcp are already scaffolded/implemented, while vbm-acp awaits its Lean scaffold and vbm-http1 has not yet been created under lib/.",
+    "rationale": "Follow docs/PLAN.md strictly in order by closing Priority 3 completely before advancing Priority 4 (vbm-acp and vbm-http1). Migrating the foundational vbm-simd library first unblocks parallel migration of both downstream dependents (LeanJsonSimd in lib/vbm-json and the remaining LeanSse modules in lib/vbm-sse) on completely disjoint file sets.",
+    "priorities": "1) Migrate lib/vbm-simd VbmSimd spec/code modules and scripts/tier1.sh import guard to Lean 4.35.0 module + @[expose] public section. 2) In parallel once vbm-simd lands, migrate lib/vbm-json/LeanJsonSimd* and the remaining 4 lib/vbm-sse/LeanSse* modules to close Priority 3 across all 16 Lean libraries.",
+    "risks": "1) lib/vbm-simd/scripts/tier1.sh currently rejects 'public import' in VbmSimd*; updating its import regex in the same item prevents self-gate failure. 2) Downstream proof modules (VbmSimdProofs, LeanJsonProofs, LeanSseProofs) must continue to build warning-free with standard axioms only when VbmSimd/LeanJsonSimd/LeanSse symbols are exposed via @[expose] public section."
+  },
+  "items": [
+    {
+      "slug": "lean435-module-vbm-simd",
+      "title": "Priority 3: Opt lib/vbm-simd VbmSimd modules and tier1 import guard into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/",
+        "lib/vbm-simd/scripts/tier1.sh"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-json-simd",
+      "title": "Priority 3: Opt lib/vbm-json LeanJsonSimd modules into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean435-module-vbm-sse-remaining",
+      "title": "Priority 3: Opt remaining lib/vbm-sse LeanSse modules (LeanSse.lean, Abi, Fast, Vectors) into Lean 4.35.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/Abi.lean",
+        "lib/vbm-sse/LeanSse/Fast.lean",
+        "lib/vbm-sse/LeanSse/Vectors.lean"
+      ],
+      "deps": [
+        "lean435-module-vbm-simd"
+      ],
+      "priority": 0
+    }
+  ]
+}
