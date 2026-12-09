@@ -24,7 +24,7 @@ Also: [flip-checklist](skills/flip-checklist/SKILL.md) (publishing a repo), [wri
 | [vbm-land](https://github.com/witt3rd/vbm-land) | The landing tool and its skills: one lander, one red definition, freeze marker | tool | live | unscored | unscored | - |
 | [vbm-rt](lib/vbm-rt) | The freestanding runtime shim (allocator, mem* replacements, WebAssembly and native) and the ABI description with the C header and binding generators; consumers vbm-json and vbm-sse. | foundation | live | unscored | unscored | - |
 | [vbm-simd](lib/vbm-simd) | Bit-vector model of vector instructions, a trusted shim per instruction set, proved kernels. | foundation | live | unscored | unscored | - |
-| vbm-acp | Agent client protocol, pinned core profile | library | planned | unscored | unscored | - |
+| [vbm-acp](lib/vbm-acp) | Agent Client Protocol (ACP v1) typed session state machine over JSON-RPC. | library | incubating | unscored | unscored | - |
 | [vbm-areas](lib/vbm-areas) | The pure selection logic of a landing: which declared areas a change touches, where areas overlap, and when a verdict can be reused. | library | live | unscored | unscored | - |
 | vbm-baseN | base64, base64url and base16 | library | planned | unscored | unscored | - |
 | [vbm-context](lib/vbm-context) | A typed, verified agent context state (goal, obligations, facts with provenance, bounded compaction) for long-horizon LLM agents. | library | live | unscored | unscored | - |
@@ -34,9 +34,9 @@ Also: [flip-checklist](skills/flip-checklist/SKILL.md) (publishing a repo), [wri
 | vbm-http1 | HTTP/1.1 message framing and body length | library | planned | unscored | unscored | - |
 | [vbm-journal](lib/vbm-journal) | Append-only, hash-chained log and a generic chain checker. | library | live | unscored | unscored | - |
 | [vbm-json](lib/vbm-json) | Verified JSON codec. | library | live | unscored | unscored | - |
-| vbm-jsonrpc | JSON-RPC 2.0 codec and request/response matching | library | planned | unscored | unscored | - |
+| [vbm-jsonrpc](lib/vbm-jsonrpc) | JSON-RPC 2.0 framing, codec, and session state machine. | library | incubating | unscored | unscored | - |
 | [vbm-llm](lib/vbm-llm) | The wire contract of the LLM provider conventions (OpenAI, Anthropic, OpenRouter): codecs, stream fold, tool-call turns, usage and finish-reason arithmetic. | library | live | unscored | unscored | - |
-| vbm-mcp | Model context protocol client, pinned profile over stdio | library | planned | unscored | unscored | - |
+| [vbm-mcp](lib/vbm-mcp) | Model Context Protocol (MCP) client/server state machine over JSON-RPC and SSE. | library | incubating | unscored | unscored | - |
 | [vbm-memory](lib/vbm-memory) | Verified agent memory: scopes, append-only notes, cited recall, supersession; pure Lean specifications and proofs with a reference model and conformance vectors. | library | live | unscored | unscored | - |
 | vbm-oauth | OAuth client flows as a state machine | library | planned | unscored | unscored | - |
 | [vbm-orchestrator](lib/vbm-orchestrator) | The task cycle as a pure state machine: prepare, run a worker, validate, review, land, clean up; criticism returns to the same session when a decision model judges the task converging, and only a money ceiling and a deadline stop it; pure Lean specification and proofs. | library | live | unscored | unscored | - |

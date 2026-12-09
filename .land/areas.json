@@ -39,6 +39,64 @@
       ]
     },
     {
+      "name": "vbm-acp",
+      "paths": [
+        "lib/vbm-acp/*",
+        "lib/vbm-simd/*",
+        "lib/vbm-json/*",
+        "lib/vbm-jsonrpc/*"
+      ],
+      "exclude": [
+        "lib/vbm-acp/README.md",
+        "lib/vbm-acp/CHANGELOG.md",
+        "lib/vbm-acp/NOTICE",
+        "lib/vbm-acp/LICENSE",
+        "lib/vbm-acp/areas.json",
+        "lib/vbm-acp/deps",
+        "lib/vbm-simd/README.md",
+        "lib/vbm-simd/CHANGELOG.md",
+        "lib/vbm-simd/NOTICE",
+        "lib/vbm-simd/LICENSE",
+        "lib/vbm-simd/areas.json",
+        "lib/vbm-simd/deps",
+        "lib/vbm-json/README.md",
+        "lib/vbm-json/CHANGELOG.md",
+        "lib/vbm-json/NOTICE",
+        "lib/vbm-json/LICENSE",
+        "lib/vbm-json/areas.json",
+        "lib/vbm-json/deps",
+        "lib/vbm-jsonrpc/README.md",
+        "lib/vbm-jsonrpc/CHANGELOG.md",
+        "lib/vbm-jsonrpc/NOTICE",
+        "lib/vbm-jsonrpc/LICENSE",
+        "lib/vbm-jsonrpc/areas.json",
+        "lib/vbm-jsonrpc/deps"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        },
+        {
+          "run": "mise exec -- scripts/tier1.sh",
+          "cwd": "lib/vbm-acp"
+        }
+      ]
+    },
+    {
+      "name": "vbm-acp__docs",
+      "paths": [
+        "lib/vbm-acp/README.md",
+        "lib/vbm-acp/CHANGELOG.md",
+        "lib/vbm-acp/NOTICE",
+        "lib/vbm-acp/LICENSE"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        }
+      ]
+    },
+    {
       "name": "vbm-areas",
       "paths": [
         "lib/vbm-areas/*"
@@ -312,6 +370,57 @@
       ]
     },
     {
+      "name": "vbm-jsonrpc",
+      "paths": [
+        "lib/vbm-jsonrpc/*",
+        "lib/vbm-simd/*",
+        "lib/vbm-json/*"
+      ],
+      "exclude": [
+        "lib/vbm-jsonrpc/README.md",
+        "lib/vbm-jsonrpc/CHANGELOG.md",
+        "lib/vbm-jsonrpc/NOTICE",
+        "lib/vbm-jsonrpc/LICENSE",
+        "lib/vbm-jsonrpc/areas.json",
+        "lib/vbm-jsonrpc/deps",
+        "lib/vbm-simd/README.md",
+        "lib/vbm-simd/CHANGELOG.md",
+        "lib/vbm-simd/NOTICE",
+        "lib/vbm-simd/LICENSE",
+        "lib/vbm-simd/areas.json",
+        "lib/vbm-simd/deps",
+        "lib/vbm-json/README.md",
+        "lib/vbm-json/CHANGELOG.md",
+        "lib/vbm-json/NOTICE",
+        "lib/vbm-json/LICENSE",
+        "lib/vbm-json/areas.json",
+        "lib/vbm-json/deps"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        },
+        {
+          "run": "mise exec -- scripts/tier1.sh",
+          "cwd": "lib/vbm-jsonrpc"
+        }
+      ]
+    },
+    {
+      "name": "vbm-jsonrpc__docs",
+      "paths": [
+        "lib/vbm-jsonrpc/README.md",
+        "lib/vbm-jsonrpc/CHANGELOG.md",
+        "lib/vbm-jsonrpc/NOTICE",
+        "lib/vbm-jsonrpc/LICENSE"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        }
+      ]
+    },
+    {
       "name": "vbm-llm",
       "paths": [
         "lib/vbm-llm/*",
@@ -355,6 +464,71 @@
         "lib/vbm-llm/CHANGELOG.md",
         "lib/vbm-llm/NOTICE",
         "lib/vbm-llm/LICENSE"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        }
+      ]
+    },
+    {
+      "name": "vbm-mcp",
+      "paths": [
+        "lib/vbm-mcp/*",
+        "lib/vbm-simd/*",
+        "lib/vbm-json/*",
+        "lib/vbm-jsonrpc/*",
+        "lib/vbm-sse/*"
+      ],
+      "exclude": [
+        "lib/vbm-mcp/README.md",
+        "lib/vbm-mcp/CHANGELOG.md",
+        "lib/vbm-mcp/NOTICE",
+        "lib/vbm-mcp/LICENSE",
+        "lib/vbm-mcp/areas.json",
+        "lib/vbm-mcp/deps",
+        "lib/vbm-simd/README.md",
+        "lib/vbm-simd/CHANGELOG.md",
+        "lib/vbm-simd/NOTICE",
+        "lib/vbm-simd/LICENSE",
+        "lib/vbm-simd/areas.json",
+        "lib/vbm-simd/deps",
+        "lib/vbm-json/README.md",
+        "lib/vbm-json/CHANGELOG.md",
+        "lib/vbm-json/NOTICE",
+        "lib/vbm-json/LICENSE",
+        "lib/vbm-json/areas.json",
+        "lib/vbm-json/deps",
+        "lib/vbm-jsonrpc/README.md",
+        "lib/vbm-jsonrpc/CHANGELOG.md",
+        "lib/vbm-jsonrpc/NOTICE",
+        "lib/vbm-jsonrpc/LICENSE",
+        "lib/vbm-jsonrpc/areas.json",
+        "lib/vbm-jsonrpc/deps",
+        "lib/vbm-sse/README.md",
+        "lib/vbm-sse/CHANGELOG.md",
+        "lib/vbm-sse/NOTICE",
+        "lib/vbm-sse/LICENSE",
+        "lib/vbm-sse/areas.json",
+        "lib/vbm-sse/deps"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        },
+        {
+          "run": "mise exec -- scripts/tier1.sh",
+          "cwd": "lib/vbm-mcp"
+        }
+      ]
+    },
+    {
+      "name": "vbm-mcp__docs",
+      "paths": [
+        "lib/vbm-mcp/README.md",
+        "lib/vbm-mcp/CHANGELOG.md",
+        "lib/vbm-mcp/NOTICE",
+        "lib/vbm-mcp/LICENSE"
       ],
       "steps": [
         {

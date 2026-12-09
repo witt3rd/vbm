@@ -1,0 +1,9 @@
+name = "vbm-jsonrpc"
+scope = "JSON-RPC 2.0 framing, codec, and session state machine."
+kind = "library"
+status = "incubating"
+license = "Apache-2.0"
+consumers = []
+
+[links]
+docs = "lib/vbm-jsonrpc/docs"

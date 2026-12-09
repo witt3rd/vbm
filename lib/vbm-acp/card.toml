@@ -1,0 +1,9 @@
+name = "vbm-acp"
+scope = "Agent Client Protocol (ACP v1) typed session state machine over JSON-RPC."
+kind = "library"
+status = "incubating"
+license = "Apache-2.0"
+consumers = []
+
+[links]
+docs = "lib/vbm-acp/docs"
