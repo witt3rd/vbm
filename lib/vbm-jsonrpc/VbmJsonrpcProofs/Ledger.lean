@@ -1,0 +1,34 @@
+import VbmJsonrpcProofs.Codec
+import VbmJsonrpcProofs.Peer
+import LandLedger
+/-! # The obligation ledger for `vbm-jsonrpc` -/
+
+open Land.Ledger
+
+def ledger : List Obligation := [
+  O "jsonrpc-2-0-spec-fidelity" (.limit "JSON-RPC 2.0 specification (2010-03-26) fidelity is checked by review against the frozen spec and specification examples; no machine decides prose fidelity"),
+  O "error-codes-roundtrip-and-reserved" (.proved [
+    ``VbmJsonrpcProofs.errorCode_roundtrip_parseError,
+    ``VbmJsonrpcProofs.errorCode_roundtrip_invalidRequest,
+    ``VbmJsonrpcProofs.errorCode_roundtrip_methodNotFound,
+    ``VbmJsonrpcProofs.errorCode_roundtrip_invalidParams,
+    ``VbmJsonrpcProofs.errorCode_roundtrip_internalError,
+    ``VbmJsonrpcProofs.reserved_codes_are_reserved
+  ]),
+  O "codec-refusals" (.proved [
+    ``VbmJsonrpcProofs.decodeMessage_nonobject_refused,
+    ``VbmJsonrpcProofs.decodePayload_empty_batch_refused,
+    ``VbmJsonrpcProofs.decodeMessage_missing_version,
+    ``VbmJsonrpcProofs.decodeMessage_bad_version
+  ]),
+  O "codec-request-notification-roundtrip" (.partly [
+    ``VbmJsonrpcProofs.decodeMessage_encodeMessage_request,
+    ``VbmJsonrpcProofs.decodeMessage_encodeMessage_notification
+  ] "Request and Notification encode/decode round-trip over LeanJson.Value is proved; Response round-trip (requiring intToNumber/numberToInt? inverse) and byte-level round-trip over parseFast/printBytes are open"),
+  O "peer-bounded-table-and-id-discipline" (.proved [
+    ``VbmJsonrpcProofs.sendRequest_null_refused,
+    ``VbmJsonrpcProofs.sendRequest_full_refused,
+    ``VbmJsonrpcProofs.sendRequest_duplicate_refused,
+    ``VbmJsonrpcProofs.step_bounded
+  ])
+]
