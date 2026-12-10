@@ -1,5 +1,6 @@
 import VbmRank.Types
 import VbmRankProofs.Rrf
+import VbmRankProofs.MultiChannel
 import LandLedger
 
 /-! # Core type proofs & obligation ledger for vbm-rank -/
@@ -56,5 +57,7 @@ def ledger : List Obligation := [
   O "limits-default-values" (.proved [``VbmRank.Limits.default_values]),
   O "rrf-positivity" (.proved [``VbmRank.rrfTerm_pos, ``VbmRank.rrfTerm_witness]),
   O "rrf-monotonicity" (.proved [``VbmRank.rrfTerm_antitone, ``VbmRank.rrfTerm_strict_antitone]),
-  O "rrf-deterministic-tie-breaking" (.proved [``VbmRank.sortRankedItems_pairwise, ``VbmRank.rrfFuseLists_pairwise, ``VbmRank.fuseRrf_ok_spec, ``VbmRank.itemLe_tie_break, ``VbmRank.fuseRrf_tie_witness])
+  O "rrf-deterministic-tie-breaking" (.proved [``VbmRank.sortRankedItems_pairwise, ``VbmRank.rrfFuseLists_pairwise, ``VbmRank.fuseRrf_ok_spec, ``VbmRank.itemLe_tie_break, ``VbmRank.fuseRrf_tie_witness]),
+  O "multichannel-nonnegativity" (.proved [``VbmRank.totalWeight_nonneg, ``VbmRank.addScore_nonneg, ``VbmRank.accumulateChannel_nonneg, ``VbmRank.accumulateChannels_nonneg, ``VbmRank.weightedCombine_nonneg]),
+  O "multichannel-cutoffs-and-tie-breaking" (.proved [``VbmRank.weightedCombine_pairwise, ``VbmRank.applyCutoff_minScore, ``VbmRank.applyCutoff_topK_le, ``VbmRank.applyCutoff_pairwise, ``VbmRank.rankMultiChannel_empty, ``VbmRank.rankMultiChannel_zero_weights, ``VbmRank.rankMultiChannel_ok_spec, ``VbmRank.rankMultiChannel_witness])
 ]
