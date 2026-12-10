@@ -1,4 +1,5 @@
 import VbmRank.Types
+import VbmRankProofs.Rrf
 import LandLedger
 
 /-! # Core type proofs & obligation ledger for vbm-rank -/
@@ -52,5 +53,8 @@ def ledger : List Obligation := [
   O "rrf-config-valid" (.proved [``VbmRank.RrfConfig.default_k, ``VbmRank.RrfConfig.make_zero, ``VbmRank.RrfConfig.make_ok_witness]),
   O "channel-weight-nonneg" (.proved [``VbmRank.Channel.make_negative, ``VbmRank.Channel.make_ok_witness]),
   O "cutoff-config-valid" (.proved [``VbmRank.CutoffConfig.make_negative, ``VbmRank.CutoffConfig.make_ok_witness]),
-  O "limits-default-values" (.proved [``VbmRank.Limits.default_values])
+  O "limits-default-values" (.proved [``VbmRank.Limits.default_values]),
+  O "rrf-positivity" (.proved [``VbmRank.rrfTerm_pos, ``VbmRank.rrfTerm_witness]),
+  O "rrf-monotonicity" (.proved [``VbmRank.rrfTerm_antitone, ``VbmRank.rrfTerm_strict_antitone]),
+  O "rrf-deterministic-tie-breaking" (.proved [``VbmRank.sortRankedItems_pairwise, ``VbmRank.rrfFuseLists_pairwise, ``VbmRank.fuseRrf_ok_spec, ``VbmRank.itemLe_tie_break, ``VbmRank.fuseRrf_tie_witness])
 ]
