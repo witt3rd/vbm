@@ -1,4 +1,5 @@
 import VbmJsonrpcProofs.Wire
 import VbmJsonrpcProofs.Codec
+import VbmJsonrpcProofs.Framing
 import VbmJsonrpcProofs.Peer
 import VbmJsonrpcProofs.Ledger

@@ -88,6 +88,35 @@ theorem step_bounded (p p' : Peer) (ev : PeerEvent) (effs : List PeerEffect)
     simp only [List.partition_eq_filter_filter]
     exact Nat.le_trans (List.length_filter_le _ _) hbound
 
+
+/-! ## Non-vacuity witnesses: every hypothesis above can hold -/
+
+def witnessPeer0 : Peer := { config := { maxPending := 2, timeoutTicks := 10 } }
+def witnessEntry1 : PendingEntry := { id := .str "1", method := "ping", sentAt := 0 }
+def witnessEntry2 : PendingEntry := { id := .str "2", method := "pong", sentAt := 5 }
+def witnessPeerFull : Peer := { config := { maxPending := 2, timeoutTicks := 10 }, now := 5, pending := [witnessEntry1, witnessEntry2] }
+def witnessResp1 : Response := { body := .ok .null, id := .str "1" }
+
+example : step witnessPeer0 (.sendRequest "ping" none .null) = .error .nullIdNotAllowed := by rfl
+
+example : step witnessPeerFull (.sendRequest "echo" none (.str "3")) = .error .tableFull := by rfl
+
+example : step witnessPeerFull (.sendRequest "echo" none (.str "1")) = .error .duplicateId := by rfl
+
+example :
+    (step witnessPeer0 (.sendRequest "ping" none (.str "1"))).isOk = true := by rfl
+
+example :
+    let p1 : Peer := { witnessPeer0 with pending := [witnessEntry1] }
+    (step p1 (.recvResponse witnessResp1)).map (fun (p', effs) => (p'.pending.length, effs.length)) = .ok (0, 1) := by rfl
+
+example :
+    let p1 : Peer := { witnessPeer0 with pending := [witnessEntry1] }
+    (step p1 (.cancelRequest (.str "1"))).map (fun (p', effs) => (p'.pending.length, effs.length)) = .ok (0, 1) := by rfl
+
+example :
+    (step witnessPeerFull (.tick 5)).map (fun (p', effs) => (p'.pending.length, effs.length)) = .ok (1, 1) := by rfl
+
 end
 
 end VbmJsonrpcProofs
