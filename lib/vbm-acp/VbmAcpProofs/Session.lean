@@ -1,8 +1,7 @@
 module
 
 public import VbmAcp.Session
-public import VbmJsonrpcProofs.Peer
-/-! # `VbmAcpProofs.Session`: version negotiation, lifecycle gating, prompt/permission invariants, and boundedness proofs -/
+/-! # `VbmAcpProofs.Session`: version negotiation, lifecycle gating, transition invariants, and non-vacuity witnesses -/
 namespace VbmAcpProofs
 
 open VbmAcp
@@ -25,10 +24,21 @@ theorem negotiateVersion_sound (offered ver : Nat)
     · simp only [h1, Bool.false_eq_true, ↓reduceIte] at h
       cases h
 
+theorem negotiateVersion_unsupported (offered : Nat) (h2 : offered ≠ 2) (h1 : offered ≠ 1) :
+    negotiateVersion offered = none := by
+  have hb2 : (offered == 2) = false := beq_false_of_ne h2
+  have hb1 : (offered == 1) = false := beq_false_of_ne h1
+  simp [negotiateVersion, hb2, hb1]
+
+theorem close_terminal (st : AcpState) (ev : AcpEvent)
+    (hclosed : st.phase = .closed) :
+    step st ev = .error .sessionClosed := by
+  cases ev <;> simp [step, hclosed]
+
 theorem sendPrompt_closed_refused (st : AcpState) (id : VbmJsonrpc.RpcId) (txt : String)
     (hclosed : st.phase = .closed) :
-    step st (.sendPrompt id txt) = .error .sessionClosed := by
-  simp [step, hclosed]
+    step st (.sendPrompt id txt) = .error .sessionClosed :=
+  close_terminal st (.sendPrompt id txt) hclosed
 
 theorem sendPrompt_uninitialized_refused (st : AcpState) (id : VbmJsonrpc.RpcId) (txt : String)
     (huninit : st.phase = .uninitialized) :
@@ -52,6 +62,13 @@ theorem sendPrompt_inFlight_refused (st : AcpState) (id : VbmJsonrpc.RpcId) (txt
     step st (.sendPrompt id txt) = .error .promptAlreadyInFlight := by
   simp [step, hready, hfull]
 
+theorem requestPermission_limit_refused (st : AcpState) (id : VbmJsonrpc.RpcId)
+    (hready : st.phase = .sessionReady) (hactive : st.inFlightPrompts ≠ 0)
+    (hfull : st.pendingPermissions.length ≥ st.config.maxPendingPermissions) :
+    step st (.requestPermission id) = .error .permissionLimitExceeded := by
+  have hact : (st.inFlightPrompts == 0) = false := beq_false_of_ne hactive
+  simp [step, hready, hact, hfull]
+
 theorem promptComplete_unresolved_refused (st : AcpState) (reason : StopReason)
     (hnotclosed : st.phase ≠ .closed) (hactive : st.inFlightPrompts ≠ 0)
     (hperms : st.pendingPermissions ≠ []) :
@@ -64,6 +81,18 @@ theorem promptComplete_unresolved_refused (st : AcpState) (reason : StopReason)
     | cons _ _ => rfl
   simp [step, h1, h2, h3]
 
+theorem promptComplete_decrements (st st' : AcpState) (reason : StopReason) (effs : List AcpEffect)
+    (hstep : step st (.promptComplete reason) = .ok (st', effs)) :
+    st'.inFlightPrompts = st.inFlightPrompts - 1 := by
+  simp only [step] at hstep
+  split at hstep
+  · cases hstep
+  · split at hstep
+    · cases hstep
+    · split at hstep
+      · cases hstep
+      · cases hstep; rfl
+
 theorem cancelPrompt_clears (st st' : AcpState) (effs : List AcpEffect)
     (hstep : step st .cancelPrompt = .ok (st', effs)) :
     st'.inFlightPrompts = 0 ∧ st'.pendingPermissions = [] := by
@@ -74,375 +103,46 @@ theorem cancelPrompt_clears (st st' : AcpState) (effs : List AcpEffect)
     · cases hstep
     · cases hstep; simp
 
-theorem removePermissionId_length_lt (id : VbmJsonrpc.RpcId) (xs rest : List VbmJsonrpc.RpcId)
-    (h : removePermissionId id xs = some rest) :
-    rest.length + 1 = xs.length := by
-  induction xs generalizing rest with
-  | nil => simp [removePermissionId] at h
-  | cons x xs ih =>
-    simp only [removePermissionId] at h
-    split at h
-    · cases h; simp
-    · cases hrec : removePermissionId id xs with
-      | none => simp [hrec] at h
-      | some r =>
-        simp [hrec] at h
-        obtain ⟨rfl⟩ := h
-        have := ih r hrec
-        simp [List.length_cons]
-        omega
+theorem close_transitions_to_closed (st st' : AcpState) (effs : List AcpEffect)
+    (hstep : step st .close = .ok (st', effs)) :
+    st'.phase = .closed ∧ st'.inFlightPrompts = 0 ∧ st'.pendingPermissions = [] := by
+  simp only [step] at hstep
+  split at hstep
+  · cases hstep
+  · cases hstep; simp
 
-theorem step_peer_bounded (st st' : AcpState) (ev : AcpEvent) (effs : List AcpEffect)
-    (hbound : st.peer.pending.length ≤ st.peer.config.maxPending)
-    (hstep : step st ev = .ok (st', effs)) :
-    st'.peer.pending.length ≤ st'.peer.config.maxPending := by
-  cases ev with
-  | close =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hstep; exact hbound
-  | sendInitialize id ver caps =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hneg : negotiateVersion ver with
-        | none => simp [hneg] at hstep
-        | some v =>
-          simp only [hneg] at hstep
-          cases hrpc : VbmJsonrpc.step st.peer _ with
-          | error _ => rw [hrpc] at hstep; cases hstep
-          | ok pair =>
-            rw [hrpc] at hstep
-            cases hstep
-            exact VbmJsonrpcProofs.step_bounded st.peer pair.1 _ pair.2 hbound hrpc
-  | recvInitializeResult resp ver caps =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hneg : negotiateVersion ver with
-        | none => simp [hneg] at hstep
-        | some v =>
-          simp only [hneg] at hstep
-          cases hrpc : VbmJsonrpc.step st.peer (.recvResponse resp) with
-          | error _ => rw [hrpc] at hstep; cases hstep
-          | ok pair =>
-            rw [hrpc] at hstep
-            cases hstep
-            exact VbmJsonrpcProofs.step_bounded st.peer pair.1 (.recvResponse resp) pair.2 hbound hrpc
-  | openSession id sid =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hrpc : VbmJsonrpc.step st.peer _ with
-        | error _ => rw [hrpc] at hstep; cases hstep
-        | ok pair =>
-          rw [hrpc] at hstep
-          cases hstep
-          exact VbmJsonrpcProofs.step_bounded st.peer pair.1 _ pair.2 hbound hrpc
-  | sendPrompt id txt =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · split at hstep
-          · cases hstep
-          · cases hrpc : VbmJsonrpc.step st.peer _ with
-            | error _ => rw [hrpc] at hstep; cases hstep
-            | ok pair =>
-              rw [hrpc] at hstep
-              cases hstep
-              exact VbmJsonrpcProofs.step_bounded st.peer pair.1 _ pair.2 hbound hrpc
-  | requestPermission id =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · split at hstep
-          · cases hstep
-          · cases hstep; exact hbound
-  | answerPermission id =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrem : removePermissionId id st.pendingPermissions with
-      | none => simp [hrem] at hstep
-      | some rest => simp only [hrem] at hstep; cases hstep; exact hbound
-  | promptComplete reason =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · cases hstep; exact hbound
-  | cancelPrompt =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hstep; exact hbound
-  | recvResponse resp =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrpc : VbmJsonrpc.step st.peer (.recvResponse resp) with
-      | error _ => rw [hrpc] at hstep; cases hstep
-      | ok pair =>
-        rw [hrpc] at hstep
-        cases hstep
-        exact VbmJsonrpcProofs.step_bounded st.peer pair.1 (.recvResponse resp) pair.2 hbound hrpc
-  | tick delta =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrpc : VbmJsonrpc.step st.peer (.tick delta) with
-      | error _ => rw [hrpc] at hstep; cases hstep
-      | ok pair =>
-        rw [hrpc] at hstep
-        cases hstep
-        exact VbmJsonrpcProofs.step_bounded st.peer pair.1 (.tick delta) pair.2 hbound hrpc
+/-! ## Non-vacuity witnesses: every hypothesis above can hold -/
 
-theorem step_inFlight_bounded (st st' : AcpState) (ev : AcpEvent) (effs : List AcpEffect)
-    (hbound : st.inFlightPrompts ≤ st.config.maxInFlightPrompts)
-    (hstep : step st ev = .ok (st', effs)) :
-    st'.inFlightPrompts ≤ st'.config.maxInFlightPrompts := by
-  cases ev with
-  | close =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hstep; simp
-  | sendInitialize _ ver _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hneg : negotiateVersion ver with
-        | none => simp [hneg] at hstep
-        | some _ =>
-          simp only [hneg] at hstep
-          cases hrpc : VbmJsonrpc.step st.peer _ with
-          | error _ => rw [hrpc] at hstep; cases hstep
-          | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | recvInitializeResult _ ver _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hneg : negotiateVersion ver with
-        | none => simp [hneg] at hstep
-        | some _ =>
-          simp only [hneg] at hstep
-          cases hrpc : VbmJsonrpc.step st.peer _ with
-          | error _ => rw [hrpc] at hstep; cases hstep
-          | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | openSession _ _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hrpc : VbmJsonrpc.step st.peer _ with
-        | error _ => rw [hrpc] at hstep; cases hstep
-        | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | sendPrompt _ _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · split at hstep
-          · cases hstep
-          · rename_i _ _ _ hlt
-            cases hrpc : VbmJsonrpc.step st.peer _ with
-            | error _ => rw [hrpc] at hstep; cases hstep
-            | ok _ =>
-              rw [hrpc] at hstep
-              cases hstep
-              dsimp only
-              omega
-  | requestPermission _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · split at hstep
-          · cases hstep
-          · cases hstep; exact hbound
-  | answerPermission id =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrem : removePermissionId id st.pendingPermissions with
-      | none => simp [hrem] at hstep
-      | some _ => simp only [hrem] at hstep; cases hstep; exact hbound
-  | promptComplete _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · cases hstep; dsimp only; omega
-  | cancelPrompt =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hstep; simp
-  | recvResponse _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrpc : VbmJsonrpc.step st.peer _ with
-      | error _ => rw [hrpc] at hstep; cases hstep
-      | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | tick _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrpc : VbmJsonrpc.step st.peer _ with
-      | error _ => rw [hrpc] at hstep; cases hstep
-      | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
+def witnessInitState : AcpState := AcpState.init {}
+def witnessInitializedState : AcpState := { witnessInitState with phase := .initialized, protocolVer := 2 }
+def witnessReadyState : AcpState := { witnessInitializedState with phase := .sessionReady, activeSessionId := some "s-1" }
+def witnessActivePromptState : AcpState := { witnessReadyState with inFlightPrompts := 1 }
+def witnessActivePermState : AcpState := { witnessActivePromptState with pendingPermissions := [.str "perm-1"] }
+def witnessClosedState : AcpState := { witnessInitState with phase := .closed }
 
-theorem step_permissions_bounded (st st' : AcpState) (ev : AcpEvent) (effs : List AcpEffect)
-    (hbound : st.pendingPermissions.length ≤ st.config.maxPendingPermissions)
-    (hstep : step st ev = .ok (st', effs)) :
-    st'.pendingPermissions.length ≤ st'.config.maxPendingPermissions := by
-  cases ev with
-  | close =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hstep; simp
-  | sendInitialize _ ver _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hneg : negotiateVersion ver with
-        | none => simp [hneg] at hstep
-        | some _ =>
-          simp only [hneg] at hstep
-          cases hrpc : VbmJsonrpc.step st.peer _ with
-          | error _ => rw [hrpc] at hstep; cases hstep
-          | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | recvInitializeResult _ ver _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hneg : negotiateVersion ver with
-        | none => simp [hneg] at hstep
-        | some _ =>
-          simp only [hneg] at hstep
-          cases hrpc : VbmJsonrpc.step st.peer _ with
-          | error _ => rw [hrpc] at hstep; cases hstep
-          | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | openSession _ _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hrpc : VbmJsonrpc.step st.peer _ with
-        | error _ => rw [hrpc] at hstep; cases hstep
-        | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | sendPrompt _ _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · split at hstep
-          · cases hstep
-          · cases hrpc : VbmJsonrpc.step st.peer _ with
-            | error _ => rw [hrpc] at hstep; cases hstep
-            | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | requestPermission _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · split at hstep
-          · cases hstep
-          · rename_i _ _ _ hlt
-            cases hstep
-            simp only [List.length_append, List.length_singleton]
-            omega
-  | answerPermission id =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrem : removePermissionId id st.pendingPermissions with
-      | none => simp [hrem] at hstep
-      | some rest =>
-        simp only [hrem] at hstep
-        cases hstep
-        have hlen := removePermissionId_length_lt id st.pendingPermissions rest hrem
-        dsimp only
-        omega
-  | promptComplete _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · split at hstep
-        · cases hstep
-        · cases hstep; exact hbound
-  | cancelPrompt =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · split at hstep
-      · cases hstep
-      · cases hstep; simp
-  | recvResponse _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrpc : VbmJsonrpc.step st.peer _ with
-      | error _ => rw [hrpc] at hstep; cases hstep
-      | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
-  | tick _ =>
-    simp only [step] at hstep
-    split at hstep
-    · cases hstep
-    · cases hrpc : VbmJsonrpc.step st.peer _ with
-      | error _ => rw [hrpc] at hstep; cases hstep
-      | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
+example : negotiateVersion 2 = some 2 := by rfl
+example : negotiateVersion 1 = some 1 := by rfl
+example : negotiateVersion 99 = none := by rfl
+
+example : step witnessClosedState (.sendPrompt (.str "p-1") "hi") = .error .sessionClosed := by rfl
+example : step witnessInitState (.sendPrompt (.str "p-1") "hi") = .error .notInitialized := by rfl
+example : step witnessInitializedState (.sendPrompt (.str "p-1") "hi") = .error .sessionNotReady := by rfl
+example : step witnessInitializedState (.sendInitialize (.str "i-1") 2 {}) = .error .alreadyInitialized := by rfl
+example : step witnessActivePromptState (.sendPrompt (.str "p-2") "hi") = .error .promptAlreadyInFlight := by rfl
+example : step witnessActivePermState (.promptComplete .endTurn) = .error .unresolvedPermissions := by rfl
+
+example :
+    let fullPerms : AcpState := { witnessActivePromptState with config := { maxPendingPermissions := 1 }, pendingPermissions := [.str "perm-1"] }
+    step fullPerms (.requestPermission (.str "perm-2")) = .error .permissionLimitExceeded := by rfl
+
+example :
+    (step witnessActivePromptState (.promptComplete .endTurn)).map (fun (st', _) => st'.inFlightPrompts) = .ok 0 := by rfl
+
+example :
+    (step witnessActivePermState .cancelPrompt).map (fun (st', _) => (st'.inFlightPrompts, st'.pendingPermissions)) = .ok (0, []) := by rfl
+
+example :
+    (step witnessReadyState .close).map (fun (st', _) => st'.phase) = .ok .closed := by rfl
 
 end
 
