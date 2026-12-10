@@ -1,0 +1,72 @@
+{
+  "initiative_id": "cad31dec-7835-4ba9-887e-cec8a723d961",
+  "initiative_slug": "I-18",
+  "assessment": {
+    "current_state": "lib/vbm-jsonrpc, lib/vbm-mcp, and lib/vbm-acp are scaffolded with line-1 Lean 4.35.0 `module` + `@[expose] public section` modules, minimal imports, vector executables, and green Tier 1 gates (zero warnings, 0 offending axioms). However, key vertical-slice proofs and library completeness gaps remain: (1) vbm-jsonrpc's obligation ledger has 1 partial claim (`codec-request-notification-roundtrip` lacks Response encode/decode round-trip over `intToNumber`/`numberToInt?` and Framing split/frame theorems), and lacks non-vacuity witness proofs and `README.md`/`LICENSE`/`NOTICE`/`CHANGELOG.md`; (2) vbm-mcp lacks non-vacuity witness proofs, `VbmMcpProofs.Framing` theorems (stdio split/frame & SSE bridge), and full `Step` transition/capability theorems across all gated methods; (3) vbm-acp lacks non-vacuity witness proofs, `VbmAcpProofs.Framing` theorems, and `VbmAcpProofs/Session.lean` is 449 lines (above the ~150-250 LOC split target) and lacks `openSession`/timeout/permission-answer transition proofs.",
+    "rationale": "Building out all three protocol libraries in a single dependency-ordered vertical-slice DAG closes every open proof obligation, adds non-vacuity witnesses (`example`/`theorem` witnesses proving preconditions are satisfiable), adds framing & round-trip proofs, and keeps every concurrent item on strictly disjoint files. vbm-jsonrpc's Response round-trip & Framing theorems come first (since vbm-mcp and vbm-acp depend on VbmJsonrpc); once vbm-jsonrpc lands, vbm-mcp and vbm-acp build out in parallel on disjoint directories.",
+    "priorities": "1) Complete vbm-jsonrpc Response encode/decode round-trip (closing the partial ledger claim), Framing theorems, and Peer non-vacuity witnesses + docs. 2) In parallel after vbm-jsonrpc: complete vbm-mcp framing/capability/non-vacuity proofs and vbm-acp framing/session-transition/non-vacuity proofs (splitting the 449-LOC Session.lean proof module into focused <=250 LOC modules).",
+    "risks": "1) Proving `numberToInt? (intToNumber i) = some i` in VbmJsonrpc.Wire requires careful termination/digit-fold invariants in Lean 4.35.0; keeping Wire/Codec proof helpers in VbmJsonrpcProofs/Wire.lean keeps each module <=250 LOC. 2) Splitting VbmAcpProofs/Session.lean must preserve all theorem names referenced by VbmAcpProofs/Ledger.lean so `land-lean ledger --selftest` stays green. 3) All new modules must remain 100% generic/open-source clean and pass each library's scripts/tier1.sh with zero warnings and zero sorry/axiom."
+  },
+  "items": [
+    {
+      "slug": "vbm-jsonrpc-wire-codec-roundtrip",
+      "title": "vbm-jsonrpc: prove intToNumber/numberToInt? inverse, Response round-trip, and close partial ledger claim",
+      "files": [
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Wire.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Codec.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Ledger.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs.lean",
+        "lib/vbm-jsonrpc/docs/proof-ledger.md"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-jsonrpc-framing-peer-witnesses",
+      "title": "vbm-jsonrpc: add Framing split/frame theorems, Peer non-vacuity witnesses, and library docs",
+      "files": [
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Framing.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Peer.lean",
+        "lib/vbm-jsonrpc/README.md",
+        "lib/vbm-jsonrpc/CHANGELOG.md",
+        "lib/vbm-jsonrpc/LICENSE",
+        "lib/vbm-jsonrpc/NOTICE"
+      ],
+      "deps": [
+        "vbm-jsonrpc-wire-codec-roundtrip"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-mcp-framing-witnesses-completeness",
+      "title": "vbm-mcp: add Framing proofs, full capability/modern-era proofs, and non-vacuity witnesses",
+      "files": [
+        "lib/vbm-mcp/VbmMcpProofs/Framing.lean",
+        "lib/vbm-mcp/VbmMcpProofs/Client.lean",
+        "lib/vbm-mcp/VbmMcpProofs/Ledger.lean",
+        "lib/vbm-mcp/VbmMcpProofs.lean",
+        "lib/vbm-mcp/docs/proof-ledger.md"
+      ],
+      "deps": [
+        "vbm-jsonrpc-framing-peer-witnesses"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-acp-framing-session-split-witnesses",
+      "title": "vbm-acp: add Framing proofs, split 449-LOC Session proofs, add transition proofs and non-vacuity witnesses",
+      "files": [
+        "lib/vbm-acp/VbmAcpProofs/Framing.lean",
+        "lib/vbm-acp/VbmAcpProofs/Session.lean",
+        "lib/vbm-acp/VbmAcpProofs/SessionBounds.lean",
+        "lib/vbm-acp/VbmAcpProofs/Ledger.lean",
+        "lib/vbm-acp/VbmAcpProofs.lean",
+        "lib/vbm-acp/docs/proof-ledger.md"
+      ],
+      "deps": [
+        "vbm-jsonrpc-framing-peer-witnesses"
+      ],
+      "priority": 0
+    }
+  ]
+}
