@@ -1,5 +1,6 @@
 import VbmChunk.Types
 import VbmChunkProofs.Window
+import VbmChunkProofs.Paragraph
 import LandLedger
 
 /-! # Core type proofs & obligation ledger for vbm-chunk -/
@@ -57,5 +58,8 @@ def ledger : List Obligation := [
   O "window-chunk-bounds" (.proved [``VbmChunk.chunkBytes_empty, ``VbmChunk.chunkBytes_exceeds_limit, ``VbmChunk.chunkBytes_chunk_props]),
   O "window-nonempty-progress" (.proved [``VbmChunk.chunkBytes_adjacent_progress, ``VbmChunk.chunkBytes_overlap_witness]),
   O "window-byte-coverage" (.proved [``VbmChunk.chunkBytes_covers]),
-  O "window-lossless-reconstruction" (.proved [``VbmChunk.chunkBytes_reconstruct_lossless, ``VbmChunk.chunkBytes_lossless_witness])
+  O "window-lossless-reconstruction" (.proved [``VbmChunk.chunkBytes_reconstruct_lossless, ``VbmChunk.chunkBytes_lossless_witness]),
+  O "paragraph-chunk-bounds" (.proved [``VbmChunk.chunkParagraphBytes_empty, ``VbmChunk.chunkParagraphBytes_exceeds_limit, ``VbmChunk.chunkParagraphBytes_chunk_props]),
+  O "paragraph-contiguous-coverage" (.proved [``VbmChunk.chunkParagraphBytes_contiguous]),
+  O "paragraph-lossless-reconstruction" (.proved [``VbmChunk.chunkParagraphBytes_reconstruct_lossless, ``VbmChunk.chunkParagraphBytes_split_witness])
 ]
