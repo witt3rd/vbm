@@ -1,16 +1,16 @@
 import VbmDocstore.Types
+import VbmDocstoreProofs.Delta
 import LandLedger
 
 /-! # The obligation ledger for `vbm-docstore`
 
-Claims are tracked here and checked by `land-lean ledger`.
-Initial scaffold records the spec-level limits until Delta and Store proofs land. -/
+Claims are tracked here and checked by `land-lean ledger`. -/
 
 open Land.Ledger
 
 def ledger : List Obligation := [
-  O "reverse-delta-invertible" (.limit "Pending VbmDocstore.Delta implementation and invertibility proof"),
-  O "digest-integrity" (.limit "Pending VbmDocstore.Delta SHA-256 verification proof"),
+  O "reverse-delta-invertible" (.proved [``VbmDocstoreProofs.diffReverse_applyReverse_exact]),
+  O "digest-integrity" (.proved [``VbmDocstoreProofs.applyReverse_digest_integrity, ``VbmDocstoreProofs.verifyDigest_ok_iff]),
   O "cas-conflict-safety" (.limit "Pending VbmDocstore.Store CAS expected_rev transition proof"),
   O "history-monotonicity" (.limit "Pending VbmDocstore.Store history monotonicity and non-interference proof")
 ]
