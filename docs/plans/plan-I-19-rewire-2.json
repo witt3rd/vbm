@@ -1,0 +1,161 @@
+{
+  "initiative_id": "48ff91a4-deec-47c4-8e47-c195089172b2",
+  "initiative_slug": "I-19",
+  "assessment": {
+    "current_state": "All 19 Lean libraries under lib/ still pin Lean 4.35.0 in lib/*/lean-toolchain and lib/*/mise.toml. Prior plan-I-19-rewire-1.json landed vbm-jsonrpc/vectors/golden.json (commit edc801c), while vbm-mcp and vbm-acp README.md, CHANGELOG.md, and vectors/golden.json landed earlier (commit ae90ce4). However, all Lean 4.36.0 upgrade items (lean-436-vbm-simd-and-json, lean-436-vbm-scoreboard, lean-436-vbm-work-stack, lean-436-standalone-batch) remain unlanded, leaving downstream items (lean-436-vbm-sse-and-llm, vbm-jsonrpc-436-and-scorecard, vbm-mcp-436-and-scorecard, vbm-acp-436-and-scorecard) deadlocked in the work queue dependency graph. Additionally, vbm-jsonrpc, vbm-mcp, and vbm-acp still lack [scores] in card.toml.",
+    "rationale": "Unblock the deadlocked dependency graph by splitting the Lean 4.36.0 upgrade into smaller, independent, <=2-deep parallelizable slices with strictly disjoint files and no monolithic bundle bottlenecks: (1) Depth 0 (5 parallel items): lean-436-vbm-simd (vbm-simd pins alone so vbm-sse and vbm-json are unblocked cleanly), lean-436-vbm-scoreboard (pins + 2-line Wire.lean Std.le_* fix), lean-436-vbm-work-stack (vbm-work, vbm-dispatcher, vbm-orchestrator pins), lean-436-standalone-batch-a (areas, context, decision, forecast pins), and lean-436-standalone-batch-b (journal, memory, prob, rng pins). (2) Depth 1 (2 parallel items depending only on lean-436-vbm-simd): lean-436-vbm-json (vbm-json pins + a.toList < b.toList in Compat/Value.lean, Std.* lemmas in CompatRound.lean, and CompatDiff duplicate-key check) and lean-436-vbm-sse (vbm-sse pins). (3) Depth 2 (4 parallel items depending on lean-436-vbm-json / lean-436-vbm-sse): lean-436-vbm-llm, vbm-jsonrpc-436-and-scorecard (4.36.0 pins + vectors/Main.lean + scripts/score --write card.toml), vbm-mcp-436-and-scorecard (4.36.0 pins + vectors/Main.lean + scripts/score --write card.toml), and vbm-acp-436-and-scorecard (4.36.0 pins + vectors/Main.lean + scripts/score --write card.toml). Every item has <=10 files, strictly disjoint file ownership, and <=2 dependency hops.",
+    "priorities": "1) Unblock Lean 4.36.0 at depth 0 with vbm-simd, vbm-scoreboard, vbm-work-stack, and two 4-library standalone batches. 2) Upgrade vbm-json (with a.toList < b.toList, Std.* lemmas, and CompatDiff duplicate-key check) and vbm-sse at depth 1. 3) Upgrade vbm-llm, vbm-jsonrpc, vbm-mcp, and vbm-acp to Lean 4.36.0 and populate card.toml [scores] via scripts/score --write at depth 2.",
+    "risks": "1) Worker hosts must have Lean 4.36.0 cached or reachable via mise/elan (this planning sandbox only has 4.35.0 cached offline). 2) Updating Compat/Value.lean from String.< to a.toList < b.toList must preserve SMap.WF kernel reducibility and CompatRound proofs. 3) Do not touch .land/* protected files; run each library's scripts/tier1.sh and root scripts/lint-public before landing."
+  },
+  "items": [
+    {
+      "slug": "lean-436-vbm-simd",
+      "title": "vbm-simd: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-simd/lean-toolchain",
+        "lib/vbm-simd/mise.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-vbm-scoreboard",
+      "title": "vbm-scoreboard: upgrade to Lean 4.36.0 and fix Wire.lean Std.le_* lemmas",
+      "files": [
+        "lib/vbm-scoreboard/lean-toolchain",
+        "lib/vbm-scoreboard/mise.toml",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-vbm-work-stack",
+      "title": "lib/vbm-{work,dispatcher,orchestrator}: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-work/lean-toolchain",
+        "lib/vbm-work/mise.toml",
+        "lib/vbm-dispatcher/lean-toolchain",
+        "lib/vbm-dispatcher/mise.toml",
+        "lib/vbm-orchestrator/lean-toolchain",
+        "lib/vbm-orchestrator/mise.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-standalone-batch-a",
+      "title": "lib/vbm-{areas,context,decision,forecast}: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-areas/lean-toolchain",
+        "lib/vbm-areas/mise.toml",
+        "lib/vbm-context/lean-toolchain",
+        "lib/vbm-context/mise.toml",
+        "lib/vbm-decision/lean-toolchain",
+        "lib/vbm-decision/mise.toml",
+        "lib/vbm-forecast/lean-toolchain",
+        "lib/vbm-forecast/mise.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-standalone-batch-b",
+      "title": "lib/vbm-{journal,memory,prob,rng}: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-journal/lean-toolchain",
+        "lib/vbm-journal/mise.toml",
+        "lib/vbm-memory/lean-toolchain",
+        "lib/vbm-memory/mise.toml",
+        "lib/vbm-prob/lean-toolchain",
+        "lib/vbm-prob/mise.toml",
+        "lib/vbm-rng/lean-toolchain",
+        "lib/vbm-rng/mise.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-vbm-json",
+      "title": "vbm-json: upgrade to Lean 4.36.0 (a.toList < b.toList, Std.* lemmas, CompatDiff duplicate-key check)",
+      "files": [
+        "lib/vbm-json/lean-toolchain",
+        "lib/vbm-json/mise.toml",
+        "lib/vbm-json/LeanJson/Compat/Value.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatRound.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatDiff.lean"
+      ],
+      "deps": [
+        "lean-436-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-vbm-sse",
+      "title": "vbm-sse: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-sse/lean-toolchain",
+        "lib/vbm-sse/mise.toml"
+      ],
+      "deps": [
+        "lean-436-vbm-simd"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-vbm-llm",
+      "title": "vbm-llm: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-llm/lean-toolchain",
+        "lib/vbm-llm/mise.toml"
+      ],
+      "deps": [
+        "lean-436-vbm-json"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-jsonrpc-436-and-scorecard",
+      "title": "vbm-jsonrpc: upgrade to Lean 4.36.0, verify golden vectors, and update card.toml via scripts/score --write",
+      "files": [
+        "lib/vbm-jsonrpc/lean-toolchain",
+        "lib/vbm-jsonrpc/mise.toml",
+        "lib/vbm-jsonrpc/card.toml",
+        "lib/vbm-jsonrpc/vectors/Main.lean"
+      ],
+      "deps": [
+        "lean-436-vbm-json"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-mcp-436-and-scorecard",
+      "title": "vbm-mcp: upgrade to Lean 4.36.0, verify golden vectors, and update card.toml via scripts/score --write",
+      "files": [
+        "lib/vbm-mcp/lean-toolchain",
+        "lib/vbm-mcp/mise.toml",
+        "lib/vbm-mcp/card.toml",
+        "lib/vbm-mcp/vectors/Main.lean"
+      ],
+      "deps": [
+        "lean-436-vbm-json",
+        "lean-436-vbm-sse"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-acp-436-and-scorecard",
+      "title": "vbm-acp: upgrade to Lean 4.36.0, verify golden vectors, and update card.toml via scripts/score --write",
+      "files": [
+        "lib/vbm-acp/lean-toolchain",
+        "lib/vbm-acp/mise.toml",
+        "lib/vbm-acp/card.toml",
+        "lib/vbm-acp/vectors/Main.lean"
+      ],
+      "deps": [
+        "lean-436-vbm-json"
+      ],
+      "priority": 0
+    }
+  ]
+}
