@@ -1,0 +1,122 @@
+{
+  "library": "vbm-jsonrpc",
+  "version": "0.1.0",
+  "spec": "JSON-RPC 2.0 (2010-03-26)",
+  "vectors": [
+    {
+      "id": "req1",
+      "kind": "request",
+      "wire": "{\"jsonrpc\":\"2.0\",\"method\":\"subtract\",\"params\":[42,23],\"id\":1}",
+      "expected": {
+        "status": "ok",
+        "payload": "single",
+        "messageKind": "request",
+        "method": "subtract",
+        "params": [
+          42,
+          23
+        ],
+        "rpcId": 1,
+        "roundtrip": true
+      }
+    },
+    {
+      "id": "notif1",
+      "kind": "notification",
+      "wire": "{\"jsonrpc\":\"2.0\",\"method\":\"update\",\"params\":[1,2,3,4,5]}",
+      "expected": {
+        "status": "ok",
+        "payload": "single",
+        "messageKind": "notification",
+        "method": "update",
+        "params": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "roundtrip": true
+      }
+    },
+    {
+      "id": "respOk1",
+      "kind": "response",
+      "wire": "{\"jsonrpc\":\"2.0\",\"result\":19,\"id\":1}",
+      "expected": {
+        "status": "ok",
+        "payload": "single",
+        "messageKind": "response",
+        "result": 19,
+        "rpcId": 1,
+        "roundtrip": true
+      }
+    },
+    {
+      "id": "respErr1",
+      "kind": "responseError",
+      "wire": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32601,\"message\":\"Method not found\"},\"id\":\"1\"}",
+      "expected": {
+        "status": "ok",
+        "payload": "single",
+        "messageKind": "response",
+        "error": {
+          "code": -32601,
+          "message": "Method not found"
+        },
+        "rpcId": "1",
+        "roundtrip": true
+      }
+    },
+    {
+      "id": "batch1",
+      "kind": "batch",
+      "wire": "[{\"jsonrpc\":\"2.0\",\"method\":\"subtract\",\"params\":[42,23],\"id\":1},{\"jsonrpc\":\"2.0\",\"method\":\"update\",\"params\":[1,2,3,4,5]}]",
+      "expected": {
+        "status": "ok",
+        "payload": "batch",
+        "count": 2,
+        "roundtrip": true
+      }
+    },
+    {
+      "id": "emptyBatch",
+      "kind": "codecError",
+      "wire": "[]",
+      "expected": {
+        "status": "error",
+        "error": "emptyBatch"
+      }
+    },
+    {
+      "id": "badVersion",
+      "kind": "codecError",
+      "wire": "{\"jsonrpc\":\"1.0\",\"method\":\"foo\",\"id\":1}",
+      "expected": {
+        "status": "error",
+        "error": {
+          "badVersion": "1.0"
+        }
+      }
+    },
+    {
+      "id": "ambiguousResponse",
+      "kind": "codecError",
+      "wire": "{\"jsonrpc\":\"2.0\",\"result\":1,\"error\":{\"code\":-32600,\"message\":\"Invalid Request\"},\"id\":1}",
+      "expected": {
+        "status": "error",
+        "error": "ambiguousResponse"
+      }
+    },
+    {
+      "id": "missingResponseBody",
+      "kind": "codecError",
+      "selftest": true,
+      "wire": "{\"jsonrpc\":\"2.0\",\"id\":1}",
+      "expected": {
+        "status": "error",
+        "error": "missingResponseBody"
+      }
+    }
+  ]
+}
