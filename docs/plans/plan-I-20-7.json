@@ -1,0 +1,183 @@
+{
+  "initiative_id": "4d60acd5-dd7b-44b2-afb5-393483ffc9fa",
+  "initiative_slug": "I-20",
+  "assessment": {
+    "current_state": "All three target libraries \u2014 lib/vbm-rank, lib/vbm-chunk, and lib/vbm-docstore \u2014 are registered in .land/areas.json (commit 0965483) and currently contain only areas.json, card.toml, and deps (with vbm-docstore depending on vbm-memory). None of their docs/spec.md, build/gate scaffolds (lean-toolchain, mise.toml, lakefile.lean, lake-manifest.json, .land/lean.conf, scripts/tier1.sh, etc.), Lean specification/code modules, or Lean proof/ledger modules exist yet.",
+    "rationale": "Decompose all three sans-I/O libraries into a wide 9-item, strictly disjoint-file parallel DAG (max depth 1, 3 independent depth-0 roots): Each library has (1) a depth-0 scaffold + spec + core types & total functions slice (writing docs/spec.md, build/gate scripts, .land/lean.conf, Root.lean, Types/core modules, and a minimal passing tier1.sh with non-vacuity witnesses and zero sorry/axiom), followed by (2) two parallel depth-1 feature/proof slices per library operating on disjoint modules (one completing the core algorithm + algebraic/roundtrip/conservation proofs + Ledger, and one completing boundary/refusal/edge-case/integrity proofs + docs/release files). Wait \u2014 keeping depth-1 items strictly disjoint in files means the core module root (e.g. VbmRank.lean, VbmRankProofs.lean, Ledger.lean) is owned by one slice while the other depth-1 slice owns disjoint submodules or vectors/docs, OR we can split cleanly: Depth 0 (3 parallel items, 1 per library) creates the build/gate scaffold, docs/spec.md, Types/core modules, and passing minimal Tier 1; Depth 1 (6 parallel items, 2 per library) implements disjoint algorithm+proof modules, non-vacuity witnesses, Ledger, and docs/vectors. To prevent any file overlap between the two depth-1 items of each library, Depth-0 creates the root barrel files (VbmRank.lean, VbmRankProofs.lean, etc.) importing all planned submodule stubs (or one depth-1 slice owns the core algorithm+proofs+Ledger and the second depth-1 slice owns a separate feature module+proofs+vectors/docs without editing the same files, or Depth 1 has 1 proof/algorithm slice + 1 vectors/docs slice, or Depth 2 wires Ledger). Better yet: Depth 0 (3 items) creates the full scaffold + docs/spec.md + Types + empty/stub submodules already imported by Root.lean/RootProofs.lean; Depth 1 (6 items, 2 per library) fills in disjoint submodules & proof modules + non-vacuity witnesses, and if Ledger.lean needs all proof modules, either Depth-0 imports them or Depth-2 wires Ledger + vectors + README/CHANGELOG. Let's check: max depth <= 2 allows Depth 0 (3 items: scaffold + spec + types + tier1) -> Depth 1 (3 items: core algorithms + proofs + Ledger) -> Depth 2? No, Depth 1 can have 2 disjoint items per library if Depth 0 already sets up Root.lean, RootProofs.lean, and Ledger.lean or if Depth-1a owns algorithms+proofs+Ledger and Depth-1b owns vectors/README/CHANGELOG/trust-ledger/decisions. Even better: Depth 0 (3 items: scaffold + spec + core types & total functions + tier1.sh), Depth 1 (3 items: core proofs + Ledger + non-vacuity witnesses), Depth 2? Wait: 3 + 3 + 3 = 9 items, or 3 + 6 = 9 items at depth 1! Let's make Depth 0 = 3 items (scaffold + spec + Types + tier1.sh, with Root.lean & RootProofs.lean importing the planned modules, and stub files for the 2 depth-1 slices so Root.lean/RootProofs.lean/lakefile.lean/tier1.sh don't need to be edited by depth-1 items), and Depth 1 = 6 items (2 disjoint feature+proof slices per library!). That gives max depth = 1, 3 parallel roots, 6 parallel leaves, 9 total items, zero file overlap.",
+    "priorities": "1) Depth 0: Scaffold self-contained build/gate infrastructure (lean-toolchain v4.35.0, mise.toml, lakefile.lean, lake-manifest.json, .land/lean.conf, scripts/tier1.sh, check-zero-warning.sh, lint-pipefail.sh, ran-gates.txt, LICENSE, NOTICE, VERSION), docs/spec.md, docs/trust-ledger.md, and core Types modules with module-line-1 + @[expose] public section for vbm-rank, vbm-chunk, and vbm-docstore (plus stub modules so Root/Proofs/Ledger compile). 2) Depth 1: Implement and prove all core algorithms, invariants, non-vacuity witnesses, Ledger obligations, and README/CHANGELOG/vectors across disjoint modules in all 3 libraries.",
+    "risks": "1) Do NOT touch .land/* at repo root or lib/*/{areas.json,deps,card.toml} (already registered in commit 0965483). 2) Use Lean 4.35.0 (matching vbm-memory, which vbm-docstore depends on via ../vbm-memory), line-1 module, @[expose] public section, zero sorry/axiom/unsafe/implemented_by/csimp, and exact Nat/Int/Rat math. 3) Keep lib/<name>/scripts/tier1.sh runnable with CWD=lib/<name> and ../../.land/tool/bin/land-lean; pass root scripts/lint-public."
+  },
+  "items": [
+    {
+      "slug": "vbm-rank-scaffold-spec-types",
+      "title": "vbm-rank: scaffold build/tier1 gates, docs/spec.md, Types, and initial Ledger",
+      "files": [
+        "lib/vbm-rank/VERSION",
+        "lib/vbm-rank/LICENSE",
+        "lib/vbm-rank/NOTICE",
+        "lib/vbm-rank/lean-toolchain",
+        "lib/vbm-rank/mise.toml",
+        "lib/vbm-rank/lakefile.lean",
+        "lib/vbm-rank/lake-manifest.json",
+        "lib/vbm-rank/.gitignore",
+        "lib/vbm-rank/.land/lean.conf",
+        "lib/vbm-rank/docs/spec.md",
+        "lib/vbm-rank/docs/trust-ledger.md",
+        "lib/vbm-rank/scripts/tier1.sh",
+        "lib/vbm-rank/scripts/check-zero-warning.sh",
+        "lib/vbm-rank/scripts/lint-pipefail.sh",
+        "lib/vbm-rank/scripts/ran-gates.txt",
+        "lib/vbm-rank/VbmRank.lean",
+        "lib/vbm-rank/VbmRankProofs.lean",
+        "lib/vbm-rank/VbmRank/Types.lean",
+        "lib/vbm-rank/VbmRankProofs/Ledger.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-chunk-scaffold-spec-types",
+      "title": "vbm-chunk: scaffold build/tier1 gates, docs/spec.md, Types, and initial Ledger",
+      "files": [
+        "lib/vbm-chunk/VERSION",
+        "lib/vbm-chunk/LICENSE",
+        "lib/vbm-chunk/NOTICE",
+        "lib/vbm-chunk/lean-toolchain",
+        "lib/vbm-chunk/mise.toml",
+        "lib/vbm-chunk/lakefile.lean",
+        "lib/vbm-chunk/lake-manifest.json",
+        "lib/vbm-chunk/.gitignore",
+        "lib/vbm-chunk/.land/lean.conf",
+        "lib/vbm-chunk/docs/spec.md",
+        "lib/vbm-chunk/docs/trust-ledger.md",
+        "lib/vbm-chunk/scripts/tier1.sh",
+        "lib/vbm-chunk/scripts/check-zero-warning.sh",
+        "lib/vbm-chunk/scripts/lint-pipefail.sh",
+        "lib/vbm-chunk/scripts/ran-gates.txt",
+        "lib/vbm-chunk/VbmChunk.lean",
+        "lib/vbm-chunk/VbmChunkProofs.lean",
+        "lib/vbm-chunk/VbmChunk/Types.lean",
+        "lib/vbm-chunk/VbmChunkProofs/Ledger.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-docstore-scaffold-spec-types",
+      "title": "vbm-docstore: scaffold build/tier1 gates (../vbm-memory dep), docs/spec.md, Types, and initial Ledger",
+      "files": [
+        "lib/vbm-docstore/VERSION",
+        "lib/vbm-docstore/LICENSE",
+        "lib/vbm-docstore/NOTICE",
+        "lib/vbm-docstore/lean-toolchain",
+        "lib/vbm-docstore/mise.toml",
+        "lib/vbm-docstore/lakefile.lean",
+        "lib/vbm-docstore/lake-manifest.json",
+        "lib/vbm-docstore/.gitignore",
+        "lib/vbm-docstore/.land/lean.conf",
+        "lib/vbm-docstore/docs/spec.md",
+        "lib/vbm-docstore/docs/trust-ledger.md",
+        "lib/vbm-docstore/scripts/tier1.sh",
+        "lib/vbm-docstore/scripts/check-zero-warning.sh",
+        "lib/vbm-docstore/scripts/lint-pipefail.sh",
+        "lib/vbm-docstore/scripts/ran-gates.txt",
+        "lib/vbm-docstore/VbmDocstore.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs.lean",
+        "lib/vbm-docstore/VbmDocstore/Types.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Ledger.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-rank-rrf-and-proofs",
+      "title": "vbm-rank: implement RRF fusion in exact Rat/Nat math and prove monotonicity, positivity, and deterministic tie-breaking",
+      "files": [
+        "lib/vbm-rank/VbmRank/Rrf.lean",
+        "lib/vbm-rank/VbmRankProofs/Rrf.lean"
+      ],
+      "deps": [
+        "vbm-rank-scaffold-spec-types"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-chunk-window-and-proofs",
+      "title": "vbm-chunk: implement byte-offset-verified bounded window chunking and prove lossless reconstruction and non-empty progress",
+      "files": [
+        "lib/vbm-chunk/VbmChunk/Window.lean",
+        "lib/vbm-chunk/VbmChunkProofs/Window.lean"
+      ],
+      "deps": [
+        "vbm-chunk-scaffold-spec-types"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-docstore-delta-and-proofs",
+      "title": "vbm-docstore: implement reverse-delta algebra and sha256 digest verification with exact invertibility proofs",
+      "files": [
+        "lib/vbm-docstore/VbmDocstore/Delta.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Delta.lean"
+      ],
+      "deps": [
+        "vbm-docstore-scaffold-spec-types"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-rank-multichannel-cutoffs-and-docs",
+      "title": "vbm-rank: implement multi-channel weighted ranking, score cutoffs, proofs, wire Ledger/exports, and README/CHANGELOG",
+      "files": [
+        "lib/vbm-rank/VbmRank/MultiChannel.lean",
+        "lib/vbm-rank/VbmRankProofs/MultiChannel.lean",
+        "lib/vbm-rank/VbmRank.lean",
+        "lib/vbm-rank/VbmRankProofs.lean",
+        "lib/vbm-rank/VbmRankProofs/Ledger.lean",
+        "lib/vbm-rank/README.md",
+        "lib/vbm-rank/CHANGELOG.md"
+      ],
+      "deps": [
+        "vbm-rank-scaffold-spec-types",
+        "vbm-rank-rrf-and-proofs"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-chunk-paragraph-and-docs",
+      "title": "vbm-chunk: implement paragraph-boundary chunking, offset-bounds proofs, wire Ledger/exports, and README/CHANGELOG",
+      "files": [
+        "lib/vbm-chunk/VbmChunk/Paragraph.lean",
+        "lib/vbm-chunk/VbmChunkProofs/Paragraph.lean",
+        "lib/vbm-chunk/VbmChunk.lean",
+        "lib/vbm-chunk/VbmChunkProofs.lean",
+        "lib/vbm-chunk/VbmChunkProofs/Ledger.lean",
+        "lib/vbm-chunk/README.md",
+        "lib/vbm-chunk/CHANGELOG.md"
+      ],
+      "deps": [
+        "vbm-chunk-scaffold-spec-types",
+        "vbm-chunk-window-and-proofs"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-docstore-cas-store-and-docs",
+      "title": "vbm-docstore: implement CAS expected_rev store transitions, conflict-safety proofs, wire Ledger/exports, and README/CHANGELOG",
+      "files": [
+        "lib/vbm-docstore/VbmDocstore/Store.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Store.lean",
+        "lib/vbm-docstore/VbmDocstore.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Ledger.lean",
+        "lib/vbm-docstore/README.md",
+        "lib/vbm-docstore/CHANGELOG.md"
+      ],
+      "deps": [
+        "vbm-docstore-scaffold-spec-types",
+        "vbm-docstore-delta-and-proofs"
+      ],
+      "priority": 0
+    }
+  ]
+}
