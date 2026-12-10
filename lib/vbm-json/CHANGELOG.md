@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Sync diamond-free release with vbm-simd/v0.2.2 and vbm-llm/v0.3.1 on Lean 4.36.0.
+
 ## 0.2.3
 
 - Upgrade to Lean 4.36.0: kernel-reducible `SMap` string ordering (`toList < toList`), `Std.*` order lemmas, and `LEAN_VERSION_MINOR < 36` guard for `lean_string_push` in `runtime/rt.c`.
