@@ -134,6 +134,43 @@
       ]
     },
     {
+      "name": "vbm-chunk",
+      "paths": [
+        "lib/vbm-chunk/*"
+      ],
+      "exclude": [
+        "lib/vbm-chunk/README.md",
+        "lib/vbm-chunk/CHANGELOG.md",
+        "lib/vbm-chunk/NOTICE",
+        "lib/vbm-chunk/LICENSE",
+        "lib/vbm-chunk/areas.json",
+        "lib/vbm-chunk/deps"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        },
+        {
+          "run": "mise exec -- scripts/tier1.sh",
+          "cwd": "lib/vbm-chunk"
+        }
+      ]
+    },
+    {
+      "name": "vbm-chunk__docs",
+      "paths": [
+        "lib/vbm-chunk/README.md",
+        "lib/vbm-chunk/CHANGELOG.md",
+        "lib/vbm-chunk/NOTICE",
+        "lib/vbm-chunk/LICENSE"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        }
+      ]
+    },
+    {
       "name": "vbm-context",
       "paths": [
         "lib/vbm-context/*"
@@ -244,6 +281,50 @@
         "lib/vbm-dispatcher/CHANGELOG.md",
         "lib/vbm-dispatcher/NOTICE",
         "lib/vbm-dispatcher/LICENSE"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        }
+      ]
+    },
+    {
+      "name": "vbm-docstore",
+      "paths": [
+        "lib/vbm-docstore/*",
+        "lib/vbm-memory/*"
+      ],
+      "exclude": [
+        "lib/vbm-docstore/README.md",
+        "lib/vbm-docstore/CHANGELOG.md",
+        "lib/vbm-docstore/NOTICE",
+        "lib/vbm-docstore/LICENSE",
+        "lib/vbm-docstore/areas.json",
+        "lib/vbm-docstore/deps",
+        "lib/vbm-memory/README.md",
+        "lib/vbm-memory/CHANGELOG.md",
+        "lib/vbm-memory/NOTICE",
+        "lib/vbm-memory/LICENSE",
+        "lib/vbm-memory/areas.json",
+        "lib/vbm-memory/deps"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        },
+        {
+          "run": "mise exec -- scripts/tier1.sh",
+          "cwd": "lib/vbm-docstore"
+        }
+      ]
+    },
+    {
+      "name": "vbm-docstore__docs",
+      "paths": [
+        "lib/vbm-docstore/README.md",
+        "lib/vbm-docstore/CHANGELOG.md",
+        "lib/vbm-docstore/NOTICE",
+        "lib/vbm-docstore/LICENSE"
       ],
       "steps": [
         {
@@ -647,6 +728,43 @@
         "lib/vbm-prob/CHANGELOG.md",
         "lib/vbm-prob/NOTICE",
         "lib/vbm-prob/LICENSE"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        }
+      ]
+    },
+    {
+      "name": "vbm-rank",
+      "paths": [
+        "lib/vbm-rank/*"
+      ],
+      "exclude": [
+        "lib/vbm-rank/README.md",
+        "lib/vbm-rank/CHANGELOG.md",
+        "lib/vbm-rank/NOTICE",
+        "lib/vbm-rank/LICENSE",
+        "lib/vbm-rank/areas.json",
+        "lib/vbm-rank/deps"
+      ],
+      "steps": [
+        {
+          "run": "mise exec -- scripts/repo-gates.sh"
+        },
+        {
+          "run": "mise exec -- scripts/tier1.sh",
+          "cwd": "lib/vbm-rank"
+        }
+      ]
+    },
+    {
+      "name": "vbm-rank__docs",
+      "paths": [
+        "lib/vbm-rank/README.md",
+        "lib/vbm-rank/CHANGELOG.md",
+        "lib/vbm-rank/NOTICE",
+        "lib/vbm-rank/LICENSE"
       ],
       "steps": [
         {

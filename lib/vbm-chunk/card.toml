@@ -1,0 +1,9 @@
+name = "vbm-chunk"
+scope = "Lossless, byte-offset-verified text and paragraph chunking with bounded windows."
+kind = "library"
+status = "incubating"
+license = "Apache-2.0"
+consumers = ["prospecta"]
+
+[links]
+docs = "lib/vbm-chunk/docs"
