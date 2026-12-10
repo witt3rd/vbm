@@ -1,0 +1,80 @@
+{
+  "initiative_id": "cad31dec-7835-4ba9-887e-cec8a723d961",
+  "initiative_slug": "I-18",
+  "assessment": {
+    "current_state": "Three items from plan-I-18-0 have landed (060b51d, d7cfb86, d0debde): vbm-jsonrpc has Response/Wire round-trip, Framing proofs, Peer non-vacuity witnesses, and docs (only `codec-bytes-roundtrip` remains open in its ledger); vbm-acp has Framing proofs, split Session proofs, and 6/6 non-limit ledger claims proved (though `VbmAcpProofs/SessionBounds.lean` is 384 LOC and lacks `openSession`/`answerPermission` transition proofs). Meanwhile, vbm-mcp's build-out has not landed yet: `VbmMcpProofs/Framing.lean` does not exist, `VbmMcpProofs/Client.lean` (245 LOC) lacks non-vacuity witnesses and full capability/modern-era/lifecycle proofs, and `VbmMcpProofs/Ledger.lean` has no framing claim.",
+    "rationale": "Decompose the remaining proof and module-hygiene deliverables across all three protocol libraries into a 6-item, strictly disjoint-file DAG with max chain depth 2: 4 independent proof modules run in parallel at depth 0 (`vbm-jsonrpc` bytes round-trip, `vbm-mcp` framing proofs, `vbm-mcp` client gating & witnesses, `vbm-acp` session transition proofs), followed by 2 ledger/split wiring slices at depth 1 (`vbm-mcp` ledger wiring and `vbm-acp` SessionBounds split + ledger wiring).",
+    "priorities": "1) Complete vbm-mcp framing proofs, full capability/era/lifecycle gating proofs, non-vacuity witnesses, and ledger wiring. 2) Close vbm-jsonrpc's sole remaining open ledger obligation (`codec-bytes-roundtrip`) over `LeanJson.parseFast`/`printBytes`. 3) Add `openSession`/`answerPermission` transition proofs to vbm-acp and split the 384-LOC `VbmAcpProofs/SessionBounds.lean` into <=250 LOC modules.",
+    "risks": "1) `VbmJsonrpcProofs/Bytes.lean` must compose `LeanJson.parseFast_print` (`depth <= maxDepth`) and `LeanJson.printBytes_eq` cleanly without importing anything into `VbmJsonrpc/`. 2) Splitting `VbmAcpProofs/SessionBounds.lean` must preserve all theorem names referenced by `VbmAcpProofs/Ledger.lean` so `land-lean ledger --selftest` stays green. 3) Every slice must remain 100% generic/open-source clean, use line-1 `module` + `@[expose] public section`, and pass its library's `scripts/tier1.sh` with zero warnings and zero sorry/axiom."
+  },
+  "items": [
+    {
+      "slug": "vbm-jsonrpc-bytes-roundtrip",
+      "title": "vbm-jsonrpc: prove codec-bytes-roundtrip over parseFast/printBytes and close open ledger claim",
+      "files": [
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Bytes.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Ledger.lean",
+        "lib/vbm-jsonrpc/docs/proof-ledger.md"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-mcp-framing-proofs",
+      "title": "vbm-mcp: add VbmMcpProofs/Framing.lean stdio split/frame and SSE bridge theorems + witnesses",
+      "files": [
+        "lib/vbm-mcp/VbmMcpProofs/Framing.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-mcp-client-gating-witnesses",
+      "title": "vbm-mcp: add VbmMcpProofs/ClientGating.lean full capability/era/lifecycle proofs + non-vacuity witnesses",
+      "files": [
+        "lib/vbm-mcp/VbmMcpProofs/ClientGating.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-mcp-ledger-and-wiring",
+      "title": "vbm-mcp: wire Framing and ClientGating into VbmMcpProofs.lean and proof ledger",
+      "files": [
+        "lib/vbm-mcp/VbmMcpProofs.lean",
+        "lib/vbm-mcp/VbmMcpProofs/Ledger.lean",
+        "lib/vbm-mcp/docs/proof-ledger.md"
+      ],
+      "deps": [
+        "vbm-mcp-framing-proofs",
+        "vbm-mcp-client-gating-witnesses"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-acp-session-transitions",
+      "title": "vbm-acp: add VbmAcpProofs/SessionTransitions.lean openSession/answerPermission proofs + witnesses",
+      "files": [
+        "lib/vbm-acp/VbmAcpProofs/SessionTransitions.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-acp-bounds-split-and-ledger",
+      "title": "vbm-acp: split 384-LOC SessionBounds.lean <=250 LOC and wire SessionTransitions into ledger",
+      "files": [
+        "lib/vbm-acp/VbmAcpProofs/SessionBounds.lean",
+        "lib/vbm-acp/VbmAcpProofs/SessionTurnBounds.lean",
+        "lib/vbm-acp/VbmAcpProofs.lean",
+        "lib/vbm-acp/VbmAcpProofs/Ledger.lean",
+        "lib/vbm-acp/docs/proof-ledger.md"
+      ],
+      "deps": [
+        "vbm-acp-session-transitions"
+      ],
+      "priority": 0
+    }
+  ]
+}
