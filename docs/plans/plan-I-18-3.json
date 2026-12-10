@@ -1,0 +1,11 @@
+{
+  "initiative_id": "cad31dec-7835-4ba9-887e-cec8a723d961",
+  "initiative_slug": "I-18",
+  "assessment": {
+    "current_state": "All three I-18 protocol libraries on main are complete, proved, and green: (1) lib/vbm-jsonrpc has line-1 `module` + `@[expose] public section` modules (`Types`, `Wire`, `Codec`, `Framing`, `Peer`), 6/6 non-limit ledger claims proved (including `codec-bytes-roundtrip` in `Bytes.lean`), non-vacuity witnesses, docs, and passing `scripts/tier1.sh` (942 constants, 0 offending axioms); (2) lib/vbm-mcp has line-1 `module` + `@[expose] public section` modules (`Types`, `Framing`, `Client`), 5/5 non-limit ledger claims proved plus `ClientGating.lean`, non-vacuity witnesses, and passing `scripts/tier1.sh` (703 constants, 0 offending axioms, 11 vector cases ok); (3) lib/vbm-acp has line-1 `module` + `@[expose] public section` modules (`Types`, `Framing`, `Session`), 5/5 non-limit ledger claims proved across `<=228`-LOC proof modules (`Framing`, `Session`, `SessionBounds`, `SessionTurnBounds`, `SessionTransitions`), non-vacuity witnesses, and passing `scripts/tier1.sh` (675 constants, 0 offending axioms, 13 vector cases ok).",
+    "rationale": "All substantive vertical-slice deliverables for vbm-jsonrpc, vbm-mcp, and vbm-acp have landed on main and pass their Tier 1 gates with zero warnings and zero sorry/axiom. Per planning policy, do not scatter waves across minor micro-polish when all core deliverables are landed; emit items=[] so the initiative closes cleanly (idle is healthy).",
+    "priorities": "Initiative I-18 is complete; no further worker slices are needed.",
+    "risks": "None for I-18; any minor non-blocking cleanup (such as wiring ClientGating theorems into VbmMcpProofs/Ledger.lean or splitting 313-LOC VbmMcpProofs/Client.lean) can be deferred unless explicitly requested."
+  },
+  "items": []
+}
