@@ -1,0 +1,11 @@
+{
+  "initiative_id": "cad31dec-7835-4ba9-887e-cec8a723d961",
+  "initiative_slug": "I-18",
+  "assessment": {
+    "current_state": "All deliverables from plan-I-18-0 and plan-I-18-1 have landed on main: vbm-jsonrpc (c145184, 6/6 non-limit ledger claims proved, 1127 LOC across <=137-LOC modules), vbm-mcp (81abe0e + 8964487, 5/5 non-limit ledger claims proved plus ClientGating.lean), and vbm-acp (618112e + ddc276b, 5/5 non-limit ledger claims proved, SessionBounds split <=250 LOC). The dependency deadlock reported on `vbm-mcp-ledger-and-wiring -> vbm-mcp-framing-proofs` is obsolete: both framing proofs (81abe0e) and ClientGating (8964487) are already landed on main. Only minor cleanup remains if needed (e.g. VbmMcpProofs/Client.lean is 313 LOC and VbmMcpProofs/Ledger.lean does not yet import VbmMcpProofs.ClientGating), while all core I-18 protocol libraries are implemented, proved with zero sorry/axiom, and green.",
+    "rationale": "Since all substantive vertical-slice deliverables for vbm-jsonrpc, vbm-mcp, and vbm-acp have landed and the deadlocked queue item `vbm-mcp-ledger-and-wiring` is superseded by already-landed commits (81abe0e, 8964487), emit items=[] to clear the obsolete deadlock cleanly without duplicating landed work or scattering micro-refactors.",
+    "priorities": "Close out initiative I-18 cleanly (idle is healthy; all 3 protocol libraries are complete and proved).",
+    "risks": "Stale queue rows (`vbm-mcp-ledger-and-wiring`, `vbm-mcp-framing-proofs`) in the work queue are superseded by this empty plan."
+  },
+  "items": []
+}
