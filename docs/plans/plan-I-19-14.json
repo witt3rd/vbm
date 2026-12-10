@@ -1,0 +1,136 @@
+{
+  "initiative_id": "48ff91a4-deec-47c4-8e47-c195089172b2",
+  "initiative_slug": "I-19",
+  "assessment": {
+    "current_state": "All 19 Lean libraries under lib/ currently pin Lean 4.35.0 in lib/*/lean-toolchain and lib/*/mise.toml (root mise.toml pins only python and gitleaks). In Lean 4.36.0, String.< uses ByteArray.instDecidableLT (not kernel-reducible) and String.lt_trans/lt_irrefl/not_lt/le_trans/le_total are deprecated in favor of Std.*, affecting lib/vbm-json (Compat/Value.lean, CompatRound.lean) and lib/vbm-scoreboard (VbmScoreboardProofs/Wire.lean). Lean.Json.parse in 4.36.0 also rejects duplicate object keys, requiring an update to CompatDiff.lean. Meanwhile, vbm-jsonrpc, vbm-mcp, and vbm-acp have their Lean specs/proofs landed from I-18, but lack [scores] in card.toml, golden vector artifacts, and finalized v0.1.0 README/CHANGELOG release docs (vbm-mcp and vbm-acp still have 8-line stub READMEs and '(unreleased)' CHANGELOGs).",
+    "rationale": "Decompose the Lean 4.36.0 upgrade and v0.1.0 release readiness into a 7-item, strictly disjoint-file DAG with max depth 2: Depth 0 upgrades vbm-json (with a.toList < b.toList, Std.* lemmas, and CompatDiff duplicate-key update), vbm-scoreboard (2-line Wire.lean Std.le_* fix), and the 10 zero-dependency foundation/standalone libraries in parallel. Depth 1 upgrades the 4 downstream libraries (vbm-sse, vbm-llm, vbm-dispatcher, vbm-orchestrator) and completes vbm-jsonrpc's 4.36.0 upgrade + v0.1.0 release readiness. Depth 2 completes vbm-mcp and vbm-acp 4.36.0 upgrades and v0.1.0 release readiness (README, CHANGELOG, scripts/score --write card.toml, golden vectors) once upstream vbm-jsonrpc/vbm-sse are on 4.36.0.",
+    "priorities": "1) Upgrade vbm-json and vbm-scoreboard with Lean 4.36.0 compatibility fixes (a.toList < b.toList, Std.* lemmas, CompatDiff duplicate-key check). 2) Bump all 19 lib/*/lean-toolchain and lib/*/mise.toml pins to 4.36.0 and verify each library's scripts/tier1.sh. 3) Finalize v0.1.0 release readiness (README.md, CHANGELOG.md, card.toml [scores] via scripts/score --write, and golden vectors) for vbm-jsonrpc, vbm-mcp, and vbm-acp.",
+    "risks": "1) Lean 4.36.0 toolchain must be available in the worker environment (elan/mise) for Tier 1 builds. 2) Updating Compat/Value.lean from String.< to a.toList < b.toList must preserve SMap.WF kernel reducibility and CompatRound proofs. 3) Do not touch .land/* protected files; run each library's scripts/tier1.sh and root scripts/lint-public before landing."
+  },
+  "items": [
+    {
+      "slug": "lean-436-vbm-json",
+      "title": "vbm-json: upgrade to Lean 4.36.0 (a.toList < b.toList, Std.* lemmas, CompatDiff duplicate-key check)",
+      "files": [
+        "lib/vbm-json/lean-toolchain",
+        "lib/vbm-json/mise.toml",
+        "lib/vbm-json/LeanJson/Compat/Value.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatRound.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatDiff.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-vbm-scoreboard",
+      "title": "vbm-scoreboard: upgrade to Lean 4.36.0 and fix Wire.lean Std.le_* lemmas",
+      "files": [
+        "lib/vbm-scoreboard/lean-toolchain",
+        "lib/vbm-scoreboard/mise.toml",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-foundations-and-standalone",
+      "title": "lib/vbm-{simd,areas,context,decision,forecast,journal,memory,prob,rng,work}: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-simd/lean-toolchain",
+        "lib/vbm-simd/mise.toml",
+        "lib/vbm-areas/lean-toolchain",
+        "lib/vbm-areas/mise.toml",
+        "lib/vbm-context/lean-toolchain",
+        "lib/vbm-context/mise.toml",
+        "lib/vbm-decision/lean-toolchain",
+        "lib/vbm-decision/mise.toml",
+        "lib/vbm-forecast/lean-toolchain",
+        "lib/vbm-forecast/mise.toml",
+        "lib/vbm-journal/lean-toolchain",
+        "lib/vbm-journal/mise.toml",
+        "lib/vbm-memory/lean-toolchain",
+        "lib/vbm-memory/mise.toml",
+        "lib/vbm-prob/lean-toolchain",
+        "lib/vbm-prob/mise.toml",
+        "lib/vbm-rng/lean-toolchain",
+        "lib/vbm-rng/mise.toml",
+        "lib/vbm-work/lean-toolchain",
+        "lib/vbm-work/mise.toml"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "lean-436-downstream-libs",
+      "title": "lib/vbm-{sse,llm,dispatcher,orchestrator}: bump lean-toolchain and mise.toml to Lean 4.36.0",
+      "files": [
+        "lib/vbm-sse/lean-toolchain",
+        "lib/vbm-sse/mise.toml",
+        "lib/vbm-llm/lean-toolchain",
+        "lib/vbm-llm/mise.toml",
+        "lib/vbm-dispatcher/lean-toolchain",
+        "lib/vbm-dispatcher/mise.toml",
+        "lib/vbm-orchestrator/lean-toolchain",
+        "lib/vbm-orchestrator/mise.toml"
+      ],
+      "deps": [
+        "lean-436-vbm-json",
+        "lean-436-foundations-and-standalone"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-jsonrpc-436-and-release-readiness",
+      "title": "vbm-jsonrpc: upgrade to Lean 4.36.0 and finalize v0.1.0 release readiness (README, CHANGELOG, scorecard, golden vectors)",
+      "files": [
+        "lib/vbm-jsonrpc/lean-toolchain",
+        "lib/vbm-jsonrpc/mise.toml",
+        "lib/vbm-jsonrpc/README.md",
+        "lib/vbm-jsonrpc/CHANGELOG.md",
+        "lib/vbm-jsonrpc/card.toml",
+        "lib/vbm-jsonrpc/vectors/Main.lean",
+        "lib/vbm-jsonrpc/vectors/golden.json"
+      ],
+      "deps": [
+        "lean-436-vbm-json",
+        "lean-436-foundations-and-standalone"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-mcp-436-and-release-readiness",
+      "title": "vbm-mcp: upgrade to Lean 4.36.0 and finalize v0.1.0 release readiness (README, CHANGELOG, scorecard, golden vectors)",
+      "files": [
+        "lib/vbm-mcp/lean-toolchain",
+        "lib/vbm-mcp/mise.toml",
+        "lib/vbm-mcp/README.md",
+        "lib/vbm-mcp/CHANGELOG.md",
+        "lib/vbm-mcp/card.toml",
+        "lib/vbm-mcp/vectors/Main.lean",
+        "lib/vbm-mcp/vectors/golden.json"
+      ],
+      "deps": [
+        "vbm-jsonrpc-436-and-release-readiness",
+        "lean-436-downstream-libs"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "vbm-acp-436-and-release-readiness",
+      "title": "vbm-acp: upgrade to Lean 4.36.0 and finalize v0.1.0 release readiness (README, CHANGELOG, scorecard, golden vectors)",
+      "files": [
+        "lib/vbm-acp/lean-toolchain",
+        "lib/vbm-acp/mise.toml",
+        "lib/vbm-acp/README.md",
+        "lib/vbm-acp/CHANGELOG.md",
+        "lib/vbm-acp/card.toml",
+        "lib/vbm-acp/vectors/Main.lean",
+        "lib/vbm-acp/vectors/golden.json"
+      ],
+      "deps": [
+        "vbm-jsonrpc-436-and-release-readiness"
+      ],
+      "priority": 0
+    }
+  ]
+}
