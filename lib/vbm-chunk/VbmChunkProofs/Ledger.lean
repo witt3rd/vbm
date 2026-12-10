@@ -1,4 +1,5 @@
 import VbmChunk.Types
+import VbmChunkProofs.Window
 import LandLedger
 
 /-! # Core type proofs & obligation ledger for vbm-chunk -/
@@ -52,5 +53,9 @@ def ledger : List Obligation := [
   O "window-config-refusals" (.proved [``VbmChunk.WindowConfig.make_zero, ``VbmChunk.WindowConfig.make_overlap_ge]),
   O "paragraph-config-valid" (.proved [``VbmChunk.ParagraphConfig.make_zero, ``VbmChunk.ParagraphConfig.make_ok_witness]),
   O "limits-default-values" (.proved [``VbmChunk.Limits.default_values]),
-  O "chunk-byteLen-exact" (.proved [``VbmChunk.Chunk.byteLen_add])
+  O "chunk-byteLen-exact" (.proved [``VbmChunk.Chunk.byteLen_add]),
+  O "window-chunk-bounds" (.proved [``VbmChunk.chunkBytes_empty, ``VbmChunk.chunkBytes_exceeds_limit, ``VbmChunk.chunkBytes_chunk_props]),
+  O "window-nonempty-progress" (.proved [``VbmChunk.chunkBytes_adjacent_progress, ``VbmChunk.chunkBytes_overlap_witness]),
+  O "window-byte-coverage" (.proved [``VbmChunk.chunkBytes_covers]),
+  O "window-lossless-reconstruction" (.proved [``VbmChunk.chunkBytes_reconstruct_lossless, ``VbmChunk.chunkBytes_lossless_witness])
 ]
