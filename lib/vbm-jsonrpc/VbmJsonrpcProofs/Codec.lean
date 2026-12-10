@@ -1,6 +1,7 @@
 module
 
 public import VbmJsonrpc.Codec
+public import VbmJsonrpcProofs.Wire
 /-! # `VbmJsonrpcProofs.Codec`: classification, error codes, and encode/decode theorems -/
 namespace VbmJsonrpcProofs
 
@@ -68,6 +69,33 @@ theorem decodeMessage_encodeMessage_notification (notif : Notification) :
         simp [encodeMessage, decodeMessage, lookupOpt, jsonrpcVersion, decodeParams, Params.toValue, Except.map]
       | obj ms =>
         simp [encodeMessage, decodeMessage, lookupOpt, jsonrpcVersion, decodeParams, Params.toValue, Except.map]
+
+theorem decodeErrorObject_encodeErrorObject (e : RpcError) :
+    decodeErrorObject (encodeErrorObject e) = .ok e := by
+  cases e with
+  | mk c m d =>
+    cases d with
+    | none =>
+      simp [encodeErrorObject, decodeErrorObject, lookupOpt, numberToInt?_intToNumber]
+    | some dv =>
+      simp [encodeErrorObject, decodeErrorObject, lookupOpt, numberToInt?_intToNumber]
+
+theorem decodeMessage_encodeMessage_response (resp : Response) :
+    decodeMessage (encodeMessage (.response resp)) = .ok (.response resp) := by
+  cases resp with
+  | mk body rid =>
+    cases body with
+    | ok res =>
+      cases rid <;> simp [encodeMessage, decodeMessage, lookupOpt, jsonrpcVersion, decodeId, encodeId]
+    | err e =>
+      cases rid <;> simp [encodeMessage, decodeMessage, lookupOpt, jsonrpcVersion, decodeId, encodeId, decodeErrorObject_encodeErrorObject, Except.map]
+
+theorem decodeMessage_encodeMessage (msg : Message) :
+    decodeMessage (encodeMessage msg) = .ok msg := by
+  cases msg with
+  | request req => exact decodeMessage_encodeMessage_request req
+  | notification notif => exact decodeMessage_encodeMessage_notification notif
+  | response resp => exact decodeMessage_encodeMessage_response resp
 
 end
 

@@ -1,3 +1,4 @@
+import VbmJsonrpcProofs.Wire
 import VbmJsonrpcProofs.Codec
 import VbmJsonrpcProofs.Peer
 import LandLedger
@@ -21,10 +22,15 @@ def ledger : List Obligation := [
     ``VbmJsonrpcProofs.decodeMessage_missing_version,
     ``VbmJsonrpcProofs.decodeMessage_bad_version
   ]),
-  O "codec-request-notification-roundtrip" (.partly [
+  O "codec-message-roundtrip" (.proved [
+    ``VbmJsonrpcProofs.numberToInt?_intToNumber,
+    ``VbmJsonrpcProofs.decodeErrorObject_encodeErrorObject,
     ``VbmJsonrpcProofs.decodeMessage_encodeMessage_request,
-    ``VbmJsonrpcProofs.decodeMessage_encodeMessage_notification
-  ] "Request and Notification encode/decode round-trip over LeanJson.Value is proved; Response round-trip (requiring intToNumber/numberToInt? inverse) and byte-level round-trip over parseFast/printBytes are open"),
+    ``VbmJsonrpcProofs.decodeMessage_encodeMessage_notification,
+    ``VbmJsonrpcProofs.decodeMessage_encodeMessage_response,
+    ``VbmJsonrpcProofs.decodeMessage_encodeMessage
+  ]),
+  O "codec-bytes-roundtrip" (.open_ "Byte-level round-trip over parseFast/printBytes (within LeanJson.maxDepth)"),
   O "peer-bounded-table-and-id-discipline" (.proved [
     ``VbmJsonrpcProofs.sendRequest_null_refused,
     ``VbmJsonrpcProofs.sendRequest_full_refused,
