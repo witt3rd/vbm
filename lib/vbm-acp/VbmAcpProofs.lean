@@ -1,5 +1,6 @@
 import VbmAcpProofs.Framing
 import VbmAcpProofs.Session
 import VbmAcpProofs.SessionBounds
+import VbmAcpProofs.SessionTurnBounds
 import VbmAcpProofs.SessionTransitions
 import VbmAcpProofs.Ledger
