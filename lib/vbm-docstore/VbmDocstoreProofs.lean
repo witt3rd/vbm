@@ -1,2 +1,3 @@
 import VbmDocstoreProofs.Delta
+import VbmDocstoreProofs.Store
 import VbmDocstoreProofs.Ledger
