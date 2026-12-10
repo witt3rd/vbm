@@ -1,5 +1,6 @@
 import VbmJsonrpcProofs.Wire
 import VbmJsonrpcProofs.Codec
+import VbmJsonrpcProofs.Bytes
 import VbmJsonrpcProofs.Framing
 import VbmJsonrpcProofs.Peer
 import LandLedger
@@ -31,7 +32,13 @@ def ledger : List Obligation := [
     ``VbmJsonrpcProofs.decodeMessage_encodeMessage_response,
     ``VbmJsonrpcProofs.decodeMessage_encodeMessage
   ]),
-  O "codec-bytes-roundtrip" (.open_ "Byte-level round-trip over parseFast/printBytes (within LeanJson.maxDepth)"),
+  O "codec-bytes-roundtrip" (.proved [
+    ``VbmJsonrpcProofs.decodePayload_encodePayload_single,
+    ``VbmJsonrpcProofs.decodePayload_encodePayload_batch,
+    ``VbmJsonrpcProofs.decodePayload_encodePayload,
+    ``VbmJsonrpcProofs.parseFast_printBytes,
+    ``VbmJsonrpcProofs.decodeBytes_encodeBytes
+  ]),
   O "framing-split-and-frame" (.proved [
     ``VbmJsonrpcProofs.stripTrailingCr_append_cr,
     ``VbmJsonrpcProofs.stripTrailingCr_no_cr,
