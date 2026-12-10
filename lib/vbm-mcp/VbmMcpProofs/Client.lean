@@ -53,6 +53,54 @@ theorem sendRequest_missing_tools_cap (st : ClientState) (ps : Option VbmJsonrpc
     step st (.sendRequest .toolsCall ps id) = .error (.missingCapability "tools") := by
   simp [step, hready, hasCapabilityFor, hnocap]
 
+theorem sendRequest_missing_toolsList_cap (st : ClientState) (ps : Option VbmJsonrpc.Params) (id : VbmJsonrpc.RpcId)
+    (hready : st.phase = .ready) (hnocap : st.serverCaps.tools = false) :
+    step st (.sendRequest .toolsList ps id) = .error (.missingCapability "tools") := by
+  simp [step, hready, hasCapabilityFor, hnocap]
+
+theorem sendRequest_missing_resourcesList_cap (st : ClientState) (ps : Option VbmJsonrpc.Params) (id : VbmJsonrpc.RpcId)
+    (hready : st.phase = .ready) (hnocap : st.serverCaps.resources = false) :
+    step st (.sendRequest .resourcesList ps id) = .error (.missingCapability "resources") := by
+  simp [step, hready, hasCapabilityFor, hnocap]
+
+theorem sendRequest_missing_resourcesRead_cap (st : ClientState) (ps : Option VbmJsonrpc.Params) (id : VbmJsonrpc.RpcId)
+    (hready : st.phase = .ready) (hnocap : st.serverCaps.resources = false) :
+    step st (.sendRequest .resourcesRead ps id) = .error (.missingCapability "resources") := by
+  simp [step, hready, hasCapabilityFor, hnocap]
+
+theorem sendRequest_missing_promptsList_cap (st : ClientState) (ps : Option VbmJsonrpc.Params) (id : VbmJsonrpc.RpcId)
+    (hready : st.phase = .ready) (hnocap : st.serverCaps.prompts = false) :
+    step st (.sendRequest .promptsList ps id) = .error (.missingCapability "prompts") := by
+  simp [step, hready, hasCapabilityFor, hnocap]
+
+theorem sendRequest_missing_promptsGet_cap (st : ClientState) (ps : Option VbmJsonrpc.Params) (id : VbmJsonrpc.RpcId)
+    (hready : st.phase = .ready) (hnocap : st.serverCaps.prompts = false) :
+    step st (.sendRequest .promptsGet ps id) = .error (.missingCapability "prompts") := by
+  simp [step, hready, hasCapabilityFor, hnocap]
+
+theorem modern_init_is_ready (cfg : ClientConfig) :
+    (ClientState.init cfg .modern).phase = .ready ∧
+    (ClientState.init cfg .modern).era = .modern ∧
+    (ClientState.init cfg .modern).protocolVer = "2026-07-28" := by
+  simp [ClientState.init]
+
+theorem modern_ping_succeeds (cfg : ClientConfig) (ps : Option VbmJsonrpc.Params)
+    (id : VbmJsonrpc.RpcId) (hne : id ≠ .null) (hpos : 0 < cfg.maxPending) :
+    ∃ st' effs, step (ClientState.init cfg .modern) (.sendRequest .ping ps id) = .ok (st', effs) := by
+  have hbeq : (id == .null) = false := beq_false_of_ne hne
+  have hne0 : cfg.maxPending ≠ 0 := Nat.ne_of_gt hpos
+  simp [ClientState.init, step, hasCapabilityFor, VbmJsonrpc.step, VbmJsonrpc.Peer.hasId, hbeq, hne0]
+
+theorem modern_initialize_refused (cfg : ClientConfig) (id : VbmJsonrpc.RpcId) (cn cv : String) :
+    step (ClientState.init cfg .modern) (.sendInitialize id cn cv) = .error .alreadyInitialized := by
+  simp [ClientState.init, step]
+
+theorem recvInitializeResult_unsupported_refused (st : ClientState) (resp : VbmJsonrpc.Response)
+    (ver : String) (caps : ServerCapabilities)
+    (hinit : st.phase = .initializing) (hunsup : negotiateVersion ver = none) :
+    step st (.recvInitializeResult resp ver caps) = .error (.unsupportedVersion ver) := by
+  simp [step, hinit, hunsup]
+
 theorem advanceRoundTrip_limit_refused (st : ClientState)
     (hnotclosed : st.phase ≠ .closed) (hfull : st.roundTrips ≥ st.config.maxRoundTrips) :
     step st .advanceRoundTrip = .error .roundTripLimitExceeded := by
@@ -239,6 +287,26 @@ theorem step_roundTrips_bounded (st st' : ClientState) (ev : ClientEvent) (effs 
     · cases hrpc : VbmJsonrpc.step st.peer _ with
       | error _ => rw [hrpc] at hstep; cases hstep
       | ok _ => rw [hrpc] at hstep; cases hstep; exact hbound
+
+/-! ## Non-vacuity witnesses -/
+
+def witnessLegacyInit : ClientState := ClientState.init {} .legacy
+def witnessModernInit : ClientState := ClientState.init { maxRoundTrips := 2 } .modern
+def witnessClosed : ClientState := { ClientState.init {} .legacy with phase := .closed }
+def witnessReadyNoCaps : ClientState := { ClientState.init {} .legacy with phase := .ready }
+def witnessInitializing : ClientState := { ClientState.init {} .legacy with phase := .initializing }
+def witnessDummyResp : VbmJsonrpc.Response := { body := .ok .null, id := .str "init-1" }
+
+example : negotiateVersion "2026-07-28" = some ("2026-07-28", .modern) := by rfl
+example : negotiateVersion "1999-01-01" = none := by rfl
+example : step witnessClosed (.sendRequest .ping none (.str "p1")) = .error .sessionClosed := by rfl
+example : step witnessLegacyInit (.sendRequest .toolsCall none (.str "t1")) = .error .notInitialized := by rfl
+example : step witnessReadyNoCaps (.sendRequest .toolsCall none (.str "t2")) = .error (.missingCapability "tools") := by rfl
+example : step witnessReadyNoCaps (.sendRequest .resourcesRead none (.str "r1")) = .error (.missingCapability "resources") := by rfl
+example : step witnessReadyNoCaps (.sendRequest .promptsGet none (.str "g1")) = .error (.missingCapability "prompts") := by rfl
+example : step witnessModernInit (.sendInitialize (.str "i1") "c" "1.0") = .error .alreadyInitialized := by rfl
+example : step witnessInitializing (.recvInitializeResult witnessDummyResp "1999-01-01" {}) = .error (.unsupportedVersion "1999-01-01") := by rfl
+example : (step witnessModernInit (.sendRequest .ping none (.str "p2"))).isOk = true := by rfl
 
 end
 
