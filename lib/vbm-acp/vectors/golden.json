@@ -1,0 +1,200 @@
+{
+  "library": "vbm-acp",
+  "version": "0.1.0",
+  "spec": "docs/spec.md",
+  "supportedVersions": [
+    2,
+    1
+  ],
+  "vectors": [
+    {
+      "id": "uninitialized-prompt-refused",
+      "initialPhase": "uninitialized",
+      "event": {
+        "kind": "sendPrompt",
+        "rpcId": "p-0",
+        "promptText": "hi"
+      },
+      "expected": {
+        "status": "error",
+        "error": "notInitialized"
+      }
+    },
+    {
+      "id": "send-initialize-v1",
+      "initialPhase": "uninitialized",
+      "event": {
+        "kind": "sendInitialize",
+        "rpcId": "init-1",
+        "offeredVersion": 1
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "initializing",
+        "protocolVer": 1,
+        "pendingCount": 1
+      }
+    },
+    {
+      "id": "double-initialize-refused",
+      "initialPhase": "initializing",
+      "event": {
+        "kind": "sendInitialize",
+        "rpcId": "init-2",
+        "offeredVersion": 1
+      },
+      "expected": {
+        "status": "error",
+        "error": "alreadyInitialized"
+      }
+    },
+    {
+      "id": "unsupported-version-refused",
+      "initialPhase": "uninitialized",
+      "event": {
+        "kind": "sendInitialize",
+        "rpcId": "init-bad",
+        "offeredVersion": 99
+      },
+      "expected": {
+        "status": "error",
+        "error": {
+          "unsupportedVersion": 99
+        }
+      }
+    },
+    {
+      "id": "recv-initialize-result-initialized",
+      "initialPhase": "initializing",
+      "event": {
+        "kind": "recvInitializeResult",
+        "rpcId": "init-1",
+        "negotiatedVersion": 1
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "initialized",
+        "protocolVer": 1,
+        "effects": [
+          "initialized"
+        ]
+      }
+    },
+    {
+      "id": "prompt-before-open-session-refused",
+      "initialPhase": "initialized",
+      "event": {
+        "kind": "sendPrompt",
+        "rpcId": "p-0b",
+        "promptText": "hi"
+      },
+      "expected": {
+        "status": "error",
+        "error": "sessionNotReady"
+      }
+    },
+    {
+      "id": "open-session-ready",
+      "initialPhase": "initialized",
+      "event": {
+        "kind": "openSession",
+        "rpcId": "sess-1",
+        "sessionId": "s-100"
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "sessionReady",
+        "activeSessionId": "s-100"
+      }
+    },
+    {
+      "id": "send-prompt-and-concurrent-refusal",
+      "initialPhase": "sessionReady",
+      "config": {
+        "maxInFlightPrompts": 1
+      },
+      "inFlightPrompts": 1,
+      "event": {
+        "kind": "sendPrompt",
+        "rpcId": "p-2",
+        "promptText": "concurrent"
+      },
+      "expected": {
+        "status": "error",
+        "error": "promptAlreadyInFlight"
+      }
+    },
+    {
+      "id": "complete-with-unresolved-permission-refused",
+      "initialPhase": "sessionReady",
+      "inFlightPrompts": 1,
+      "pendingPermissions": [
+        "perm-1"
+      ],
+      "event": {
+        "kind": "promptComplete",
+        "reason": "endTurn"
+      },
+      "expected": {
+        "status": "error",
+        "error": "unresolvedPermissions"
+      }
+    },
+    {
+      "id": "answer-permission-then-complete-ok",
+      "initialPhase": "sessionReady",
+      "inFlightPrompts": 1,
+      "pendingPermissions": [
+        "perm-1"
+      ],
+      "events": [
+        {
+          "kind": "answerPermission",
+          "rpcId": "perm-1"
+        },
+        {
+          "kind": "promptComplete",
+          "reason": "endTurn"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "inFlightPrompts": 0,
+        "pendingPermissions": []
+      }
+    },
+    {
+      "id": "cancel-prompt-clears-in-flight-and-permissions",
+      "initialPhase": "sessionReady",
+      "inFlightPrompts": 1,
+      "pendingPermissions": [
+        "perm-2"
+      ],
+      "event": {
+        "kind": "cancelPrompt"
+      },
+      "expected": {
+        "status": "ok",
+        "inFlightPrompts": 0,
+        "pendingPermissions": [],
+        "effects": [
+          "session/cancel",
+          "promptFinished(cancelled)"
+        ]
+      }
+    },
+    {
+      "id": "close-is-terminal",
+      "initialPhase": "closed",
+      "event": {
+        "kind": "sendPrompt",
+        "rpcId": "p-4",
+        "promptText": "after close"
+      },
+      "expected": {
+        "status": "error",
+        "error": "sessionClosed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "library": "vbm-mcp",
+  "version": "0.1.0",
+  "spec": "docs/spec.md",
+  "supportedVersions": [
+    "2026-07-28",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "vectors": [
+    {
+      "id": "legacy-uninit-tools-call-refused",
+      "era": "legacy",
+      "initialPhase": "uninitialized",
+      "event": {
+        "kind": "sendRequest",
+        "method": "tools/call",
+        "rpcId": 0
+      },
+      "expected": {
+        "status": "error",
+        "error": "notInitialized"
+      }
+    },
+    {
+      "id": "legacy-send-initialize",
+      "era": "legacy",
+      "initialPhase": "uninitialized",
+      "event": {
+        "kind": "sendInitialize",
+        "rpcId": "init-1",
+        "clientName": "vbm-client",
+        "clientVersion": "0.1.0"
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "initializing",
+        "pendingCount": 1
+      }
+    },
+    {
+      "id": "legacy-double-initialize-refused",
+      "era": "legacy",
+      "initialPhase": "initializing",
+      "event": {
+        "kind": "sendInitialize",
+        "rpcId": "init-2",
+        "clientName": "vbm-client",
+        "clientVersion": "0.1.0"
+      },
+      "expected": {
+        "status": "error",
+        "error": "alreadyInitialized"
+      }
+    },
+    {
+      "id": "legacy-recv-initialize-result-ready",
+      "era": "legacy",
+      "initialPhase": "initializing",
+      "event": {
+        "kind": "recvInitializeResult",
+        "rpcId": "init-1",
+        "negotiatedVersion": "2025-06-18",
+        "serverCaps": {
+          "tools": true
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "ready",
+        "protocolVer": "2025-06-18",
+        "effects": [
+          "notifications/initialized",
+          "sessionReady"
+        ]
+      }
+    },
+    {
+      "id": "legacy-recv-initialize-unsupported-version-refused",
+      "era": "legacy",
+      "initialPhase": "initializing",
+      "event": {
+        "kind": "recvInitializeResult",
+        "rpcId": "init-1",
+        "negotiatedVersion": "1999-01-01",
+        "serverCaps": {}
+      },
+      "expected": {
+        "status": "error",
+        "error": {
+          "unsupportedVersion": "1999-01-01"
+        }
+      }
+    },
+    {
+      "id": "legacy-tools-call-with-cap-ok",
+      "era": "legacy",
+      "initialPhase": "ready",
+      "serverCaps": {
+        "tools": true
+      },
+      "event": {
+        "kind": "sendRequest",
+        "method": "tools/call",
+        "rpcId": "req-1"
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "ready"
+      }
+    },
+    {
+      "id": "legacy-resources-list-missing-cap-refused",
+      "era": "legacy",
+      "initialPhase": "ready",
+      "serverCaps": {
+        "tools": true,
+        "resources": false
+      },
+      "event": {
+        "kind": "sendRequest",
+        "method": "resources/list",
+        "rpcId": "req-2"
+      },
+      "expected": {
+        "status": "error",
+        "error": {
+          "missingCapability": "resources"
+        }
+      }
+    },
+    {
+      "id": "modern-era-starts-ready-ping-ok",
+      "era": "modern",
+      "initialPhase": "ready",
+      "protocolVer": "2026-07-28",
+      "event": {
+        "kind": "sendRequest",
+        "method": "ping",
+        "rpcId": "p-1"
+      },
+      "expected": {
+        "status": "ok",
+        "nextPhase": "ready"
+      }
+    },
+    {
+      "id": "modern-round-trip-limit-enforced",
+      "era": "modern",
+      "initialPhase": "ready",
+      "config": {
+        "maxRoundTrips": 2
+      },
+      "roundTrips": 2,
+      "event": {
+        "kind": "advanceRoundTrip"
+      },
+      "expected": {
+        "status": "error",
+        "error": "roundTripLimitExceeded"
+      }
+    },
+    {
+      "id": "close-is-terminal",
+      "era": "legacy",
+      "initialPhase": "closed",
+      "event": {
+        "kind": "sendRequest",
+        "method": "ping",
+        "rpcId": "p-2"
+      },
+      "expected": {
+        "status": "error",
+        "error": "sessionClosed"
+      }
+    }
+  ]
+}
