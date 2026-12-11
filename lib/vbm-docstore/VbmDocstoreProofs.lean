@@ -1,3 +1,5 @@
-import VbmDocstoreProofs.Delta
-import VbmDocstoreProofs.Store
-import VbmDocstoreProofs.Ledger
+module
+
+public import VbmDocstoreProofs.Delta
+public import VbmDocstoreProofs.Store
+public import VbmDocstoreProofs.Witness

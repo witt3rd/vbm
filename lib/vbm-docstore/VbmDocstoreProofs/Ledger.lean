@@ -1,11 +1,11 @@
-import VbmDocstore.Types
 import VbmDocstoreProofs.Delta
 import VbmDocstoreProofs.Store
 import LandLedger
 
 /-! # The obligation ledger for `vbm-docstore`
 
-Claims are tracked here and checked by `land-lean ledger`. -/
+Claims are tracked here and checked by `land-lean ledger`.
+(`LandLedger` is a non-`module` shared tool dependency, so `Ledger.lean` stays non-`module`.) -/
 
 open Land.Ledger
 
