@@ -1,10 +1,14 @@
-import VbmRng.Below
+module
+
+public import VbmRng.Below
 import VbmRngProofs.Stream
 import VbmRngProofs.Refusal
 /-! # The bounded integer's proofs (S5): U1-U7 and the uniformBelow vectors
 
 U2 is a pure `Nat` counting lemma (`count_accepted`): in `[0, N)` the words at least `N % n` with residue `v` number `(N - N % n) / n`, for every residue. U3 characterises the rejection loop by the first accepted index of the stream; U1, U5, U6 and U7 follow from it. U4 is arithmetic. The expectation and the tail of rejection (Q3) are consequences of Q1 and are trusted, see `docs/trust-ledger.md`. -/
 namespace VbmRng
+
+@[expose] public section
 
 /-- Word number `i` of a stream as a natural number. -/
 def word (st : Stream) (i : Nat) : Nat := (st.«at» i.toUInt64).toNat
@@ -362,5 +366,7 @@ example : ∃ i, i < rejectionFuel ∧ (∀ j, j < i → word (Stream.ofSeed 1) 
     threshold 10 ≤ word (Stream.ofSeed 1) i ∧ 0 = word (Stream.ofSeed 1) i % 10 ∧
     (Stream.ofSeed 1).advance 1 = (Stream.ofSeed 1).advance (i + 1).toUInt64 :=
   (uniformBelowWith_ok_iff (by decide) (by decide) _ _ _).mp draw_ten
+
+end
 
 end VbmRng

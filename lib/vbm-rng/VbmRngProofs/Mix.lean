@@ -1,8 +1,12 @@
-import VbmRng.Mix
+module
+
+public import VbmRng.Mix
 /-! # The mixer's proofs (S1): M1-M4 and the mixer vectors
 
 M1 is proved on `Nat` (a telescoping sum of shifts, then connected to `UInt64`); M2 chains M1 with the odd-multiplier inverses; M3 and M4 are corollaries. -/
 namespace VbmRng
+
+@[expose] public section
 
 /-- The same sum on `Nat`, with no cutoff: `y >> t ⊕ y >> (t + s) ⊕ ...`, `fuel` terms. -/
 def xsum (s y : Nat) : Nat → Nat → Nat
@@ -144,5 +148,7 @@ example : unmix (mix 1) = 1 := by decide +kernel
 example : mix (unmix 0x5692161D100B05E5) = 0x5692161D100B05E5 := by decide +kernel
 example : mix 1 ≠ mix 2 := by decide +kernel
 example : (7 : UInt64) * gamma = 7 * gamma ∧ gamma * gammaInv = 1 := ⟨rfl, gamma_gammaInv⟩
+
+end
 
 end VbmRng

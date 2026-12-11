@@ -1,9 +1,13 @@
-import VbmRng.Stream
+module
+
+public import VbmRng.Stream
 import VbmRngProofs.Mix
 /-! # The stream's proofs (S2): T1-T5 and the raw, seeded and skip-ahead vectors
 
 T2 composes four bijections: a translation of the index, multiplication by `gamma` (M4), a translation by the key, and `mix` (M3). -/
 namespace VbmRng
+
+@[expose] public section
 namespace Stream
 
 theorem xor_cancel (a b c : UInt64) (h : a ^^^ c = b ^^^ c) : a = b := by
@@ -111,4 +115,7 @@ example : (ofSeed 1).«at» 1048576 = 0x24402AA9ED7030A3 := by decide +kernel
 example : (ofSeed 1).«at» 0xFFFFFFFFFFFFFFFF = 0x0A377D1E0EA7DD99 := by decide +kernel
 
 end Stream
+
+end
+
 end VbmRng

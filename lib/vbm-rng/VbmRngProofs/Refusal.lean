@@ -1,6 +1,10 @@
-import VbmRng.Refusal
+module
+
+public import VbmRng.Refusal
 /-! # The refusals are distinct (S3) -/
 namespace VbmRng
+
+@[expose] public section
 
 /-- The six refusals are pairwise distinct. -/
 theorem refusal_pairwise_distinct :
@@ -17,5 +21,7 @@ theorem refusal_ne_ok {σ α : Type} (r : Refusal) (v : α × σ) :
 example : (Except.error Refusal.boundZero : DrawWith Nat Nat) ≠ Except.ok (1, 2) := refusal_ne_ok _ _
 example : Refusal.boundZero ≠ Refusal.fuelExhausted := by decide
 example : ({ num := 21, bits := 8 } : Fraction) ≠ { num := 21, bits := 9 } := by decide
+
+end
 
 end VbmRng

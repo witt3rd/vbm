@@ -1,9 +1,14 @@
-import VbmRng.Split
+module
+
+public import VbmRng.Split
+import VbmRngProofs.Mix
 import VbmRngProofs.Stream
 /-! # The split's proofs (S4): P1-P3 and the split vectors
 
 P1 composes the bijections `mix` (M3), a translation, multiplication by `gamma` (M4) and a translation of the child index. The quality assumptions Q1 and Q2 are not provable; they are recorded `limit` in the ledger and in `docs/trust-ledger.md`. -/
 namespace VbmRng
+
+@[expose] public section
 
 /-- **P1 (distinct children), contrapositive form.** Equal child keys come from equal child indices. -/
 theorem childKey_injective (k : UInt64) {c c' : UInt64} (h : childKey k c = childKey k c') : c = c' := by
@@ -64,4 +69,7 @@ example : (ofSeed 0).split 0 = ofKey 0x383C38EE70DF4217 := by decide +kernel
 example : ((ofSeed 1).advance 7).split 0 = ofKey 0xD0E6AA970FAF36DD := by decide +kernel
 
 end Stream
+
+end
+
 end VbmRng

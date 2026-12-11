@@ -1,9 +1,13 @@
-import VbmRng.Bernoulli
+module
+
+public import VbmRng.Bernoulli
 import VbmRngProofs.Below
 /-! # The Bernoulli proofs (S8): B1-B4 and the bernoulli vectors
 
 B1 is a pure `Nat` counting argument on top of U2 (`uniformBelow_exact`): among the accepted words, those with residue below `k` number `k * q` where `q = (2^64 - threshold den) / den`, and all accepted words number `den * q`, so `true` has the exact share `num / den`. B2-B4 follow from the equation of the definition. -/
 namespace VbmRng
+
+@[expose] public section
 
 theorem bernoulli_eq {num : Int} {den : Nat} (h0 : 0 < den) (h1 : 0 ≤ num) (h2 : num ≤ den) (h3 : den ≤ 2 ^ 64)
     (st : Stream) :
@@ -251,5 +255,7 @@ example : bdraws 8 1 3 (Stream.ofSeed 1) = some ([0, 1, 1, 0, 0, 0, 0, 1], 8) :=
 example : bdraws 8 3 4 (Stream.ofSeed 0) = some ([1, 1, 1, 1, 1, 1, 0, 1], 8) := by decide +kernel
 example : bdraws 8 0 1 (Stream.ofSeed 1) = some ([0, 0, 0, 0, 0, 0, 0, 0], 8) := by decide +kernel
 example : bdraws 8 1 1 (Stream.ofSeed 1) = some ([1, 1, 1, 1, 1, 1, 1, 1], 8) := by decide +kernel
+
+end
 
 end VbmRng

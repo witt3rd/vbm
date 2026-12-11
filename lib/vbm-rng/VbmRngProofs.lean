@@ -9,3 +9,4 @@ import VbmRngProofs.Stream
 import VbmRngProofs.Shuffle
 import VbmRngProofs.Bernoulli
 import VbmRngProofs.Vectors
+import VbmRngProofs.Witness

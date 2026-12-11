@@ -1,10 +1,14 @@
-import VbmRng.Fraction
+module
+
+public import VbmRng.Fraction
 import VbmRngProofs.Stream
 import VbmRngProofs.Refusal
 /-! # The fraction's proofs (S6): F1-F4 and the fraction vectors
 
 F2 is a pure `Nat` counting lemma (`count_div`): among the first `c * d` numbers exactly `d` have quotient `m` by `d`, for every `m < c`. The shift of the specification is that quotient (`shift_toNat`), which connects the count to the words. -/
 namespace VbmRng
+
+@[expose] public section
 
 theorem uniformFraction_eq {k : Nat} (h1 : 1 ≤ k) (h2 : k ≤ 64) (st : Stream) :
     uniformFraction k st =
@@ -165,5 +169,7 @@ example : fracVals (uniformFraction 1 (Stream.ofSeed 1)) = some (0, 1, 1) := by 
 example : fracVals (uniformFraction 8 (Stream.ofSeed 1)) = some (21, 8, 1) := by decide +kernel
 example : fracVals (uniformFraction 53 (Stream.ofSeed 1)) = some (767758383961102, 53, 1) := by decide +kernel
 example : fracVals (uniformFraction 64 (Stream.ofSeed 1)) = some (1572369170352337190, 64, 1) := by decide +kernel
+
+end
 
 end VbmRng

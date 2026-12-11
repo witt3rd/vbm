@@ -1,9 +1,14 @@
-import VbmRng.Shuffle
+module
+
+public import VbmRng.Shuffle
 import VbmRngProofs.Below
+import VbmRngProofs.Stream
 /-! # The shuffle's proofs (S7): S1-S4 and the shuffle vectors
 
 S1: every swap is a permutation, so the result is a permutation of the input. S2: the loop never looks at an element, so it commutes with `map`. S3: each draw consumes between one and `fuel` words and there is one per position `L - 1, ..., 1`. S4: a refusing draw is the result. The uniformity of the permutation (S5) is not claimed here. -/
 namespace VbmRng
+
+@[expose] public section
 
 theorem swapIfInBounds_perm {α : Type} (a : Array α) (i j : Nat) : Array.Perm (a.swapIfInBounds i j) a := by
   rw [Array.swapIfInBounds_def]
@@ -224,5 +229,7 @@ example : shuffleWith 0 [1, 2] (Stream.ofSeed 1) = .error .fuelExhausted :=
   shuffleWith_refuses (by decide) (uniformBelowWith_zero_fuel (by decide) (by decide) _)
 example : ∃ i st'', i + 2 ≤ [1, 2].length ∧ uniformBelowWith 0 (i + 2) st'' = .error .fuelExhausted :=
   shuffleWith_error (show shuffleWith 0 [1, 2] (Stream.ofSeed 1) = .error .fuelExhausted by rfl)
+
+end
 
 end VbmRng
