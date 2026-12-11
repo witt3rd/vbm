@@ -206,11 +206,13 @@ theorem rankMultiChannel_witness :
   have hle2 : (1 : Rat) ≤ 2 := by decide
   have h2lt2 : ¬ ((2 : Rat) < 2) := Rat.lt_irrefl
   have hlt_id : ¬ (("docB" : DocId) ≤ "docA") := by
-    intro h
-    have h1 : ("docA" : String) < "docB" := by
-      change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
-      decide
-    exact h h1
+    first
+    | decide
+    | (intro h
+       have h1 : ("docA" : String) < "docB" := by
+         change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
+         decide
+       exact h h1)
   simp [rankMultiChannel, totalWeight, checkMultiChannelSizes, applyCutoff,
     weightedCombine, accumulateChannels, accumulateChannel, addScore,
     sortRankedItems, itemLeBool, Limits.default, htw, hle2, h2lt2, hlt_id]

@@ -161,11 +161,13 @@ theorem fuseRrf_tie_witness :
       out = [{ id := "docA", score := 1 / 61 }, { id := "docB", score := 1 / 61 }] := by
   refine ⟨[{ id := "docA", score := 1 / 61 }, { id := "docB", score := 1 / 61 }], ?_, rfl⟩
   have hlt_id : ¬ (("docB" : DocId) ≤ "docA") := by
-    intro h
-    have h1 : ("docA" : String) < "docB" := by
-      change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
-      decide
-    exact h h1
+    first
+    | decide
+    | (intro h
+       have h1 : ("docA" : String) < "docB" := by
+         change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
+         decide
+       exact h h1)
   simp [fuseRrf, checkChannelSizes, rrfFuseLists, accumulateList, addScore, rrfTerm,
     sortRankedItems, itemLeBool, RrfConfig.default, Limits.default, hlt_id]
 

@@ -64,11 +64,13 @@ example :
   have hle : itemLe { id := "docA", score := 1 / 61 } { id := "docB", score := 1 / 61 } := by
     right
     refine ⟨rfl, ?_⟩
-    intro h
-    have h1 : ("docA" : String) < "docB" := by
-      change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
-      decide
-    exact Std.lt_irrefl (Std.lt_trans h1 h)
+    first
+    | decide
+    | (intro h
+       have h1 : ("docA" : String) < "docB" := by
+         change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
+         decide
+       exact Std.lt_irrefl (Std.lt_trans h1 h))
   exact ⟨hle, rfl, itemLe_tie_break hle rfl⟩
 
 /-! ### MultiChannel witnesses -/
