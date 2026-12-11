@@ -1,7 +1,9 @@
-import LeanSse.Spec
-import LeanSse.Stream
-import LeanSse.Fast
-import LeanSse.Ascii
+module
+
+public import LeanSse.Spec
+public import LeanSse.Stream
+public import LeanSse.Fast
+public import LeanSse.Ascii
 /-! # The shared vectors, `vbm-sse-vectors-1`
 
 Every row comes from the REFERENCE (`LeanSse.parse`), never from the machine: an input (a byte string) and what the reference says it is: the events, the last event ID, the reconnection time.
@@ -14,7 +16,9 @@ every sequence of up to `n - 1` complete lines (a field or a comment, then CR, L
 
 namespace LeanSse
 
-private def hexDigit (n : Nat) : Char := Char.ofNat (if n < 10 then 48 + n else 87 + n)
+@[expose] public section
+
+def hexDigit (n : Nat) : Char := Char.ofNat (if n < 10 then 48 + n else 87 + n)
 
 /-- Lowercase hex of a byte string. -/
 def hex (bs : Bytes) : String :=
@@ -43,7 +47,7 @@ def corpus (n : Nat) : List Bytes :=
   let withTail := (seqs lines (n - 1)).flatMap fun s => [s, s ++ ascii "data: t"]
   (examples ++ seqs tokens n ++ withTail).eraseDups
 
-private def jstr (bs : Bytes) : String := "\"" ++ hex bs ++ "\""
+def jstr (bs : Bytes) : String := "\"" ++ hex bs ++ "\""
 
 /-- One row, as a line of JSON. -/
 def row (id : Nat) (input : Bytes) : String :=
@@ -73,5 +77,7 @@ def cuts (input : Bytes) : List (List Bytes) :=
 
 /-- The rows' consistency check: the machine agrees with the reference on every cut of every input. (The theorem `chunk_invariance` says it always does; this runs the compiled code.) -/
 def consistent (n : Nat) : Bool := (corpus n).all fun input => (cuts input).all (agrees input)
+
+end
 
 end LeanSse

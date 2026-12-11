@@ -1,4 +1,6 @@
-import LeanSse.Fast
+module
+
+public import LeanSse.Fast
 /-! # The exports: what the C interface calls
 
 The C edge (`abi/vbm_sse.c`) moves bytes and decides nothing: it holds a reader (`RSt`: the machine's `FSt` and a cached report), hands it a chunk, and hands the caller the **report**, a byte string laid out here (version 1) and proved to say
@@ -9,6 +11,8 @@ what the machine holds (`LeanSseProofs.Abi`). Every word is a little-endian `u64
 - then `count` events in order, each `typeLen`, `dataLen`, `idLen` (words) followed by that many bytes of type, of data and of the last event ID at its dispatch. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-- The reconnection time as a word (`0` when unset: `retrySet` tells). -/
 def retryWord (p : FProc) : UInt64 := match p.retry with | none => 0 | some n => n
@@ -86,5 +90,7 @@ completes no event (nearly every small chunk) does not touch the buffer. -/
 
 /-- The report of the reader after its last chunk: the cached report when no event was completed, else the buffer the chunk wrote it in (the caller keeps its own reference to the state: it increments before the call). -/
 @[export vbm_sse_lean_report] def abiReport (r : RSt) : ByteArray := if r.st.outN = 0 then r.head else outBufOf r.st
+
+end
 
 end LeanSse

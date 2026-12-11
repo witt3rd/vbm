@@ -1,5 +1,7 @@
-import LeanSse.Fast
-import LeanSseProofs.Stream
+module
+
+public import LeanSse.Fast
+public import LeanSseProofs.Stream
 import VbmSimdProofs.Find
 /-! # The array machine refines the reference
 
@@ -9,6 +11,8 @@ every chunking of a stream gives the reference's events and final state (`fast_e
 set_option linter.unusedSimpArgs false
 
 namespace LeanSse
+
+@[expose] public section
 
 /-- A byte array as a list. -/
 def L (b : ByteArray) : Bytes := b.data.toList
@@ -1359,5 +1363,7 @@ theorem fast_eq_runLines (cs : List ByteArray) :
     (L (cs.foldl feedF {}).outBuf = encEvents (runLines {} (splitLines (stripBOM (cs.flatMap L))).1).1 ∧
       (cs.foldl feedF {}).outN = (runLines {} (splitLines (stripBOM (cs.flatMap L))).1).1.length) ∧
       absP (cs.foldl feedF {}).p = (runLines {} (splitLines (stripBOM (cs.flatMap L))).1).2 := fast_eq_parse cs
+
+end
 
 end LeanSse

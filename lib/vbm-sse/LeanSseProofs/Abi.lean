@@ -1,5 +1,7 @@
-import LeanSse.Abi
-import LeanSseProofs.Fast
+module
+
+public import LeanSse.Abi
+public import LeanSseProofs.Fast
 /-! # The report layout is what the machine holds
 
 The C interface hands the caller `LeanSse.report` (`LeanSse/Abi.lean`): a byte string. Here its layout is specified as a function on the reference's own types (`encReport`), `report` is proved to
@@ -9,6 +11,8 @@ and the reconnection time (`report_decodes`), and the reference's (`abi_feed_rep
 set_option linter.unusedSimpArgs false
 
 namespace LeanSse
+
+@[expose] public section
 
 theorem le64_ofNat (n : Nat) : le64 (UInt64.ofNat n).toNat = le64 n := by
   have h : (UInt64.ofNat n).toNat = n % 18446744073709551616 := by simp
@@ -346,5 +350,7 @@ example : Fits ({} : FSt) [] := ⟨by decide, by decide, by simp⟩
 example : RInv (abiNew ()) := abiNew_inv
 example : OutIs ({} : FSt) [] := ⟨rfl, rfl⟩
 example : RepIs ({} : FSt) [] := ⟨rfl, fun h => absurd rfl h⟩
+
+end
 
 end LeanSse

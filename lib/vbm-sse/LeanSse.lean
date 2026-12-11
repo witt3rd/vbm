@@ -1,6 +1,8 @@
-import LeanSse.Spec
-import LeanSse.Stream
-import LeanSse.Ascii
-import LeanSse.Vectors
-import LeanSse.Fast
-import LeanSse.Abi
+module
+
+public import LeanSse.Spec
+public import LeanSse.Stream
+public import LeanSse.Ascii
+public import LeanSse.Vectors
+public import LeanSse.Fast
+public import LeanSse.Abi

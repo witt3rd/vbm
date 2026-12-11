@@ -1,5 +1,7 @@
-import LeanSse.Stream
-import VbmSimd.Find
+module
+
+public import LeanSse.Stream
+public import VbmSimd.Find
 /-! # The array machine
 
 The incremental machine of `LeanSse.Stream` on byte arrays instead of lists: the code the C interface runs. The same one-byte step, the same state, the same line split; every list is a
@@ -8,6 +10,8 @@ That it yields the reference's events and state for every chunking is `LeanSsePr
 Every loop reads an array by index, so nothing here builds a list. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-! ## The events' output layout
 
@@ -459,5 +463,7 @@ def feedF (s : FSt) (c : ByteArray) : FSt :=
 
 /-- A stream given as a list of chunks. -/
 def feedChunksF (s : FSt) (cs : List ByteArray) : FSt := cs.foldl feedF s
+
+end
 
 end LeanSse
