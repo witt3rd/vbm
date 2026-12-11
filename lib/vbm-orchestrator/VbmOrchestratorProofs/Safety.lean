@@ -1,10 +1,14 @@
-import VbmOrchestratorProofs.Run
+module
+
+public import VbmOrchestratorProofs.Run
 /-! # The machine: what it never does
 
 A task lands only a `done`-type outcome; the deadline and a lost lease always close it; and the worker runs at most `fuse` times, because every round costs at least
 a picodollar and the machine asks for a run only while the sum is below the fuse. There is no count of rounds anywhere in the machine: money ends it. -/
 namespace VbmOrchestrator
 open VbmWork
+
+@[expose] public section
 
 /-- The outcomes a task may land: the worker said it was done. -/
 def outcomeIsDone : Outcome → Bool
@@ -96,5 +100,7 @@ theorem rounds_le_fuse (cfg : Config) (es : List Event) (hall : ∀ e ∈ es, e.
     count Action.isRun (run cfg start.1 es).2 ≤ cfg.fuse := by
   have := runs_le_fuse cfg es start.1 0 (start_inv cfg) hall
   omega
+
+end
 
 end VbmOrchestrator

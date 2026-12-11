@@ -1,10 +1,14 @@
-import VbmOrchestrator
+module
+
+public import VbmOrchestrator
 /-! # The machine: step-level proofs
 
 What each action can come from, stated of one step (`step cfg s e = (s', acts)`). The run-level facts (exactly one report, cleanup exactly once, the bound from the
 fuse) follow from these. -/
 namespace VbmOrchestrator
 open VbmWork
+
+@[expose] public section
 
 /-- Has the task finished (closing or closed)? -/
 def Phase.finished : Phase → Bool
@@ -107,5 +111,7 @@ theorem unreviewed_closes (cfg : Config) (s : State) (r : Nat) (d : Delivery) (c
     step cfg s (.reviewed answers) =
       ({ s with phase := .closing (some (blockedOut .unableToReview "a reviewer could not be reached or its reply did not decode")) none }, [.cleanup]) := by
   simp [step, hp, hf, onReviewed, close]
+
+end
 
 end VbmOrchestrator
