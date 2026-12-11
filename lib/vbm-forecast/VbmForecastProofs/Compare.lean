@@ -1,9 +1,13 @@
-import VbmForecast.Compare
-import VbmForecastProofs.Rep
+module
+
+public import VbmForecast.Compare
+public import VbmForecastProofs.Rep
 /-! # S6 proofs: comparison, bootstrap, minimum sample, verdict
 
 Properties 12 (the bootstrap is a function of the data and the draws), 13 (identical resamples give the point interval), 14 (`ci` is well-formed), 15 (no verdict below the minimum sample) and 16 (the verdict is monotone in the evidence) of `docs/spec.md`, section 8, and the vectors V12-V14. Exact integer arithmetic; every conditional theorem has a non-vacuity witness over small literals. -/
 namespace VbmForecast
+
+@[expose] public section
 
 /-- A refused check refuses the whole `do` block, whatever it returns. -/
 theorem bindR_err {α : Type} (a : Except Refusal Unit) (b : Except Refusal α) (r : Refusal) (h : a = .error r) :
@@ -549,5 +553,7 @@ example : compareForecasters witLim 10 2 4 [3, 1, 4] [1, 2, 1] v12draws =
 example : (compareForecasters { witLim with minEvents := 30 } 10 2 4 [3, 1, 4] [1, 2, 1] []).map
     (fun r => (r.1, r.2.1.num, r.2.1.den, r.2.2.map fun c => (c.1.num, c.2.num))) =
     .ok (.refused 3 30, 4, 3, none) := by rfl
+
+end
 
 end VbmForecast

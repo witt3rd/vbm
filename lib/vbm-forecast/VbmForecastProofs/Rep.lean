@@ -1,8 +1,12 @@
-import VbmForecast.Rep
+module
+
+public import VbmForecast.Rep
 /-! # S1 proofs: property 17 (validation is total and sound) and the `Ratio` order
 
 For each validator: it returns `ok` exactly when its stated condition holds (soundness and completeness), and for each violated condition it returns the named refusal. Each has an `example` witness that the hypothesis can hold. -/
 namespace VbmForecast
+
+@[expose] public section
 
 /-! ## `Ratio` is a total preorder, `eqv` an equivalence -/
 
@@ -512,5 +516,7 @@ example : checkNonzero 5 = .ok () := rfl
 example : checkNonzero 0 = .error .zeroProbability := rfl
 example : checkAligned 3 3 = .ok () := rfl
 example : checkAligned 2 3 = .error (.lengthMismatch 2 3) := rfl
+
+end
 
 end VbmForecast

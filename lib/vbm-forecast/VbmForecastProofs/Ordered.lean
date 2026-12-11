@@ -1,9 +1,13 @@
-import VbmForecast.Ordered
-import VbmForecastProofs.Brier
+module
+
+public import VbmForecast.Ordered
+public import VbmForecastProofs.Brier
 /-! # S3 proofs: ordered rules
 
 Properties 4 and 5 (the totals of RPS, pinball and interval), 8 (RPS is the sum of binary Brier scores of its threshold events; the interval score is twice the sum of two pinball scores) and 9 (an `level/s`-quantile minimises the expected pinball over a finite distribution), and the vectors V5-V7. Exact integer arithmetic; each conditional theorem has a non-vacuity witness over small literals. -/
 namespace VbmForecast
+
+@[expose] public section
 
 /-! ## Property 4: additive over events -/
 
@@ -235,5 +239,7 @@ example : intervalScore 10 ⟨1, 2, 6, 9⟩ = 2 * 1 * 4 + 2 * 10 * 3 := by decid
 example : intervalScore 10 ⟨1, 2, 6, 9⟩ = 68 := by decide                                -- V7
 example : pinball 10 ⟨1, 2, 9⟩ = 7 ∧ pinball 10 ⟨9, 6, 9⟩ = 27 := by decide              -- V7
 example : intervalScore 10 ⟨1, 2, 6, 9⟩ = 2 * (7 + 27) := by decide                      -- V7
+
+end
 
 end VbmForecast

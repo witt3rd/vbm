@@ -1,9 +1,13 @@
-import VbmForecast.LogScore
-import VbmForecastProofs.Rep
+module
+
+public import VbmForecast.LogScore
+public import VbmForecastProofs.Rep
 /-! # S4 proofs: the logarithmic score
 
 Property 10 (the exact comparison: antisymmetric, transitive, and consistent with the enclosures), property 11 (`log2Enclosure` is sound and has width at most 2) and the vector V8. `Log2Lower` and `Log2Upper` are the exact power relations of `docs/spec.md`, section 3.2. -/
 namespace VbmForecast
+
+@[expose] public section
 
 /-! ## Property 10: the exact comparison -/
 
@@ -453,5 +457,7 @@ example : Log2Upper (natProd [6, 4]) 100 2 (-8) → Log2Lower (natProd [5, 8]) 1
   logCompare_of_separated [5, 8] [6, 4] (D := 100) (F := 2) (by decide) (x := -8) (y := -6) hB hA (by decide)
 example : logCompare [5, 8] [6, 4] ≠ .lt ∧ Log2Lower 24 100 2 (-9) := by
   refine ⟨by decide, by unfold Log2Lower; decide⟩
+
+end
 
 end VbmForecast

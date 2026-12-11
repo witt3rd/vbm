@@ -6,3 +6,4 @@ import VbmForecastProofs.Ledger
 import VbmForecastProofs.LogScore
 import VbmForecastProofs.Calibration
 import VbmForecastProofs.Compare
+import VbmForecastProofs.Witness

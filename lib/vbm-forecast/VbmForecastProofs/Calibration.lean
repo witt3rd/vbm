@@ -1,9 +1,13 @@
-import VbmForecast.Calibration
-import VbmForecastProofs.Brier
+module
+
+public import VbmForecast.Calibration
+public import VbmForecastProofs.Brier
 /-! # S5 proofs: calibration
 
 Properties 5 (the reliability table is permutation invariant), 6 (reliability counts; every valid probability falls in exactly one bin) and 7 (calibration error zero iff perfectly calibrated) of `docs/spec.md`, section 8, calibration in the large, and the vectors V9-V11. Exact integer arithmetic; each conditional theorem has a non-vacuity witness over small literals. -/
 namespace VbmForecast
+
+@[expose] public section
 
 /-! ## Bins -/
 
@@ -448,5 +452,7 @@ example : v9.length = 7 := by decide +kernel                                    
 example : (calibrationError 10 witLim [0, 5, 10] v9).map (fun r => (r.num, r.den)) = .ok (5, 70) := rfl   -- V10: 5/70 = 1/14
 example : (citl 10 witLim v9).map (fun t => ((t.1.num, t.1.den), (t.2.1.num, t.2.1.den), (t.2.2.num, t.2.2.den))) =
     .ok ((43, 70), (4, 7), (-3, 70)) := by rfl                                                   -- V11: 43/70, 4/7 = 40/70, -3/70
+
+end
 
 end VbmForecast

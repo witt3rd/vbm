@@ -1,9 +1,13 @@
-import VbmForecast.Brier
-import VbmForecastProofs.Rep
+module
+
+public import VbmForecast.Brier
+public import VbmForecastProofs.Rep
 /-! # S2 proofs: the Brier score
 
 Properties 1, 2, 3, 4 (Brier part) and 5 (Brier part) of `docs/spec.md`, section 8, and the vectors V1-V4 as `example`s. Every claim is exact integer arithmetic; each conditional theorem has a non-vacuity witness over small literals. -/
 namespace VbmForecast
+
+@[expose] public section
 
 /-! ## Sums -/
 
@@ -457,5 +461,7 @@ example : expBrierBinary 10 7 5 = 7 * 25 + 3 * 25 := by decide                  
 example : expBrierBinary 10 7 7 = 7 * 9 + 3 * 49 := by decide                           -- V4
 example : expBrierBinary 10 7 5 - expBrierBinary 10 7 7 = 40 := by decide               -- V4
 example : (40 : Int) = 10 * ((5 - 7) * (5 - 7)) := by decide                            -- V4
+
+end
 
 end VbmForecast
