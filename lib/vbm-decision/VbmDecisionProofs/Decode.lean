@@ -1,9 +1,15 @@
-import VbmDecision.Decode
+module
+
+public import VbmDecision.Decode
 import VbmDecisionProofs.Check
+import all Init.Data.Nat.ToString
+import all Init.Data.String.Basic
 /-! # Decoding questions and answers over `J` (S7a): proofs
 
 W1 `decode-refuses-unknown`: a duplicate key is `duplicateKey` and an extra key `unknownField`, each naming the key; a tag outside the four is `unknownType`. W2 `decode-wellformed`: a decoded answer is well formed for its question (and a decoded question is valid). W4 `decode-total`: a value nested deeper than `maxNestingDepth` is `nestingTooDeep`, and every decoder returns an `ok` or a typed refusal. The decoders are total functions, so W4 is also the build; the theorems state what a caller reads from it. -/
 namespace VbmDecision
+
+@[expose] public section
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
@@ -352,5 +358,7 @@ example : J.depth (nest 33) = 33 := by rfl
 example : Question.decode (nest 33) = .error ⟨.nestingTooDeep, ""⟩ := by rfl
 example : Answer.decode qn (nest 33) = .error ⟨.nestingTooDeep, ""⟩ := by rfl
 example : Answer.decode qn (nest 32) = .error ⟨.wrongKind, ""⟩ := by rfl
+
+end
 
 end VbmDecision

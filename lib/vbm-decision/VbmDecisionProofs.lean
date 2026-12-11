@@ -11,3 +11,4 @@ import VbmDecisionProofs.Refusal
 import VbmDecisionProofs.Truth
 import VbmDecisionProofs.Types
 import VbmDecisionProofs.UiBoundary
+import VbmDecisionProofs.Witness

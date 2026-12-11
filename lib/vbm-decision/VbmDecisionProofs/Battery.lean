@@ -1,9 +1,15 @@
-import VbmDecision.Battery
+module
+
+public import VbmDecision.Battery
 import VbmDecisionProofs.Truth
+import all Init.Data.Nat.ToString
+import all Init.Data.String.Basic
 /-! # The battery (S10): proofs
 
 B1 to B20 of spec section 14.6. Scores are compared through the integer pair `N` and `D` (cross-multiplied); a witness that evaluates a `Rat` is closed by `decide +kernel`. -/
 namespace VbmDecision
+
+@[expose] public section
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
@@ -1338,5 +1344,7 @@ example : (evaluate bat1 table1 [("a", .code true), ("c", ans 600000)]).bind (fu
 example : (evaluate bat2 table1 bv10).bind (fun r => evaluate r.battery r.table r.replies) = evaluate bat2 table1 bv10 := by decide +kernel
 -- B20: BV10: `used` has a, b, s and `vetoed = [s]`.
 example : (evaluate bat2 table1 bv10).map (fun r => (r.used.map (·.1), r.vetoed)) = .ok (["a", "b", "s"], ["s"]) := by decide +kernel
+
+end
 
 end VbmDecision

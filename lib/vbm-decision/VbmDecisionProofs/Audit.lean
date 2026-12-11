@@ -1,10 +1,14 @@
-import VbmDecision.Audit
+module
+
+public import VbmDecision.Audit
 import VbmDecisionProofs.Message
 import VbmDecisionProofs.Truth
 /-! # The audit record (S6): proofs
 
 A1 `audit-roundtrip`: `AuditRecord.ofJ r.toJ = ok r` for every valid record. Each part reads back exactly: a code by its name, a probability, a position, an answer as written (so a record of a malformed answer reads back too), the thresholds, the binding, the decision and the outcome; the question goes through the S7b round trip, which is where `Valid` is used. A2 `audit-faithful`: the record of `audit` holds the answer returned, the binding passed in and the outcome of `decide` on the same arguments. A3 `audit-total-on-refusal`: a refused decision still yields a record, and the only refusals of `audit` are an absent name. -/
 namespace VbmDecision
+
+@[expose] public section
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
@@ -217,11 +221,21 @@ example : AuditRecord.ofJ .null = .error ⟨.wrongKind, ""⟩ := by rfl
 example : Outcome.ofJ "outcome" (.obj [("refused", .obj [("code", .str "nope"), ("field", .str "")])]) = .error ⟨.unknownType, "outcome.refused.code"⟩ := by rfl
 
 -- A2: the record of a noul decision.
-example : audit 1000 reqW respW "overdue" bnd = .ok recDecided := by rfl
-example : (audit 1000 reqW respW "overdue" bnd).map (·.outcome) = .ok (.decided .yes) := by rfl
+example : audit 1000 reqW respW "overdue" bnd = .ok recDecided := by
+  have hd : decide bnd ⟨"acme/alpha-2026", "alpha-2026-11-01"⟩ qNoul (.noul (p 973100)) = .decided .yes :=
+    (noul_yes_iff bnd ⟨"acme/alpha-2026", "alpha-2026-11-01"⟩ "Is the invoice overdue?" none (p 200000) (p 900000) (p 973100)
+      (by simp [BindingOk, bnd]) rfl (by decide)).mpr (by decide)
+  simp [audit, reqW, respW, recDecided, hd]
+example : (audit 1000 reqW respW "overdue" bnd).map (·.outcome) = .ok (.decided .yes) := by
+  have hd : decide bnd ⟨"acme/alpha-2026", "alpha-2026-11-01"⟩ qNoul (.noul (p 973100)) = .decided .yes :=
+    (noul_yes_iff bnd ⟨"acme/alpha-2026", "alpha-2026-11-01"⟩ "Is the invoice overdue?" none (p 200000) (p 900000) (p 973100)
+      (by simp [BindingOk, bnd]) rfl (by decide)).mpr (by decide)
+  simp [audit, reqW, respW, hd]; rfl
 -- A3: a malformed answer (an inverted box) is recorded as refused; an absent name is the only refusal of `audit`.
 example : (audit 1000 reqW respW "area" ⟨"acme/alpha-2026", none, .box (p 500000)⟩).map (·.outcome) = .ok (.refused ⟨.boxInverted, "box"⟩) := by rfl
 example : audit 1000 reqW respW "nope" bnd = .error ⟨.unexpectedAnswer, "questions.nope"⟩ := by rfl
 example : audit 1000 reqW ⟨"r1", "s", "p", [], ⟨1, 1, ⟨false, 0, 0⟩⟩⟩ "overdue" bnd = .error ⟨.missingAnswer, "answers.overdue"⟩ := by rfl
+
+end
 
 end VbmDecision

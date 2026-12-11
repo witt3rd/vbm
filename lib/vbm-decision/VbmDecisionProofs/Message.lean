@@ -1,11 +1,18 @@
-import VbmDecision.Message
+module
+
+public import VbmDecision.Message
+import VbmDecisionProofs.Check
 import VbmDecisionProofs.Decode
 import VbmDecisionProofs.Prob
 import Std
+import all Init.Data.Nat.ToString
+import all Init.Data.String.Basic
 /-! # Decoding and encoding the request and the response (S7b): proofs
 
 W3 `message-roundtrip`: `Request.decode (Request.encode r) = ok r` for every valid request, and `Response.decode qs (Response.encode r) = ok r` for every response valid for the question set `qs`, the questions and answers in wire order. W4 `decode-total`: the request and response decoders return an `ok` or a typed refusal on every `J`, and refuse a value nested deeper than `maxNestingDepth` as `nestingTooDeep`. The proof goes through the exact round trip of each part: a probability, a position, an indexed object, a question, an answer of each kind, and the depth of what the encoders write. The decoders are total functions, so W4 is also the build. -/
 namespace VbmDecision
+
+@[expose] public section
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
@@ -795,7 +802,16 @@ private def nest : Nat → J
 
 -- the hypotheses of W3 can hold: V1 is a valid request and V2 a valid response for its questions.
 example : v1.Valid := by decide +kernel
-example : v2.Valid v1.questions := by decide +kernel
+example : v2.Valid v1.questions := by
+  refine ⟨by decide, ?_, by decide, by decide, by decide⟩
+  intro na hna
+  simp only [v2, List.mem_cons, List.not_mem_nil, or_false] at hna
+  rcases hna with rfl | rfl | rfl
+  · simp [AnswerFits, v1, WellFormed]
+  · have hl : v1.questions.lookup "tone" = some (.choice "Which tone?" [("calm", none), ("angry", some "hostile words")]) := rfl
+    unfold AnswerFits; rw [hl]; simp [WellFormed, ChoiceWF, SumOk, Prob.sumEpsilon, Prob.entryError, scale, p]
+  · have hl : v1.questions.lookup "urgency" = some (.score "How urgent?" ["none", "some", "high"]) := rfl
+    unfold AnswerFits; rw [hl]; simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, p]
 example : v1.check = .ok () := by rfl
 -- W3: the vectors round trip, and V2 decodes from its wire form (wire order kept).
 example : (Request.encode v1).bind Request.decode = .ok v1 := by rfl
@@ -838,5 +854,7 @@ example : Request.decode (nest 33) = .error ⟨.nestingTooDeep, ""⟩ := by rfl
 example : Response.decode v1.questions (nest 33) = .error ⟨.nestingTooDeep, ""⟩ := by rfl
 example : Request.decode (nest 32) = .error ⟨.wrongKind, ""⟩ := by rfl
 example : Response.decode v1.questions (nest 32) = .error ⟨.wrongKind, ""⟩ := by rfl
+
+end
 
 end VbmDecision
