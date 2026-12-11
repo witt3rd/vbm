@@ -263,9 +263,10 @@ theorem skipF_eq (m : ByteArray) (size j : Nat) : skipF m size j = skipI m size 
     by_cases hz : (wordAt m (j / 64) &&& ((~~~(0 : UInt64)) <<< (j % 64).toUInt64)) != 0
     · simp only [hz, ↓reduceIte]
       have hlt : j / 64 < wordCount m := by
-        refine Classical.byContradiction fun hn => ?_
-        rw [wordAt_ge m _ hn (by omega)] at hz
-        simp at hz
+        by_cases hn : j / 64 < wordCount m
+        · exact hn
+        · rw [wordAt_ge m _ hn (by omega)] at hz
+          simp at hz
       unfold skipI nextSet
       simp only [hlt, ↓reduceIte]
       obtain ⟨f, hf⟩ : ∃ f, wordCount m - j / 64 = f + 1 := ⟨wordCount m - j / 64 - 1, by omega⟩

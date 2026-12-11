@@ -408,10 +408,9 @@ theorem skipWs_oob (a : Array Char) (i : Nat) (h : ¬ i < a.size) : Parser.skipW
   rw [Parser.skipWs]; simp [h]
 
 theorem get_lt {a : Array Char} {i : Nat} {c : Char} (h : a[i]? = some c) : ∃ hi : i < a.size, a[i] = c := by
-  have hi : i < a.size := by
-    refine Classical.byContradiction fun hh => ?_
-    rw [Array.getElem?_eq_none (by omega)] at h; cases h
-  exact ⟨hi, by simpa [Array.getElem?_eq_getElem hi] using h⟩
+  by_cases hi : i < a.size
+  · exact ⟨hi, by simpa [Array.getElem?_eq_getElem hi] using h⟩
+  · rw [Array.getElem?_eq_none (by omega)] at h; cases h
 
 theorem skipWs_stop (a : Array Char) (i : Nat) (c : Char) (h : a[i]? = some c) (hc : Parser.isWsChar c = false) :
     Parser.skipWs a i = i := by

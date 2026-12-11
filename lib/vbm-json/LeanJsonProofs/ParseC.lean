@@ -103,11 +103,12 @@ theorem curInv_ne (m : ByteArray) (w : Nat) (b : UInt64) (lo : Nat) (hc : CurInv
 /-- A cursor with a bit left is on a word that exists. -/
 theorem curInv_lt (m : ByteArray) (w : Nat) (b : UInt64) (lo : Nat) (hc : CurInv m w b lo) (hb : b ≠ 0) (hw : w < 2 ^ 28) : w < wordCount m := by
   obtain ⟨-, hs, -⟩ := curInv_ne m w b lo hc hb
-  refine Classical.byContradiction fun hn => ?_
-  have h0 := wordAt_ge m w hn hw
-  unfold bitPos at hs
-  rw [show (64 * w + (ctz b).toNat) / 64 = w by have := (curInv_ne m w b lo hc hb).1; omega, h0] at hs
-  simp [bit] at hs
+  by_cases hn : w < wordCount m
+  · exact hn
+  · have h0 := wordAt_ge m w hn hw
+    unfold bitPos at hs
+    rw [show (64 * w + (ctz b).toNat) / 64 = w by have := (curInv_ne m w b lo hc hb).1; omega, h0] at hs
+    simp [bit] at hs
 
 /-- The position the cursor reports is the first structural position at or after `lo`. -/
 theorem curPos_eq (a m : ByteArray) (hM : MaskOk m a.size) (hs : a.size < 2 ^ 26) (w : USize) (b : UInt64) (lo : Nat) (hw : w.toNat ≤ wordCount m)
@@ -124,17 +125,19 @@ theorem curPos_eq (a m : ByteArray) (hM : MaskOk m a.size) (hs : a.size < 2 ^ 26
       by_cases hl : lo ≤ 64 * wordCount m
       · obtain ⟨n1, n2, n3, n4⟩ := nextSet_spec m lo hl
         generalize nextSet m lo = p at n1 n2 n3 n4 ⊢
-        refine Classical.byContradiction fun hlt => ?_
-        rcases n4 with h4 | h4
-        · omega
-        · by_cases hp : p < 64 * w.toNat
-          · have := hc.2.1 _ n1 hp
-            rw [this] at h4; exact absurd h4 (by simp)
-          · have hi := hc.1 (p - 64 * w.toNat) (by omega)
-            rw [bit_zero, show 64 * w.toNat + (p - 64 * w.toNat) = p by omega, h4] at hi
-            have hd : decide (lo ≤ p) = true := by simpa using n1
-            rw [hd] at hi
-            simp at hi
+        by_cases hlt : a.size ≤ p
+        · exact hlt
+        · exfalso
+          rcases n4 with h4 | h4
+          · omega
+          · by_cases hp : p < 64 * w.toNat
+            · have := hc.2.1 _ n1 hp
+              rw [this] at h4; exact absurd h4 (by simp)
+            · have hi := hc.1 (p - 64 * w.toNat) (by omega)
+              rw [bit_zero, show 64 * w.toNat + (p - 64 * w.toNat) = p by omega, h4] at hi
+              have hd : decide (lo ≤ p) = true := by simpa using n1
+              rw [hd] at hi
+              simp at hi
       · have : ¬ lo / 64 < wordCount m := by omega
         unfold nextSet
         simp only [this, ↓reduceIte]
@@ -160,9 +163,10 @@ theorem curPos_eq (a m : ByteArray) (hM : MaskOk m a.size) (hs : a.size < 2 ^ 26
         rw [c2] at this; exact absurd this (by simp)
     rw [hp]
     have hlt : 64 * w.toNat + (ctz b).toNat < a.size := by
-      refine Classical.byContradiction fun hge => ?_
-      have := hM3 (64 * w.toNat + (ctz b).toNat) (by omega) (by omega)
-      rw [c2] at this; exact absurd this (by simp)
+      by_cases hge : 64 * w.toNat + (ctz b).toNat < a.size
+      · exact hge
+      · have := hM3 (64 * w.toNat + (ctz b).toNat) (by omega) (by omega)
+        rw [c2] at this; exact absurd this (by simp)
     have hs6 := wsh6 w hw28
     have hct := ctz_toUSize b hb
     rw [usize_add_lt _ _ (by rw [hs6, hct]; have := usize_ge32; omega), hs6, hct]
@@ -191,9 +195,10 @@ theorem advK_spec (a m : ByteArray) (hM : MaskOk m a.size) (w : USize) (b : UInt
     constructor
     · rintro ⟨hbi, j, hj, hbj⟩
       have : (ctzModel b).toNat ≤ j := by
-        refine Classical.byContradiction fun h => ?_
-        have := hlow j (by omega)
-        rw [this] at hbj; exact absurd hbj (by simp)
+        by_cases h : (ctzModel b).toNat ≤ j
+        · exact h
+        · have := hlow j (by omega)
+          rw [this] at hbj; exact absurd hbj (by simp)
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       exact ⟨by omega, hbi⟩
     · intro h
