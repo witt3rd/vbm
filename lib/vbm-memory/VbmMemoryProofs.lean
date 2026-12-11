@@ -1,7 +1,9 @@
-import VbmMemoryProofs.Note
-import VbmMemoryProofs.Bank
-import VbmMemoryProofs.Attach
-import VbmMemoryProofs.Privacy
-import VbmMemoryProofs.Provenance
-import VbmMemoryProofs.Procedural
-import VbmMemoryProofs.Witness
+module
+
+public import VbmMemoryProofs.Note
+public import VbmMemoryProofs.Bank
+public import VbmMemoryProofs.Attach
+public import VbmMemoryProofs.Privacy
+public import VbmMemoryProofs.Provenance
+public import VbmMemoryProofs.Procedural
+public import VbmMemoryProofs.Witness
