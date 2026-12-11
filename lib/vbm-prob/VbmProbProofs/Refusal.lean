@@ -1,6 +1,10 @@
-import VbmProb.Refusal
+module
+
+public import VbmProb.Refusal
 /-! # The typed refusal: decidable equality, with witnesses -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- Refusals are compared by value: equal exactly when the same constructor carries equal fields. -/
 theorem Refusal.eq_iff_decide (a b : Refusal) : a = b ↔ decide (a = b) = true := by
@@ -20,5 +24,8 @@ theorem Refusal.tooManyAtoms_inj {n m a b : Nat} (h : Refusal.tooManyAtoms n m =
 
 -- Non-vacuity witness: the hypothesis holds for equal refusals.
 example : (4 = 4 ∧ 3 = 3) := Refusal.tooManyAtoms_inj (n := 4) (m := 3) (a := 4) (b := 3) rfl
+
+
+end
 
 end VbmProb

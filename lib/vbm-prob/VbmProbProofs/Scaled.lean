@@ -1,6 +1,10 @@
-import VbmProb.Scaled
+module
+
+public import VbmProb.Scaled
 /-! # Fixed point: the properties FX1 to FX7, each with its witness -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- A literal probability for the witnesses (the bounds are decided by the kernel). -/
 private def lit (q : Rat) (h0 : 0 ≤ q := by decide +kernel) (h1 : q ≤ 1 := by decide +kernel) : Prob := ⟨q, h0, h1⟩
@@ -270,5 +274,8 @@ example : ∃ p, ofScaledInt (sc 10) 10 = .ok p ∧ p.val = 1 := by
 example : ofScaledInt (sc 10) 11 = .error (.aboveOne (11/10)) := by
   rw [ofScaledInt_above (by decide)]
   exact congrArg (fun q => Except.error (Refusal.aboveOne q)) (by decide +kernel)
+
+
+end
 
 end VbmProb

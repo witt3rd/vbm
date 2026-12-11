@@ -1,6 +1,10 @@
-import VbmProb.Prob.Bayes
+module
+
+public import VbmProb.Prob.Bayes
 /-! # Bayes' rule and conditional probability: the properties PR6 to PR9, each with its witness -/
 namespace VbmProb
+
+@[expose] public section
 namespace Prob
 
 /-- A literal probability for the witnesses (the bounds are decided by the kernel). -/
@@ -192,4 +196,7 @@ example : bayes (lit (1/2)) (lit 0) (lit 0) = .error .zeroEvidence ∧
   bayes_conditional_zero (by decide +kernel)
 
 end Prob
+
+end
+
 end VbmProb

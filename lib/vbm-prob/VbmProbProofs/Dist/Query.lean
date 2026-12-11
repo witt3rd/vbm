@@ -1,10 +1,14 @@
-import VbmProb.Dist.Query
-import VbmProbProofs.Dist
-import VbmProbProofs.Limits
+module
+
+public import VbmProb.Dist.Query
+public import VbmProbProofs.Dist
+public import VbmProbProofs.Limits
 /-! # `mass`, `expect`, `mean`, `cdf`: the properties DS6, DS7, DS10 (and the query clauses of DS3), each with its witness
 
 All statements are about the exact `Rat` sums of `VbmProb.Dist.Query`. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -292,4 +296,7 @@ example : distA.expect (fun k => (k : Rat)) ≤ distA.expect (fun k => (k : Rat)
     exact this.mpr (by decide +kernel))
 
 end Dist
+
+end
+
 end VbmProb

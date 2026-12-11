@@ -1,6 +1,10 @@
-import VbmProb.Prob
+module
+
+public import VbmProb.Prob
 /-! # Probability: the properties PR1 to PR5 and PR10, each with its witness -/
 namespace VbmProb
+
+@[expose] public section
 namespace Prob
 
 /-! ## PR1: `make` -/
@@ -205,4 +209,7 @@ example : ¬ ((⟨1/2, by decide +kernel, by decide +kernel⟩ : Prob) ≤ ⟨1/
   decide +kernel
 
 end Prob
+
+end
+
 end VbmProb

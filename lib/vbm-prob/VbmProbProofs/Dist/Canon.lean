@@ -1,9 +1,14 @@
-import VbmProb.Dist.Canon
-import VbmProbProofs.Limits
+module
+
+public import VbmProb.Dist.Canon
+public import VbmProbProofs.Limits
+import all Init.Data.List.Sort.Impl
 /-! # `canon`: the property DS4, with its witnesses
 
 For every input list the output keys are strictly increasing, the total weight is unchanged, the weight at every key is the sum of the input weights at that key, and the output is a fixed point. Proved from `List.mergeSort_perm` and `List.pairwise_mergeSort`, never by evaluation; only the witnesses evaluate. -/
 namespace VbmProb
+
+@[expose] public section
 
 /-- The total weight of a keyed list. -/
 def weightSum {α : Type} (l : List (α × Rat)) : Rat := (l.map (·.2)).sum
@@ -224,5 +229,8 @@ example : weightAt (3 : Nat) (canon [((3 : Nat), (1 : Rat)), (1, 1), (3, 1), (2,
   rw [canon_weightAt]; decide +kernel
 example : weightSum (canon [((3 : Nat), (1 : Rat)), (1, 1), (3, 1), (2, 1)]) = 4 := by
   rw [canon_weightSum]; decide +kernel
+
+
+end
 
 end VbmProb

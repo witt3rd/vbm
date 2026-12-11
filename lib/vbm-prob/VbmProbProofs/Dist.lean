@@ -1,8 +1,12 @@
-import VbmProb.Dist
+module
+
+public import VbmProb.Dist
 /-! # `Dist`: the properties DS1 to DS3, each with its witness
 
 DS1 (`make`: the atoms it keeps, each refusal in the stated order, and completeness), DS2 (extensionality) and DS3 (`point`: its atoms, support and size). The `mean` and `cdf` clauses of DS3 need the queries of a later slice and are recorded open in the ledger. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -225,4 +229,7 @@ example (d : Dist Int) (h : make Limits.default [((7 : Int), Prob.one)] = .ok d)
 example : (point (7 : Int)).atoms = [(7, Prob.one)] ∧ (point (7 : Int)).size = 1 := ⟨rfl, rfl⟩
 
 end Dist
+
+end
+
 end VbmProb

@@ -1,7 +1,11 @@
-import VbmProb.Dist.Quantile
-import VbmProbProofs.Dist.Query
+module
+
+public import VbmProb.Dist.Quantile
+public import VbmProbProofs.Dist.Query
 /-! # `quantile`: the properties DS8 and DS9, each with its witness -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -189,4 +193,7 @@ example : Key.le (100 : Int) 200 :=
     (quantile_of_toOption (by decide +kernel)) (quantile_of_toOption (by decide +kernel))
 
 end Dist
+
+end
+
 end VbmProb

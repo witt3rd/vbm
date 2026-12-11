@@ -1,11 +1,15 @@
-import VbmProb.Dist.Map
-import VbmProbProofs.Dist.Canon
-import VbmProbProofs.Dist.Normalize
-import VbmProbProofs.Dist.Query
+module
+
+public import VbmProb.Dist.Map
+public import VbmProbProofs.Dist.Canon
+public import VbmProbProofs.Dist.Normalize
+public import VbmProbProofs.Dist.Query
 /-! # `map`, `mapMono`, `shift`: the properties DS15 and DS16, each with its witness
 
 `map f d` is `normCore` of the pushed weights; `map_vals` shows its atoms (as plain pairs) are exactly `canon` of them, and `canon` keeps every weighted sum `Σ g(k)·w` (`canon_gsum`) and every weight positive. Two lists with strictly increasing keys, positive weights and the same weighted sums are equal (`inc_pos_unique`), which gives `map_map` and the constant case. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 /-- The weighted sum `Σ g(k)·w` over keyed weights. -/
@@ -437,4 +441,7 @@ example : (5 : Int) + 1 < 7 + 1 := AddKey.add_lt_add_right (by decide +kernel) 1
 example : (5 : Rat) + 1 < 7 + 1 := AddKey.add_lt_add_right (by decide +kernel) 1
 
 end Dist
+
+end
+
 end VbmProb

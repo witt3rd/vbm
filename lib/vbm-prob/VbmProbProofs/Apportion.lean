@@ -1,8 +1,13 @@
-import VbmProb.Apportion
+module
+
+public import VbmProb.Apportion
+import all Init.Data.List.Sort.Impl
 /-! # Apportionment: the properties FX8 to FX12, each with its witness
 
 The proofs are about every input (never by evaluation); only the witnesses evaluate, and those that sort do so by `simp` through `List.mergeSort` (`docs/spec.md`, "Core first"). -/
 namespace VbmProb
+
+@[expose] public section
 namespace Apportion
 
 /-! ## Sums over a list of indices -/
@@ -399,5 +404,8 @@ example : apportion 4 [1, 2, 1] = .ok [1, 2, 1] := apportion_idem (by decide) (b
 example : apportion 10 [1, 2, 1] = .ok [3, 5, 2] ∧ ([1, 2, 1] : List Nat).sum ≠ 10 := by
   refine ⟨?_, by decide⟩
   apportion_eval
+
+
+end
 
 end VbmProb

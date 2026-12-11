@@ -1,9 +1,13 @@
-import VbmProb.Dist.Condition
-import VbmProbProofs.Dist.Map
+module
+
+public import VbmProb.Dist.Condition
+public import VbmProbProofs.Dist.Map
 /-! # `condition`: the property DS17, with its witnesses
 
 `eventW` sums to the mass of the event, so when that mass is not 0 the division step `normCore` succeeds and its atoms are the kept atoms over the mass (`condition_vals`). The mass of any event under the result is the mass of the conjunction over the mass of the conditioning event (`mass_condition`); conditioning twice is conditioning on the conjunction. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -249,4 +253,7 @@ example : ∃ d' : Dist Int, condition distA (fun k => decide (200 ≤ k)) = .ok
   refine ⟨d', hd, ?_, ?_⟩ <;> rw [condition_vals hd] <;> decide +kernel
 
 end Dist
+
+end
+
 end VbmProb

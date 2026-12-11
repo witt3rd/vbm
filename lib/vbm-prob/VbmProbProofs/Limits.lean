@@ -1,6 +1,10 @@
-import VbmProb.Limits
+module
+
+public import VbmProb.Limits
 /-! # The named limits, the size of a number and the key carrier: proofs and witnesses -/
 namespace VbmProb
+
+@[expose] public section
 
 /-! ## The defaults -/
 
@@ -138,5 +142,8 @@ example : (2 : Nat) < 3 ∨ (2 : Nat) = 3 ∨ (3 : Nat) < 2 := Key.lt_trichotomy
 example : (-1 / 2 : Rat) < 1 / 3 := by decide +kernel
 example : Key.le (4 : Int) 4 := Key.le_refl 4
 example : (4 : Int) = 4 := Key.le_antisymm (Key.le_refl 4) (Key.le_refl 4)
+
+
+end
 
 end VbmProb

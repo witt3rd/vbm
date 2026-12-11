@@ -1,11 +1,16 @@
-import VbmProb.Dist.Scaled
-import VbmProbProofs.Dist
-import VbmProbProofs.Dist.Normalize
-import VbmProbProofs.Apportion
+module
+
+public import VbmProb.Dist.Scaled
+public import VbmProbProofs.Dist
+public import VbmProbProofs.Dist.Normalize
+public import VbmProbProofs.Apportion
+import all Init.Data.List.Sort.Impl
 /-! # `Dist.toScaled` and `Dist.ofScaled`: the properties FX13 and FX14, each with its witness
 
 FX13: the weights of `toScaled` sum to the scale, its keys are the keys of `d` in order, and every weight is within one unit of the exact proportion. FX14: `ofScaled` accepts exactly the weights that sum to the scale, have strictly increasing keys and pass the limits; the probability at each key of positive weight is `w / n`. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -148,10 +153,10 @@ theorem toScaled_error (sc : Scale) (d : Dist α) {i : Nat} {a : α} {p : Prob} 
     grind
 
 /-- A literal probability for the witnesses. -/
-private def lit (q : Rat) (h0 : 0 ≤ q := by decide +kernel) (h1 : q ≤ 1 := by decide +kernel) : Prob := ⟨q, h0, h1⟩
+def lit (q : Rat) (h0 : 0 ≤ q := by decide +kernel) (h1 : q ≤ 1 := by decide +kernel) : Prob := ⟨q, h0, h1⟩
 
 /-- Three atoms of 1/3 over the keys 1, 2, 3. -/
-private def thirds : Dist Nat where
+def thirds : Dist Nat where
   atoms := [(1, lit (1/3)), (2, lit (1/3)), (3, lit (1/3))]
   sorted := by decide +kernel
   positive := by decide +kernel
@@ -343,4 +348,7 @@ example : ¬ ∃ d : Dist Nat, ofScaled { Limits.default with maxAtoms := 1 } (�
   fun h => by have := ((ofScaled_ok_iff _ _ _).mp h).2.2.1; exact this (by decide)
 
 end Dist
+
+end
+
 end VbmProb

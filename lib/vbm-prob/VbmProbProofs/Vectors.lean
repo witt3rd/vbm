@@ -1,11 +1,14 @@
-import VbmProbProofs.Prob.Bayes
-import VbmProbProofs.Scaled
-import VbmProbProofs.Apportion
-import VbmProbProofs.Dist.Quantile
-import VbmProbProofs.Dist.Mixture
-import VbmProbProofs.Dist.Map
-import VbmProbProofs.Dist.Condition
-import VbmProbProofs.Dist.Scaled
+module
+
+public import VbmProbProofs.Prob.Bayes
+public import VbmProbProofs.Scaled
+public import VbmProbProofs.Apportion
+public import VbmProbProofs.Dist.Quantile
+public import VbmProbProofs.Dist.Mixture
+public import VbmProbProofs.Dist.Map
+public import VbmProbProofs.Dist.Condition
+public import VbmProbProofs.Dist.Scaled
+import all Init.Data.List.Sort.Impl
 /-! # The known-answer vectors of `docs/spec.md`, each a proved `example`
 
 Every vector of the specification states its exact result and is checked by the kernel (`decide +kernel`), or, where a sort or the largest-remainder order is
@@ -13,6 +16,8 @@ involved, by `simp` through `List.mergeSort` (which is irreducible: the kernel i
 and `B` is 200 ↦ 1/2, 300 ↦ 1/2 (keys `Int`, `Limits.default`). Results that carry a `Prob` or a `Dist` are compared through their exact values (`pv`, `dv`),
 because a proof field has no equality to decide. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Vectors
 
 open Dist
@@ -251,4 +256,7 @@ theorem scaled_04 : dv (Dist.ofScaled Limits.default (sc 10) [((1 : Nat), 4), (2
   rw [Dist.ofScaled_sumNotScale (by decide)]; rfl
 
 end Vectors
+
+end
+
 end VbmProb

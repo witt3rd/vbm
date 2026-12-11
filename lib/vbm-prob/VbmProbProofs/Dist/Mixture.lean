@@ -1,11 +1,15 @@
-import VbmProb.Dist.Mixture
-import VbmProbProofs.Dist.Normalize
-import VbmProbProofs.Dist.Query
-import VbmProbProofs.Prob
+module
+
+public import VbmProb.Dist.Mixture
+public import VbmProbProofs.Dist.Normalize
+public import VbmProbProofs.Dist.Query
+public import VbmProbProofs.Prob
 /-! # `mixture`: the properties DS11 to DS14, with their witnesses
 
 The sorted merge of two atom lists gives rows `(key, (pa, pb))`; the proofs are about that merge (its keys are the union of the supports, strictly increasing; its first components are `a`'s atoms and its second `b`'s, by symmetry), and then about the weights `(1 - lam)·pa + lam·pb`. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -765,4 +769,7 @@ example : mixture { Limits.default with maxBits := 2 } (pr (1/2)) distA distB =
   mixture_numberTooLarge (by decide +kernel)
 
 end Dist
+
+end
+
 end VbmProb

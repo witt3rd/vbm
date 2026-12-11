@@ -1,10 +1,14 @@
-import VbmProb.Dist.Normalize
-import VbmProbProofs.Dist
-import VbmProbProofs.Dist.Canon
+module
+
+public import VbmProb.Dist.Normalize
+public import VbmProbProofs.Dist
+public import VbmProbProofs.Dist.Canon
 /-! # `normalize`: the property DS5, with its witnesses
 
 The result's probabilities sum to exactly 1 (the type says so, and `normalize` builds the proof); the probability at each key is the key's weight over the total; zero-weight keys are absent; the refusals `negativeWeight i` and `zeroTotalWeight` are exact; an input that `make` accepts is returned unchanged; scaling every weight by `c > 0` changes nothing. -/
 namespace VbmProb
+
+@[expose] public section
 namespace Dist
 
 variable {α : Type} [Key α]
@@ -619,4 +623,7 @@ example (d : Dist Int)
   simpa [pr] using this
 
 end Dist
+
+end
+
 end VbmProb
