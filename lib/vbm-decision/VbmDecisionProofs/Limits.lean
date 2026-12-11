@@ -1,6 +1,10 @@
-import VbmDecision.Limits
+module
+
+public import VbmDecision.Limits
 /-! # Named limits (S1b): the values, and what they imply, as decided facts -/
 namespace VbmDecision
+
+@[expose] public section
 
 /-- The values of section 8. -/
 theorem limits_values :
@@ -31,5 +35,7 @@ theorem maxSample_quadratic : maxSample * maxSample = 100000000 := by decide
 
 /-- The structural limits leave room for what the spec requires: a choice and a score need two entries, and every cap is at least that. -/
 theorem structural_limits_roomy : 2 ≤ maxOptions ∧ 2 ≤ maxLevels ∧ 1 ≤ maxQuestions ∧ 1 ≤ maxStateParts := by decide
+
+end
 
 end VbmDecision

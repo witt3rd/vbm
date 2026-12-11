@@ -1,8 +1,12 @@
-import VbmDecision.Refusal
+module
+
+public import VbmDecision.Refusal
 /-! # Typed refusals (S1b): the list of codes is complete and has no repeat, with witnesses
 
 The spec's property section names no property of this slice; the facts below are the obligations recorded in the ledger. -/
 namespace VbmDecision
+
+@[expose] public section
 
 /-- Every refusal code is in `RefusalCode.all`. -/
 theorem refusalCode_all_complete (c : RefusalCode) : c ∈ RefusalCode.all := by
@@ -31,5 +35,7 @@ theorem scaleRefusal_toCode_injective (a b : ScaleRefusal) (h : a.toCode = b.toC
 -- Non-vacuity: the map on each constructor.
 example : ScaleRefusal.tooPrecise.toCode = RefusalCode.tooPrecise := rfl
 example : ScaleRefusal.exponentTooLarge.toCode = RefusalCode.exponentTooLarge := rfl
+
+end
 
 end VbmDecision

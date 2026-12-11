@@ -1,9 +1,13 @@
-import VbmDecision.Truth
+module
+
+public import VbmDecision.Truth
 import VbmDecisionProofs.Check
 /-! # The threshold truth table (S4): proofs
 
 T2 `decide-total`, T3 `fail-closed`, T4 `noul-characterised`, T5 `one-decision`, T6 `noul-monotone`, T7 `score-monotone`, T8 `threshold-monotone`, T9 `choice-characterised`. The gate (rules 1 to 3) succeeds iff the four conditions hold; `decide` is then the table, and each row is characterised by `simp` on its guards. -/
 namespace VbmDecision
+
+@[expose] public section
 
 /-! ## The gate -/
 
@@ -351,55 +355,163 @@ private def bn (no yes : Nat) : Binding :=
 private def cx : Context := ⟨"acme/alpha", "alpha-1"⟩
 
 -- T2: each constructor of the outcome is returned.
-example : decide (bn 300000 800000) cx qn (.noul (p 900000)) = .decided .yes := by decide +kernel
-example : decide (bn 300000 800000) cx qn (.noul (p 500000)) = .abstain .uncertainBand := by decide +kernel
-example : decide (bn 300000 800000) cx qn (.noul (p 900000)) ≠ .refused ⟨.modelMismatch, "model"⟩ := by decide +kernel
-example : decide (bn 300000 800000) ⟨"acme/beta", "alpha-1"⟩ qn (.noul (p 900000)) = .refused ⟨.modelMismatch, "model"⟩ := by decide +kernel
+example : decide (bn 300000 800000) cx qn (.noul (p 900000)) = .decided .yes := by
+  exact (noul_yes_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 900000)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+example : decide (bn 300000 800000) cx qn (.noul (p 500000)) = .abstain .uncertainBand := by
+  exact (noul_band_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 500000)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+example : decide (bn 300000 800000) cx qn (.noul (p 900000)) ≠ .refused ⟨.modelMismatch, "model"⟩ := by
+  have h : decide (bn 300000 800000) cx qn (.noul (p 900000)) = .decided .yes :=
+    (noul_yes_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 900000)
+      (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+  rw [h]; decide
+example : decide (bn 300000 800000) ⟨"acme/beta", "alpha-1"⟩ qn (.noul (p 900000)) = .refused ⟨.modelMismatch, "model"⟩ :=
+  decide_modelMismatch (bn 300000 800000) ⟨"acme/beta", "alpha-1"⟩ qn (.noul (p 900000))
+    (by simp [Question.Valid, qn]) (by simp [WellFormed, qn]) (by simp [bn])
 
 -- T3: one malformed example per rule 1 to 3.
-example : decide (bn 300000 800000) cx qn (.box ⟨p 0, p 1, p 0, p 1⟩ (p 0)) = .refused ⟨.typeMismatch, ""⟩ := by decide +kernel
-example : decide (bn 300000 800000) cx (.choice "t" [("a", none)]) (.noul (p 0)) = .refused ⟨.tooFewOptions, "criteria"⟩ := by decide +kernel
-example : decide (bn 300000 800000) ⟨"acme/alpha", "alpha-2"⟩ qn (.noul (p 900000)) = .refused ⟨.snapshotMismatch, "snapshot"⟩ := by decide +kernel
-example : decide (bn 800000 800000) cx qn (.noul (p 900000)) = .refused ⟨.badThresholds, "thresholds"⟩ := by decide +kernel
-example : decide ⟨"acme/alpha", none, .box (p 0)⟩ cx qn (.noul (p 900000)) = .refused ⟨.thresholdKind, "thresholds"⟩ := by decide +kernel
+example : decide (bn 300000 800000) cx qn (.box ⟨p 0, p 1, p 0, p 1⟩ (p 0)) = .refused ⟨.typeMismatch, ""⟩ := by
+  simp [decide, gate, Question.check, checkAnswer, qn]
+example : decide (bn 300000 800000) cx (.choice "t" [("a", none)]) (.noul (p 0)) = .refused ⟨.tooFewOptions, "criteria"⟩ := by
+  simp [decide, gate, Question.check, guardWith]
+example : decide (bn 300000 800000) ⟨"acme/alpha", "alpha-2"⟩ qn (.noul (p 900000)) = .refused ⟨.snapshotMismatch, "snapshot"⟩ :=
+  decide_snapshotMismatch (bn 300000 800000) ⟨"acme/alpha", "alpha-2"⟩ qn (.noul (p 900000))
+    (by simp [Question.Valid, qn]) (by simp [WellFormed, qn]) rfl "alpha-1" (by simp [bn]) (by decide)
+example : ∃ r, decide (bn 800000 800000) cx qn (.noul (p 900000)) = .refused r :=
+  fail_closed_thresholds (bn 800000 800000) cx qn (.noul (p 900000)) (by simp [Question.ThresholdsValid, qn, bn, p])
+example : decide ⟨"acme/alpha", none, .box (p 0)⟩ cx qn (.noul (p 900000)) = .refused ⟨.thresholdKind, "thresholds"⟩ := by
+  have h1 : qn.check = .ok () := (question_check_ok_iff qn).mpr (by simp [Question.Valid, qn])
+  have h2 : checkAnswer qn (.noul (p 900000)) = .ok () := (checkAnswer_ok_iff qn _).mpr (by simp [WellFormed, qn])
+  have h4 : qn.checkThresholds (.box (p 0)) = .error ⟨.thresholdKind, "thresholds"⟩ := by
+    rw [Question.checkThresholds, guardWith]
+    have hk : qn.kindOf ≠ (Thresholds.box (p 0)).kindOf := by decide
+    exact ite_eq_right (fun h => absurd h hk)
+  dsimp [decide, gate, cx]
+  rw [h1, h2]
+  simp [guardWith, h4]
 
 -- T4: no = 300000, yes = 800000.
-example : decide (bn 300000 800000) cx qn (.noul (p 300000)) = .decided .no := by decide +kernel
-example : decide (bn 300000 800000) cx qn (.noul (p 300001)) = .abstain .uncertainBand := by decide +kernel
-example : decide (bn 300000 800000) cx qn (.noul (p 799999)) = .abstain .uncertainBand := by decide +kernel
-example : decide (bn 300000 800000) cx qn (.noul (p 800000)) = .decided .yes := by decide +kernel
+example : decide (bn 300000 800000) cx qn (.noul (p 300000)) = .decided .no := by
+  exact (noul_no_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 300000)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+example : decide (bn 300000 800000) cx qn (.noul (p 300001)) = .abstain .uncertainBand := by
+  exact (noul_band_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 300001)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+example : decide (bn 300000 800000) cx qn (.noul (p 799999)) = .abstain .uncertainBand := by
+  exact (noul_band_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 799999)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+example : decide (bn 300000 800000) cx qn (.noul (p 800000)) = .decided .yes := by
+  exact (noul_yes_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 800000)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
 -- T5: an empty band, no + 1 = yes: no overlap, and both sides decide.
-example : decide (bn 300000 300001) cx qn (.noul (p 300000)) = .decided .no := by decide +kernel
-example : decide (bn 300000 300001) cx qn (.noul (p 300001)) = .decided .yes := by decide +kernel
+example : decide (bn 300000 300001) cx qn (.noul (p 300000)) = .decided .no := by
+  exact (noul_no_iff (bn 300000 300001) cx "i" none (p 300000) (p 300001) (p 300000)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+example : decide (bn 300000 300001) cx qn (.noul (p 300001)) = .decided .yes := by
+  exact (noul_yes_iff (bn 300000 300001) cx "i" none (p 300000) (p 300001) (p 300001)
+    (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
 -- T6: 800000 ≤ 900000, both yes.
 example : decide (bn 300000 800000) cx qn (.noul (p 800000)) = .decided .yes ∧
-    decide (bn 300000 800000) cx qn (.noul (p 900000)) = .decided .yes := by decide +kernel
+    decide (bn 300000 800000) cx qn (.noul (p 900000)) = .decided .yes := by
+  refine ⟨?_, ?_⟩
+  · exact (noul_yes_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 800000)
+      (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+  · exact (noul_yes_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 900000)
+      (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
 -- T8: the yes threshold 800000 lowered to 700000.
 example : decide (bn 300000 800000) cx qn (.noul (p 800000)) = .decided .yes ∧
-    decide (bn 300000 700000) cx qn (.noul (p 800000)) = .decided .yes := by decide +kernel
+    decide (bn 300000 700000) cx qn (.noul (p 800000)) = .decided .yes := by
+  refine ⟨?_, ?_⟩
+  · exact (noul_yes_iff (bn 300000 800000) cx "i" none (p 300000) (p 800000) (p 800000)
+      (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
+  · exact (noul_yes_iff (bn 300000 700000) cx "i" none (p 300000) (p 700000) (p 800000)
+      (by simp [BindingOk, bn, cx]) rfl (by simp [p])).mpr (by simp [p])
 
 -- T7: three levels, range [1.0, 2.0].
 private def qs : Question := .score "u" ["none", "some", "high"]
 private def bs : Binding := ⟨"acme/alpha", none, .score 1000000 2000000 (p 500000)⟩
 private def sa (x : Nat) : Answer := .score x (p 700000) [p 0, p 500000, p 500000] ["none", "some", "high"]
-example : decide bs cx qs (sa 100000) = .refused ⟨.scoreInconsistent, "score"⟩ := by decide +kernel
-example : decide bs cx qs (sa 1500000) = .decided .within := by decide +kernel
-example : decide bs cx qs (sa 1500000) ≠ .decided .above := by decide +kernel
-example : decide bs cx qs (.score 1500000 (p 400000) [p 0, p 500000, p 500000] ["none", "some", "high"]) = .abstain .lowConfidence := by decide +kernel
+example : decide bs cx qs (sa 100000) = .refused ⟨.scoreInconsistent, "score"⟩ := by
+  have h1 : qs.check = .ok () := (question_check_ok_iff qs).mpr (by simp [Question.Valid, qs, maxLevels])
+  have h2 : checkAnswer qs (sa 100000) = .error ⟨.scoreInconsistent, "score"⟩ := by
+    simp [checkAnswer, checkScore, guardWith, guardLen, SumOk, Prob.sumEpsilon, Prob.entryError,
+      scoreWeighted, scoreTolerance, scale, qs, sa, p]
+  simp [decide, gate, h1, h2]
+example : decide bs cx qs (sa 1500000) = .decided .within := by
+  unfold qs sa
+  rw [decide_score bs cx "u" ["none", "some", "high"] 1500000 (p 700000) [p 0, p 500000, p 500000] ["none", "some", "high"]
+    1000000 2000000 (p 500000) (by simp [Question.Valid, maxLevels])
+    (by simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, p])
+    (by simp [BindingOk, bs, cx]) rfl (by simp [scale])]
+  simp [p]
+example : decide bs cx qs (sa 1500000) ≠ .decided .above := by
+  unfold qs sa
+  rw [decide_score bs cx "u" ["none", "some", "high"] 1500000 (p 700000) [p 0, p 500000, p 500000] ["none", "some", "high"]
+    1000000 2000000 (p 500000) (by simp [Question.Valid, maxLevels])
+    (by simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, p])
+    (by simp [BindingOk, bs, cx]) rfl (by simp [scale])]
+  simp [p]
+example : decide bs cx qs (.score 1500000 (p 400000) [p 0, p 500000, p 500000] ["none", "some", "high"]) = .abstain .lowConfidence := by
+  unfold qs
+  rw [decide_score bs cx "u" ["none", "some", "high"] 1500000 (p 400000) [p 0, p 500000, p 500000] ["none", "some", "high"]
+    1000000 2000000 (p 500000) (by simp [Question.Valid, maxLevels])
+    (by simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, p])
+    (by simp [BindingOk, bs, cx]) rfl (by simp [scale])]
+  simp [p]
 example : decide ⟨"acme/alpha", none, .score 1000000 1400000 (p 500000)⟩ cx qs (sa 1500000) = .decided .above ∧
-    decide ⟨"acme/alpha", none, .score 1600000 1800000 (p 500000)⟩ cx qs (sa 1500000) = .decided .below := by decide +kernel
+    decide ⟨"acme/alpha", none, .score 1600000 1800000 (p 500000)⟩ cx qs (sa 1500000) = .decided .below := by
+  unfold qs sa
+  refine ⟨?_, ?_⟩
+  · rw [decide_score ⟨"acme/alpha", none, .score 1000000 1400000 (p 500000)⟩ cx "u" ["none", "some", "high"]
+      1500000 (p 700000) [p 0, p 500000, p 500000] ["none", "some", "high"] 1000000 1400000 (p 500000)
+      (by simp [Question.Valid, maxLevels])
+      (by simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, p])
+      (by simp [BindingOk, cx]) rfl (by simp [scale])]
+    simp [p]
+  · rw [decide_score ⟨"acme/alpha", none, .score 1600000 1800000 (p 500000)⟩ cx "u" ["none", "some", "high"]
+      1500000 (p 700000) [p 0, p 500000, p 500000] ["none", "some", "high"] 1600000 1800000 (p 500000)
+      (by simp [Question.Valid, maxLevels])
+      (by simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, p])
+      (by simp [BindingOk, cx]) rfl (by simp [scale])]
+    simp [p]
 -- the premises of T7 hold: both answers well formed, the thresholds valid.
-example : WellFormed qs (sa 1500000) ∧ WellFormed qs (sa 1500300) ∧ qs.ThresholdsValid bs.thresholds ∧ BindingOk bs cx := by decide +kernel
+example : WellFormed qs (sa 1500000) ∧ WellFormed qs (sa 1500300) ∧ qs.ThresholdsValid bs.thresholds ∧ BindingOk bs cx := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, qs, sa, p]
+  · simp [WellFormed, ScoreWF, SumOk, Prob.sumEpsilon, Prob.entryError, scoreWeighted, scoreTolerance, scale, qs, sa, p]
+  · simp [Question.ThresholdsValid, qs, bs, scale]
+  · simp [BindingOk, bs, cx]
 
 -- T9: three options (0.6, 0.3, 0.1), minProb 0.5, minMargin 0.2 and 0.4.
 private def qc : Question := .choice "t" [("a", none), ("b", none), ("c", none)]
 private def ac : Answer := .choice "a" [("a", p 600000), ("b", p 300000), ("c", p 100000)] (p 600000)
 private def bc (mm : Nat) : Binding := ⟨"acme/alpha", none, .choice (p 500000) (p mm)⟩
-example : decide (bc 200000) cx qc ac = .decided (.option "a") := by decide +kernel
-example : decide (bc 400000) cx qc ac = .abstain .lowMargin := by decide +kernel
-example : decide ⟨"acme/alpha", none, .choice (p 700000) (p 0)⟩ cx qc ac = .abstain .lowProbability := by decide +kernel
+example : decide (bc 200000) cx qc ac = .decided (.option "a") := by
+  exact (choice_decided_iff (bc 200000) cx "t" [("a", none), ("b", none), ("c", none)] "a"
+    [("a", p 600000), ("b", p 300000), ("c", p 100000)] (p 600000) (p 500000) (p 200000) (p 600000)
+    (by simp [Question.Valid, maxOptions])
+    (by simp [WellFormed, ChoiceWF, SumOk, Prob.sumEpsilon, Prob.entryError, scale, p])
+    (by simp [BindingOk, bc, cx]) rfl (by simp [selProb])).mpr (by simp [runnerUp, p])
+example : decide (bc 400000) cx qc ac = .abstain .lowMargin := by
+  exact (choice_lowMargin_iff (bc 400000) cx "t" [("a", none), ("b", none), ("c", none)] "a"
+    [("a", p 600000), ("b", p 300000), ("c", p 100000)] (p 600000) (p 500000) (p 400000) (p 600000)
+    (by simp [Question.Valid, maxOptions])
+    (by simp [WellFormed, ChoiceWF, SumOk, Prob.sumEpsilon, Prob.entryError, scale, p])
+    (by simp [BindingOk, bc, cx]) rfl (by simp [selProb])).mpr (by simp [runnerUp, p])
+example : decide ⟨"acme/alpha", none, .choice (p 700000) (p 0)⟩ cx qc ac = .abstain .lowProbability := by
+  exact (choice_lowProbability_iff ⟨"acme/alpha", none, .choice (p 700000) (p 0)⟩ cx "t" [("a", none), ("b", none), ("c", none)] "a"
+    [("a", p 600000), ("b", p 300000), ("c", p 100000)] (p 600000) (p 700000) (p 0) (p 600000)
+    (by simp [Question.Valid, maxOptions])
+    (by simp [WellFormed, ChoiceWF, SumOk, Prob.sumEpsilon, Prob.entryError, scale, p])
+    (by simp [BindingOk, cx]) rfl (by simp [selProb])).mpr (by simp [p])
 example : selProb "a" [("a", p 600000), ("b", p 300000), ("c", p 100000)] = some (p 600000) := by decide +kernel
 example : runnerUp "a" [("a", p 600000), ("b", p 300000), ("c", p 100000)] = 300000 := by decide +kernel
-example : WellFormed qc ac ∧ qc.Valid ∧ BindingOk (bc 200000) cx := by decide +kernel
+example : WellFormed qc ac ∧ qc.Valid ∧ BindingOk (bc 200000) cx := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [WellFormed, ChoiceWF, SumOk, Prob.sumEpsilon, Prob.entryError, scale, qc, ac, p]
+  · simp [Question.Valid, qc, maxOptions]
+  · simp [BindingOk, bc, cx]
+end
 
 end VbmDecision

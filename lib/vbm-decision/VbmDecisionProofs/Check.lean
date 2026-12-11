@@ -1,8 +1,12 @@
-import VbmDecision.Check
+module
+
+public import VbmDecision.Check
 /-! # Checking questions and answers (S3): proofs
 
 T1 `check-sound-complete`: `checkAnswer q a = ok ()` iff `WellFormed q a`, and likewise `Question.check` for `Question.Valid` and `Question.checkThresholds` for `Question.ThresholdsValid`. Each check is a chain of guards; a chain succeeds iff every guard holds. -/
 namespace VbmDecision
+
+@[expose] public section
 
 theorem guardWith_ok (c : Prop) [Decidable c] (code : RefusalCode) (field : String) (k : Except Refusal Unit) :
     guardWith c code field k = .ok () ↔ c ∧ k = .ok () := by
@@ -77,11 +81,13 @@ example : checkAnswer (.box "i") (.box ⟨p 600000, p 200000, p 100000, p 900000
 example : checkAnswer (.box "i") (.box ⟨p 200000, p 200000, p 100000, p 900000⟩ (p 800000)) = .error ⟨.boxEmpty, "box"⟩ := by rfl
 example : checkAnswer (.noul "i" none) (.choice "a" [] (p 0)) = .error ⟨.typeMismatch, ""⟩ := by rfl
 
-example : (Question.noul "i" none).checkThresholds (.noul (p 300000) (p 800000)) = .ok () := by rfl
-example : (Question.noul "i" none).checkThresholds (.noul (p 800000) (p 800000)) = .error ⟨.badThresholds, "thresholds"⟩ := by rfl
+example : (Question.noul "i" none).checkThresholds (.noul (p 300000) (p 800000)) = .ok () := by simp [Question.checkThresholds, guardWith, Question.ThresholdsValid, Question.kindOf, Thresholds.kindOf, p]
+example : (Question.noul "i" none).checkThresholds (.noul (p 800000) (p 800000)) = .error ⟨.badThresholds, "thresholds"⟩ := by simp [Question.checkThresholds, guardWith, Question.ThresholdsValid, Question.kindOf, Thresholds.kindOf, p]
 example : (Question.noul "i" none).checkThresholds (.box (p 800000)) = .error ⟨.thresholdKind, "thresholds"⟩ := by rfl
-example : qs.checkThresholds (.score 1000000 2000000 (p 500000)) = .ok () := by rfl
-example : qs.checkThresholds (.score 2000000 1000000 (p 500000)) = .error ⟨.badThresholds, "thresholds"⟩ := by rfl
-example : qs.checkThresholds (.score 1000000 3000000 (p 500000)) = .error ⟨.badThresholds, "thresholds"⟩ := by rfl
+example : qs.checkThresholds (.score 1000000 2000000 (p 500000)) = .ok () := by simp [Question.checkThresholds, guardWith, Question.ThresholdsValid, Question.kindOf, Thresholds.kindOf, qs, scale]
+example : qs.checkThresholds (.score 2000000 1000000 (p 500000)) = .error ⟨.badThresholds, "thresholds"⟩ := by simp [Question.checkThresholds, guardWith, Question.ThresholdsValid, Question.kindOf, Thresholds.kindOf, qs]
+example : qs.checkThresholds (.score 1000000 3000000 (p 500000)) = .error ⟨.badThresholds, "thresholds"⟩ := by simp [Question.checkThresholds, guardWith, Question.ThresholdsValid, Question.kindOf, Thresholds.kindOf, qs, scale]
+
+end
 
 end VbmDecision

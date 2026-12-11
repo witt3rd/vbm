@@ -1,6 +1,10 @@
-import VbmDecision.Prob
+module
+
+public import VbmDecision.Prob
 /-! # Probabilities and exact decimals: P1 to P4 (S1a) -/
 namespace VbmDecision
+
+@[expose] public section
 
 open Decimal Prob
 
@@ -218,5 +222,7 @@ example : Decimal.toScaled ⟨false, 1000001, -6⟩ = .ok 1000001 := rfl
 -- Non-vacuity of the sum rule's definition: 0.6 + 0.4 within the tolerance, 0.7 + 0.1 not.
 example : SumOk 2 [⟨600000, by decide⟩, ⟨400000, by decide⟩] := by decide
 example : ¬ SumOk 2 [⟨700000, by decide⟩, ⟨100000, by decide⟩] := by decide
+
+end
 
 end VbmDecision

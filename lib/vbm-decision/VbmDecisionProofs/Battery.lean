@@ -495,10 +495,8 @@ theorem gapless_covers {α : Type} (s : Rat) (hs1 : s ≤ 1) : ∀ (l : List (Ba
       unfold Band.Ok at hbo
       simp only [decide_eq_false_iff_not] at hh'
       have hsh : b.hi ≤ s := by grind
-      have hh1 : b.hi < 1 := by
-        rcases Classical.em (b.hi < 1) with h | h
-        · exact h
-        · exfalso; apply hh'; grind
+      have hh1 : b.hi < 1 :=
+        if h : b.hi < 1 then h else False.elim (hh' (by grind))
       exact ih b.hi (k + 1) hr hg' hsh hh1
 
 /-- B15: for a table without a gap every score in `[0, 1]` has a band. -/
@@ -702,22 +700,36 @@ theorem verdictOf_conflict {α : Type} [DecidableEq α] (t : Table α) (os : Lis
         · exact h
       exact verdictOf_cons_conflict t o rest sc x hx2 hx'
 
+private theorem exists_ne_of_all_false {α : Type} [DecidableEq α] (y : α) :
+    ∀ (l : List α), (l.all fun x => Decidable.decide (x = y)) = false → ∃ x ∈ l, x ≠ y
+  | [], h => by simp at h
+  | x :: rest, h => by
+    simp only [List.all_cons, Bool.and_eq_false_iff, decide_eq_false_iff_not] at h
+    rcases h with hne | hrest
+    · exact ⟨x, List.mem_cons_self, hne⟩
+    · obtain ⟨z, hz, hne⟩ := exists_ne_of_all_false y rest hrest
+      exact ⟨z, List.mem_cons_of_mem _ hz, hne⟩
+
 theorem verdictOf_decided_of_ne_nil {α : Type} [DecidableEq α] (t : Table α) (os : List α) (sc : Option Rat) (o : α)
     (hne : os ≠ []) (h : (verdictOf t os sc).1 = .decided o) : ∀ x ∈ os, x = o := by
   cases os with
   | nil => exact absurd rfl hne
   | cons y rest =>
-    by_cases hu : ∀ x ∈ rest, x = y
-    · rw [verdictOf_cons_uniform t y rest sc hu] at h
+    cases hall : rest.all (fun x => Decidable.decide (x = y)) with
+    | true =>
+      have hu : ∀ x ∈ rest, x = y := fun x hx => by
+        have := List.all_eq_true.mp hall x hx
+        simpa using this
+      rw [verdictOf_cons_uniform t y rest sc hu] at h
       simp only [Verdict.decided.injEq] at h
       subst h
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
       · rfl
       · exact hu x hx
-    · exfalso
-      obtain ⟨x, hx, hxy⟩ : ∃ x, x ∈ rest ∧ x ≠ y :=
-        Classical.byContradiction fun hc => hu fun x hx => Classical.byContradiction fun hxy => hc ⟨x, hx, hxy⟩
+    | false =>
+      exfalso
+      obtain ⟨x, hx, hxy⟩ := exists_ne_of_all_false y rest hall
       rw [verdictOf_cons_conflict t y rest sc x hx hxy] at h
       simp at h
 
@@ -955,8 +967,9 @@ theorem veto_decides {α : Type} [DecidableEq α] {b : Battery α} (hv : b.Valid
     intro it' hit'
     by_cases he : it' = it
     · subst he; simp [hf]
-    · have : it'.veto = none := Classical.byContradiction fun hn => he (honly it' hit' hn)
-      simp [fired_none_of_noveto this, he]
+    · cases hv' : it'.veto with
+      | none => simp [fired_none_of_noveto hv', he]
+      | some _ => exact absurd (honly it' hit' (by simp [hv'])) he
   unfold Battery.run
   rw [hfires]
   simp [verdictOf]
@@ -1056,16 +1069,24 @@ theorem verdictOf_perm {α : Type} [DecidableEq α] (t : Table α) {os os' : Lis
   | cons o rest =>
     have hne : os' ≠ [] := fun e => by rw [e] at h; exact absurd h.length_eq (by simp)
     obtain ⟨o', rest', rfl⟩ := List.exists_cons_of_ne_nil hne
-    by_cases hu : ∀ x ∈ o :: rest, x = o
-    · have hu' : ∀ x ∈ o' :: rest', x = o := fun x hx => hu x (h.symm.subset hx)
+    cases hall : rest.all (fun x => Decidable.decide (x = o)) with
+    | true =>
+      have hu : ∀ x ∈ o :: rest, x = o := by
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · rfl
+        · have := List.all_eq_true.mp hall x hx
+          simpa using this
+      have hu' : ∀ x ∈ o' :: rest', x = o := fun x hx => hu x (h.symm.subset hx)
       have hoo : o' = o := hu' o' List.mem_cons_self
       rw [verdictOf_cons_uniform t o rest sc (fun x hx => hu x (List.mem_cons_of_mem _ hx)),
         hoo, verdictOf_cons_uniform t o rest' sc (fun x hx => hu' x (List.mem_cons_of_mem _ hx))]
-    · obtain ⟨x, hx, hxo⟩ : ∃ x, x ∈ o :: rest ∧ x ≠ o :=
-        Classical.byContradiction fun hc => hu fun x hx => Classical.byContradiction fun hxy => hc ⟨x, hx, hxy⟩
+    | false =>
+      obtain ⟨x, hx, hxo⟩ := exists_ne_of_all_false o rest hall
+      have hx1 : x ∈ o :: rest := List.mem_cons_of_mem _ hx
       have hx2 : o ∈ o :: rest := List.mem_cons_self
-      rw [verdictOf_conflict t _ sc x o hx hx2 hxo,
-        verdictOf_conflict t _ sc x o (h.subset hx) (h.subset hx2) hxo]
+      rw [verdictOf_conflict t _ sc x o hx1 hx2 hxo,
+        verdictOf_conflict t _ sc x o (h.subset hx1) (h.subset hx2) hxo]
 
 theorem fires_perm {α : Type} {b b' : Battery α} (h : b.items.Perm b'.items) (as : Answers) : (b.fires as).Perm (b'.fires as) :=
   h.filterMap _

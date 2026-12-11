@@ -1,10 +1,14 @@
-import VbmDecision.UiBoundary
+module
+
+public import VbmDecision.UiBoundary
 
 /-!
 # `VbmDecisionProofs.UiBoundary`: Proofs of the UI authority-boundary laws
 -/
 
 namespace VbmDecision.UiBoundary
+
+@[expose] public section
 
 theorem lawDeclarativeUiNeverMutatesOrApproves : LawDeclarativeUiNeverMutatesOrApproves := by
   intro a ctx ha
@@ -41,5 +45,7 @@ example :
     uiSurfaceMayPerform .mcpApp .mutateState
       { gateAuthorized := true, isReserved := true, humanApproved := true } = true := by
   decide
+
+end
 
 end VbmDecision.UiBoundary

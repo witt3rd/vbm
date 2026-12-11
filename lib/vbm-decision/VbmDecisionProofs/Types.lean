@@ -1,8 +1,12 @@
-import VbmDecision.Types
+module
+
+public import VbmDecision.Types
 /-! # The types (S2): the tag maps, with witnesses
 
 The spec's property section names no property of this slice (types only). The one-line tag maps are checked here, one witness per constructor. -/
 namespace VbmDecision
+
+@[expose] public section
 
 /-- An answer and a question of the same constructor have the same kind tag. -/
 theorem kindOf_noul (i : String) (c : Option (String × String)) (p : Prob) :
@@ -21,5 +25,7 @@ example : Kind.noul ≠ Kind.box := by decide
 /-- An outcome of each constructor, over a placeholder refusal type. -/
 example : (Outcome.refused (ρ := Nat) 0) ≠ .abstain .lowMargin := by decide
 example : (Outcome.decided (ρ := Nat) .yes) ≠ .decided .no := by decide
+
+end
 
 end VbmDecision
