@@ -1,9 +1,13 @@
-import LeanJsonProofs.Parse
+module
+
+public import LeanJsonProofs.Parse
 /-! # The pinned policies as checked examples (PROPOSED: docs/decisions/0001-vbm-json.md section 5)
 
 Each is a closed statement about the reference, checked by evaluation in the kernel (`rfl`, no `native_decide`), so it is a theorem that the specification says this, and the
 same inputs are in the shared vectors. About the specification, not the code the exports run. -/
 namespace LeanJson
+
+@[expose] public section
 
 set_option maxRecDepth 100000
 
@@ -82,5 +86,7 @@ theorem parse_open_brackets_is_depth (k : Nat) (rest : Bytes) (hk : maxDepth < k
 /-- 100000 deep is the same error code (the budget runs out after `maxDepth` levels, whatever follows). -/
 theorem depth_100000_is_error_code : parse (List.replicate 100000 0x5B ++ List.replicate 100000 0x5D) = .error .depth :=
   parse_open_brackets_is_depth 100000 _ (by unfold maxDepth; omega)
+
+end
 
 end LeanJson
