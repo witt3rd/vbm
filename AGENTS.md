@@ -61,3 +61,6 @@ is configured, are `not-measurable` with the reason named, so a verdict is `fail
 ## Active Plan of Record & Lean 4.35.0 `module` Hygiene
 - **Plan of record:** [`docs/PLAN.md`](docs/PLAN.md) defines the four ordered priorities for the family hub (1: `scripts/score` Part 3 for all 17 libraries & issue #6; 2: registry hygiene issues #1/#2/#3; 3: Lean 4.35.0 `module` + `@[expose] public section` hygiene across `lib/vbm-*`; 4: next `ROADMAP.md` libraries `vbm-rt`, `vbm-http1`, `vbm-jsonrpc`, `vbm-mcp`, `vbm-acp`).
 - **Lean 4.35.0 `module` convention:** Prefer `module` on line 1 with `@[expose] public section ... end` for exported declarations/theorems so proof terms stay in `.olean.private` and do not inflate downstream RAM.
+
+## Lean 4.36.0 Engineering Practice
+- **Lean 4.36.0 VBM skill (load first):** Before authoring, refactoring, or debugging Lean 4.36.0 specs or proofs, load `.agents/skills/lean4-vbm/SKILL.md` (line-1 `module` / `.olean.private` RAM hygiene, `#min_imports`, ~150–250 LOC `Types`/`Proofs` splits, zero-sorry/axiom & non-vacuity rules, dual-kernel `nl-fast` checks, `bwrap` worktree discipline, and Lean 4.36.0 gotchas like `String.<` / `trimAscii` / `Std.lt_irrefl`).
