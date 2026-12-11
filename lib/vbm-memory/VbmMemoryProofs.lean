@@ -1,3 +1,6 @@
 import VbmMemoryProofs.Note
 import VbmMemoryProofs.Bank
 import VbmMemoryProofs.Attach
+import VbmMemoryProofs.Privacy
+import VbmMemoryProofs.Provenance
+import VbmMemoryProofs.Procedural

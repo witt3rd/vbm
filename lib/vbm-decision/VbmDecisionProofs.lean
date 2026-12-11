@@ -10,3 +10,4 @@ import VbmDecisionProofs.Prob
 import VbmDecisionProofs.Refusal
 import VbmDecisionProofs.Truth
 import VbmDecisionProofs.Types
+import VbmDecisionProofs.UiBoundary
