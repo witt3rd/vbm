@@ -1,0 +1,184 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "All 6 items from plan-I-21-rewire-1 have landed on main, completing module hygiene and Witness coverage for vbm-simd, vbm-sse, vbm-decision, vbm-work, vbm-dispatcher, vbm-orchestrator, vbm-context, vbm-rank, vbm-chunk, and vbm-docstore, with zero Classical.byContradiction/Classical.em in proofs. Remaining I-21 Lean 4.36.0 module hygiene and non-vacuity Witness gaps: (1) lib/vbm-json has all 34 non-Ledger LeanJsonProofs modules (plus CompatDiff partial def) without line-1 `module`; (2) lib/vbm-llm has 12 remaining non-Ledger VbmLlmProofs modules (Error, OpenRouter, OpenAI/*, Anthropic/*) without `module`; (3) pre-v0.1.0 and core libraries vbm-forecast (8 modules), vbm-prob (18 modules), vbm-rng (11 modules), vbm-memory (6 modules), and vbm-scoreboard (5 modules) lack `module` hygiene and `Witness.lean`; (4) vbm-acp, vbm-mcp, vbm-jsonrpc (also Bytes.lean lacking `module`), and vbm-areas (also spec/Compose.lean lacking `module`) lack `Witness.lean`.",
+    "rationale": "Decompose the remaining I-21 module hygiene and non-vacuity Witness remediation into 8 strictly disjoint-file vertical slices across distinct libraries/layers (7 parallel items at depth 0, 1 item at depth 1: `json-proofs-simd-compat-module` depends on `json-proofs-core-module`). Each slice updates its modules to line-1 `module` with `@[expose] public section` where needed, adds non-vacuity `Witness.lean` where missing, and passes its per-library Tier 1 gate.",
+    "priorities": "P0: Opt `LeanJsonProofs` (split into core and SIMD/compat/witness layers) and remaining `VbmLlmProofs` modules into Lean 4.36.0 `module` hygiene. P1: Close remaining `module` + `Witness.lean` gaps across `vbm-forecast`, `vbm-prob`, `vbm-rng`, `vbm-memory`, `vbm-scoreboard`, `vbm-acp`, `vbm-mcp`, `vbm-jsonrpc`, and `vbm-areas`.",
+    "risks": "Converting proof modules to line-1 `module` requires `public import` / `@[expose] public section` on exported theorems and definitions so downstream proof modules, `Witness.lean`, and `Ledger.lean` continue to elaborate without visibility errors; `Ledger.lean` files that import non-module `LandLedger` must remain non-module."
+  },
+  "items": [
+    {
+      "slug": "json-proofs-core-module",
+      "title": "vbm-json: add Lean 4.36.0 module hygiene to core LeanJsonProofs modules",
+      "files": [
+        "lib/vbm-json/LeanJsonProofs/Grammar.lean",
+        "lib/vbm-json/LeanJsonProofs/Leaf.lean",
+        "lib/vbm-json/LeanJsonProofs/Str.lean",
+        "lib/vbm-json/LeanJsonProofs/Reference.lean",
+        "lib/vbm-json/LeanJsonProofs/ReferenceComplete.lean",
+        "lib/vbm-json/LeanJsonProofs/Parse.lean",
+        "lib/vbm-json/LeanJsonProofs/Policy.lean",
+        "lib/vbm-json/LeanJsonProofs/Print.lean",
+        "lib/vbm-json/LeanJsonProofs/FastFuel.lean",
+        "lib/vbm-json/LeanJsonProofs/FastLeaf.lean",
+        "lib/vbm-json/LeanJsonProofs/Tape.lean",
+        "lib/vbm-json/LeanJsonProofs/Layout.lean",
+        "lib/vbm-json/LeanJsonProofs/FastTape.lean",
+        "lib/vbm-json/LeanJsonProofs/FastNum.lean",
+        "lib/vbm-json/LeanJsonProofs/FastStr.lean",
+        "lib/vbm-json/LeanJsonProofs/Fast.lean",
+        "lib/vbm-json/LeanJsonProofs/FastLoop.lean",
+        "lib/vbm-json/LeanJsonProofs/PrintBytes.lean",
+        "lib/vbm-json/LeanJsonProofs/PrintTape.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "json-proofs-simd-compat-module",
+      "title": "vbm-json: add Lean 4.36.0 module hygiene to SIMD/C-ABI/Compat/Witness LeanJsonProofs modules",
+      "files": [
+        "lib/vbm-json/LeanJsonProofs/Stage1.lean",
+        "lib/vbm-json/LeanJsonProofs/Swar.lean",
+        "lib/vbm-json/LeanJsonProofs/PrintSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseW.lean",
+        "lib/vbm-json/LeanJsonProofs/Stage1Avx.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseU.lean",
+        "lib/vbm-json/LeanJsonProofs/NumFlag.lean",
+        "lib/vbm-json/LeanJsonProofs/StrU.lean",
+        "lib/vbm-json/LeanJsonProofs/Stack.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseC.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatRound.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatDiff.lean",
+        "lib/vbm-json/LeanJsonProofs/ShimHeader.lean",
+        "lib/vbm-json/LeanJsonProofs/Witness.lean"
+      ],
+      "deps": [
+        "json-proofs-core-module"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "llm-proofs-module-remaining",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to remaining OpenAI/Anthropic/Error VbmLlmProofs modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs/Error.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenRouter.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Response.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Render.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Stream.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Request.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Event.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Request.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/RequestDecode.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Response.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Stream.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Turn.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "forecast-module-and-witness",
+      "title": "vbm-forecast: add Lean 4.36.0 module hygiene to VbmForecastProofs and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-forecast/VbmForecastProofs.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Core.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Rep.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Brier.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Ordered.lean",
+        "lib/vbm-forecast/VbmForecastProofs/LogScore.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Calibration.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Compare.lean",
+        "lib/vbm-forecast/VbmForecastProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "prob-module-and-witness",
+      "title": "vbm-prob: add module hygiene to VbmProbProofs and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-prob/VbmProbProofs.lean",
+        "lib/vbm-prob/VbmProbProofs/Apportion.lean",
+        "lib/vbm-prob/VbmProbProofs/Core.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Canon.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Condition.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Map.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Mixture.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Normalize.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Quantile.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Query.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Scaled.lean",
+        "lib/vbm-prob/VbmProbProofs/Limits.lean",
+        "lib/vbm-prob/VbmProbProofs/Prob.lean",
+        "lib/vbm-prob/VbmProbProofs/Prob/Bayes.lean",
+        "lib/vbm-prob/VbmProbProofs/Refusal.lean",
+        "lib/vbm-prob/VbmProbProofs/Scaled.lean",
+        "lib/vbm-prob/VbmProbProofs/Vectors.lean",
+        "lib/vbm-prob/VbmProbProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "rng-module-and-witness",
+      "title": "vbm-rng: add module hygiene to VbmRngProofs and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-rng/VbmRngProofs.lean",
+        "lib/vbm-rng/VbmRngProofs/Below.lean",
+        "lib/vbm-rng/VbmRngProofs/Bernoulli.lean",
+        "lib/vbm-rng/VbmRngProofs/Core.lean",
+        "lib/vbm-rng/VbmRngProofs/Fraction.lean",
+        "lib/vbm-rng/VbmRngProofs/Mix.lean",
+        "lib/vbm-rng/VbmRngProofs/Refusal.lean",
+        "lib/vbm-rng/VbmRngProofs/Shuffle.lean",
+        "lib/vbm-rng/VbmRngProofs/Split.lean",
+        "lib/vbm-rng/VbmRngProofs/Stream.lean",
+        "lib/vbm-rng/VbmRngProofs/Vectors.lean",
+        "lib/vbm-rng/VbmRngProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "memory-scoreboard-module-witness",
+      "title": "vbm-memory & vbm-scoreboard: add module hygiene to Proofs and add non-vacuity Witness modules",
+      "files": [
+        "lib/vbm-memory/VbmMemoryProofs.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Note.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Bank.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Attach.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Privacy.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Provenance.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Procedural.lean",
+        "lib/vbm-memory/VbmMemoryProofs/Witness.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Direction.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Core.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Journal.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Provider.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "protocol-areas-witness-and-module",
+      "title": "vbm-acp/mcp/jsonrpc/areas: add non-vacuity Witness modules and module hygiene to Bytes/Compose",
+      "files": [
+        "lib/vbm-acp/VbmAcpProofs/Witness.lean",
+        "lib/vbm-mcp/VbmMcpProofs/Witness.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Bytes.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Witness.lean",
+        "lib/vbm-areas/spec/Compose.lean",
+        "lib/vbm-areas/VbmAreasProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    }
+  ]
+}
