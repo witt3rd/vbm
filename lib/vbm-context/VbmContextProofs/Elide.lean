@@ -1,4 +1,6 @@
-import VbmContext.Elide
+module
+
+public import VbmContext.Elide
 import VbmContextProofs.Excerpt
 /-! Claims about elision. Per block: `shrink` only ever sets the `elided` flag, never on a block that is already elided, never on a block that is not bulky, and a bulky block costs strictly less once elided (`shrink_cost_lt`).
 Per context (`elideOld`): every block is kept with its role, kind, handle and size (so roles and call order survive: `elideOld_map`); the first block is never edited (`elideOld_head`); the latest `k` turns are never edited and are
@@ -6,6 +8,8 @@ exactly `k` turns once there are more (`elideOld_recent`); a block already elide
 no old block stays bulky (`elideOld_decomp`, `shrink_not_bulky`). Per epoch (`Ctx.elide`): one bump exactly when the context changed, none otherwise, so a second elision never bumps (`ctx_elide_idem`).
 Nothing here mentions a window, a token limit or a model: the decision reads block sizes and recency only. -/
 namespace VbmContext
+
+@[expose] public section
 
 /-! ### One block -/
 
@@ -291,5 +295,7 @@ theorem ctx_push_prefix (c : Ctx) (b : Block) : c.blocks <+: (c.push b).blocks :
 theorem elide_last (l : List Block) : (elide l).getLast? = l.getLast? := elideOld_last keepTurns_pos l
 
 theorem elide_small {l : List Block} (h : assistants (l.map Block.role) ≤ keepTurns) : elide l = l := elideOld_small h
+
+end
 
 end VbmContext

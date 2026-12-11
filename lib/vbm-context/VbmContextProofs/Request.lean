@@ -1,8 +1,12 @@
-import VbmContext.Request
-import VbmContextProofs.Tail
+module
+
+public import VbmContext.Request
+public import VbmContextProofs.Tail
 import VbmContextProofs.Prompt
 /-! Claims about the request and the history: the render equation, a history that never holds a tail, identical prefix bytes across calls. -/
 namespace VbmContext
+
+@[expose] public section
 
 /-- **The render equation**: a request is the history's own rendering followed by the tail, nothing else. -/
 theorem request_take (h t : List String) : (request h t).take h.length = h := by simp [request]
@@ -63,5 +67,7 @@ theorem fullRequest_prefix_stable (p : PrimaryPrompt) (w s s' : List String) (o 
     rw [this]
     exact List.take_left' (by simp [render_length])
   rw [key, key]
+
+end
 
 end VbmContext

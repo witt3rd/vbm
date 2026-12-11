@@ -1,7 +1,11 @@
-import VbmContext.Prompt
+module
+
+public import VbmContext.Prompt
 import Std.Data.String.ToNat
 /-! Claims about the primary prompt: a pure, injective rendering whose bytes open every context of the agent, whatever follows. -/
 namespace VbmContext
+
+@[expose] public section
 
 theorem render_length (p : PrimaryPrompt) : p.render.length = 6 := rfl
 
@@ -27,5 +31,7 @@ theorem render_prefix (p : PrimaryPrompt) (workspace rest : List String) : p.ren
 /-- Two calls of the same agent (same prompt, any later parts) share the whole prompt as an identical prefix. -/
 theorem context_prefix_identical (p : PrimaryPrompt) (w w' r r' : List String) : (context p w r).take 6 = (context p w' r').take 6 := by
   rw [context_take, context_take]
+
+end
 
 end VbmContext

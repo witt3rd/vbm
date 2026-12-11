@@ -1,7 +1,11 @@
-import VbmContext.Excerpt
+module
+
+public import VbmContext.Excerpt
 /-! Claims about the excerpt: the text shown is the whole text when it fits; otherwise it is the head, a note and the tail, the head and the tail whole characters from the two ends of the text, the note's count exactly the omitted middle,
 and the length at most the budget plus the note. Not proved: that the caller keeps the whole text under the handle (that is the caller's write), and a bound on the note itself (it carries a tool name and numbers). -/
 namespace VbmContext
+
+@[expose] public section
 
 theorem headBytes_size : ∀ (n : Nat) (cs : List Char), bytesOf (headBytes n cs) ≤ n
   | _, [] => by simp [headBytes, bytesOf]
@@ -133,5 +137,7 @@ theorem excerpt_ends_nonempty (budget : Nat) (out : String) (hb : 8 ≤ budget) 
 
 /-- The fixed budget leaves room for a character at each end. -/
 theorem excerptBytes_room : 8 ≤ excerptBytes := by decide
+
+end
 
 end VbmContext

@@ -1,6 +1,10 @@
-import VbmContext
+module
+
+public import VbmContext.State
 /-! Claims about `VbmContext.State`: what a patch or a compaction can never take away, idempotence and the size bound. -/
 namespace VbmContext
+
+@[expose] public section
 
 /-- `t` keeps everything of `s` that must survive: the goal, each obligation (same id and text, `met` never reverts) and each pinned fact (same key, still pinned). -/
 def Keeps (s t : State) : Prop :=
@@ -105,5 +109,7 @@ theorem compact_keysDistinct (n : Nat) (s : State) (h : s.KeysDistinct) : (compa
   have hs : (capFacts (protectedBy s.obligations) n s.facts).Sublist (s.facts.filter (protectedBy s.obligations) ++ s.facts.filter (!protectedBy s.obligations ·)) :=
     (List.take_sublist _ _).append_left _
   exact (hs.map (·.key)).nodup ((hp.map (·.key)).nodup_iff.2 (show (s.facts.map (·.key)).Nodup from h))
+
+end
 
 end VbmContext

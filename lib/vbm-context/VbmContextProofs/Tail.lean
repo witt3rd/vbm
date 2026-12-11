@@ -1,6 +1,11 @@
-import VbmContext.Tail
+module
+
+public import VbmContext.Tail
 /-! Claims about the ephemeral tail: bounded by its caps, determined by (configuration, view), in spec order, every over-cap or cut slot named, every piece passed through the redaction hook. -/
 namespace VbmContext
+
+@[expose] public section
+
 variable {N V : Type} (render : N → V → Option String) (redact : String → String) (v : V) (total : Nat)
 
 /-- Bytes of a list of texts. -/
@@ -132,5 +137,7 @@ theorem tail_of_view {S : Type} (view : S → V) (spec : EphemeralSpec N) (s s' 
 /-- The marker is absent exactly when nothing was dropped. -/
 theorem marker_none_iff (nameStr : N → String) (t : Tail N) : t.marker nameStr = none ↔ t.dropped = [] := by
   cases h : t.dropped <;> simp [Tail.marker, h]
+
+end
 
 end VbmContext
