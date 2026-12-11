@@ -1,0 +1,112 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "6 of 9 items from plan-I-21-10 have already landed on main (json-structural-beq in 819ef34, rank-chunk-witness-and-module in e483424/cb48de4, decision-constructive-and-module in d389ecc, areas-constructive-and-module in 553e8e4, sse-module-and-witness in 258ab82, context-module-and-witness in 3c1d043). Remaining from I-21: (1) simd-proofs-constructive-witness is deadlocked in the item dependency graph on simd-module-spec-lanes (non-ready/non-in-flight), while all 26 src files in lib/vbm-simd still lack line-1 `module`, VbmSimdProofs/Find.lean & Shims.lean still have 3 `Classical.byContradiction` uses, and VbmSimdProofs/Witness.lean is missing; (2) lib/vbm-json still has 3 `LeanJsonSimd` files without `module` and 7 `Classical.byContradiction` uses in ParseC/ParseSimd/ParseW (plus 1 in CompatRound); (3) lib/vbm-sse still has 8 `LeanSse` / `LeanSseProofs` files without `module` (LeanSse.lean, Abi, Fast, Vectors, LeanSseProofs.lean, Proof Abi/Fast/Ledger); (4) lib/vbm-docstore still lacks `VbmDocstoreProofs/Witness.lean` and `module` on VbmDocstoreProofs/Ledger; and (5) lib/vbm-prob still has 13 `Classical.byContradiction` uses across Apportion, Dist, Normalize, Quantile, and Scaled.",
+    "rationale": "Rewire and replace the deadlocked `simd-proofs-constructive-witness -> simd-module-spec-lanes` dependency using fresh slugs and strictly disjoint file sets across 6 parallelizable items (max dependency depth 1). At depth 0 (5 parallel items): `simd-module-spec-lanes-r1` converts VbmSimd runtime modules to Lean 4.36.0 `module` + `@[expose] public section`; `json-simd-module-constructive-r1` converts LeanJsonSimd to `module` and eliminates `Classical.byContradiction` in ParseC/ParseSimd/ParseW; `sse-module-remaining-r1` finishes `module` hygiene on the remaining 8 vbm-sse modules; `docstore-witness-and-module-r1` adds VbmDocstoreProofs/Witness.lean and `module` hygiene on VbmDocstoreProofs/Ledger; and `prob-constructive-proofs-r1` eliminates the 13 `Classical.byContradiction` uses in vbm-prob. At depth 1 (1 item depending only on `simd-module-spec-lanes-r1`): `simd-proofs-constructive-witness-r1` converts VbmSimdProofs to `module`, replaces the 3 `Classical.byContradiction` uses, and adds VbmSimdProofs/Witness.lean.",
+    "priorities": "P0: Unblock vbm-simd (`simd-module-spec-lanes-r1` -> `simd-proofs-constructive-witness-r1`) and finish `vbm-json` (`json-simd-module-constructive-r1`). P1: Finish remaining `vbm-sse` and `vbm-docstore` module/witness gaps and eliminate `Classical.byContradiction` in `vbm-prob`.",
+    "risks": "Converting `VbmSimd` to `module` on line 1 requires `@[expose] public section` on exported definitions/theorems so downstream `VbmSimdProofs` and `vbm-json` (`LeanJsonSimd`) continue to see unfoldings; sequencing `simd-proofs-constructive-witness-r1` after `simd-module-spec-lanes-r1` prevents merge conflicts and ensures proofs compile against the new module boundary."
+  },
+  "items": [
+    {
+      "slug": "simd-module-spec-lanes-r1",
+      "title": "vbm-simd: opt all VbmSimd runtime modules into Lean 4.36.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/Spec.lean",
+        "lib/vbm-simd/VbmSimd/Shims.lean",
+        "lib/vbm-simd/VbmSimd/PrefixXor.lean",
+        "lib/vbm-simd/VbmSimd/Escape.lean",
+        "lib/vbm-simd/VbmSimd/Lanes.lean",
+        "lib/vbm-simd/VbmSimd/Bytes.lean",
+        "lib/vbm-simd/VbmSimd/Cursor.lean",
+        "lib/vbm-simd/VbmSimd/Find.lean",
+        "lib/vbm-simd/VbmSimd/Inset.lean",
+        "lib/vbm-simd/VbmSimd/Append.lean",
+        "lib/vbm-simd/VbmSimd/Classify.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "simd-proofs-constructive-witness-r1",
+      "title": "vbm-simd: convert VbmSimdProofs to module, replace Classical.byContradiction, and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-simd/VbmSimdProofs.lean",
+        "lib/vbm-simd/VbmSimdProofs/Find.lean",
+        "lib/vbm-simd/VbmSimdProofs/Shims.lean",
+        "lib/vbm-simd/VbmSimdProofs/Cursor.lean",
+        "lib/vbm-simd/VbmSimdProofs/Lanes.lean",
+        "lib/vbm-simd/VbmSimdProofs/PrefixXor.lean",
+        "lib/vbm-simd/VbmSimdProofs/Escape.lean",
+        "lib/vbm-simd/VbmSimdProofs/Bytes.lean",
+        "lib/vbm-simd/VbmSimdProofs/Classify.lean",
+        "lib/vbm-simd/VbmSimdProofs/Inset.lean",
+        "lib/vbm-simd/VbmSimdProofs/Append.lean",
+        "lib/vbm-simd/VbmSimdProofs/Bits.lean",
+        "lib/vbm-simd/VbmSimdProofs/Mask.lean",
+        "lib/vbm-simd/VbmSimdProofs/Pack.lean",
+        "lib/vbm-simd/VbmSimdProofs/Witness.lean"
+      ],
+      "deps": [
+        "simd-module-spec-lanes-r1"
+      ],
+      "priority": 0
+    },
+    {
+      "slug": "json-simd-module-constructive-r1",
+      "title": "vbm-json: add module hygiene to LeanJsonSimd and replace Classical.byContradiction in Parse/CompatRound proofs",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd/Stage1.lean",
+        "lib/vbm-json/LeanJsonSimd/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/PrintSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseC.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseW.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatRound.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "sse-module-remaining-r1",
+      "title": "vbm-sse: add Lean 4.36.0 module hygiene to remaining LeanSse and LeanSseProofs modules",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/Abi.lean",
+        "lib/vbm-sse/LeanSse/Fast.lean",
+        "lib/vbm-sse/LeanSse/Vectors.lean",
+        "lib/vbm-sse/LeanSseProofs.lean",
+        "lib/vbm-sse/LeanSseProofs/Abi.lean",
+        "lib/vbm-sse/LeanSseProofs/Fast.lean",
+        "lib/vbm-sse/LeanSseProofs/Ledger.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "docstore-witness-and-module-r1",
+      "title": "vbm-docstore: add non-vacuity Witness module and module hygiene to VbmDocstoreProofs/Ledger",
+      "files": [
+        "lib/vbm-docstore/VbmDocstoreProofs.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Ledger.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "prob-constructive-proofs-r1",
+      "title": "vbm-prob: replace Classical.byContradiction with constructive proofs across Apportion and Dist",
+      "files": [
+        "lib/vbm-prob/VbmProbProofs/Apportion.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Normalize.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Quantile.lean",
+        "lib/vbm-prob/VbmProbProofs/Dist/Scaled.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    }
+  ]
+}
