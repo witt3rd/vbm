@@ -3,7 +3,6 @@ module
 public import VbmScoreboard.Core
 public import VbmScoreboardWire.Format
 public import VbmScoreboardWire.Provider
-import VbmScoreboardProofs.Wire
 /-! # The provider's outcome, proved
 
 * `readProvider_failed`, `readProvider_timedOut`: a provider that exits nonzero or is stopped is refused, whatever it printed (its partial output is never a reading).

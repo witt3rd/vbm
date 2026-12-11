@@ -1,6 +1,5 @@
 module
 
-public import Lean
 public import VbmScoreboard.Direction
 public import VbmScoreboard.Core
 public import VbmScoreboard.Journal
@@ -8,17 +7,13 @@ public import VbmScoreboardWire.Format
 public import VbmScoreboardWire.Provider
 import VbmScoreboardProofs.Direction
 import VbmScoreboardProofs.Core
-import VbmScoreboardProofs.Wire
 import VbmScoreboardProofs.Journal
 import VbmScoreboardProofs.Provider
-import all Lean.Data.Json.Basic
-import all Lean.Data.Json.FromToJson.Basic
-import all Init.Data.Nat.ToString
 
 /-! # Non-vacuity witnesses for `VbmScoreboardProofs`
 
 Concrete examples showing the hypotheses of the conditional theorems in
-`Direction`, `Core`, `Wire`, `Journal`, and `Provider` are satisfiable. -/
+`Direction`, `Core`, `Journal`, and `Provider` are satisfiable. -/
 
 namespace VbmScoreboardProofs
 
@@ -74,34 +69,15 @@ example :
     rfl, addMetric_refuses_present _ "a" .lower 1 1 (by decide) (by decide),
     startOf_unmentioned [] _ (by simp), by decide +kernel⟩
 
-/-! ### Wire & Provider witnesses -/
+/-! ### Provider witnesses -/
 
-/-- Witness: `decode_encode_readings`, `decode_encode_baseline`, `decode_encode_history`,
-`decodeReadings_refuses_duplicate`, `readProvider_ok`, `readProvider_failed`, and `readProvider_timedOut` hypotheses hold. -/
+/-- Witness: `readProvider_ok`, `readProvider_failed`, and `readProvider_timedOut` hypotheses hold. -/
 example :
-    decodeReadingsWith (tableParse wTable) (encodeReadingsWith tableRender [wR1, wR2]) =
-      .ok [wR1, wR2] ∧
-    decodeBaselineWith (tableParse wTable) (encodeBaselineWith tableRender [wF1, wF2]) =
-      .ok [wF2, wF1] ∧
-    decodeHistoryWith (tableParse wTable) (encodeHistoryWith tableRender [wE1, wE2]) =
-      .ok [wE1, wE2] ∧
-    decodeReadingsWith (tableParse wTable)
-      (encodeReadingsWith tableRender [wR1, { wR2 with metric := "cov" }]) =
-      .error ⟨2, .duplicate "cov"⟩ ∧
     readProvider (.exited 0 "") = .ok [] ∧
     decodeReadings "" = .ok [] ∧
     readProvider (.exited 3 "") = .error (.failed 3) ∧
-    readProvider (.timedOut 5) = .error (.timedOut 5) := by
-  refine ⟨decode_encode_readings _ _ _ wReadingsOK (by decide), ?_,
-    decode_encode_history _ _ _ wEntriesOK,
-    decodeReadings_refuses_duplicate _ _ wR1 { wR2 with metric := "cov" } rfl
-      ⟨rfl, by decide, rfl⟩ ⟨rfl, by decide, rfl⟩,
-    rfl, readProvider_ok "" [] rfl, readProvider_failed 2 "", readProvider_timedOut 5⟩
-  · have := decode_encode_baseline (tableParse wTable) tableRender [wF1, wF2] wFloorsOK (by decide)
-    have h1 : ¬ (wF1.metric ≤ wF2.metric) := fun h =>
-      (Std.not_le.mpr (String.toList_lt_toList_iff.mp (by decide))) h
-    rw [this]
-    simp [sortFloors, insertFloor, h1]
+    readProvider (.timedOut 5) = .error (.timedOut 5) :=
+  ⟨rfl, readProvider_ok "" [] rfl, readProvider_failed 2 "", readProvider_timedOut 5⟩
 
 end
 

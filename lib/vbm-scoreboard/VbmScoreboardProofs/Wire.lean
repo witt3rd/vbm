@@ -1,17 +1,5 @@
-module
-
-public import Lean
-public import VbmScoreboard.Direction
-public import VbmScoreboard.Core
-public import VbmScoreboardWire.Format
+import VbmScoreboardWire
 import VbmScoreboardProofs.Direction
-import all Lean.Data.Json.Basic
-import all Lean.Data.Json.FromToJson.Basic
-import all Init.Data.Nat.ToString
-import all Init.Data.String.Basic
-import all Init.Data.ByteArray.Basic
-public meta import VbmScoreboard.Core
-public meta import VbmScoreboardWire.Format
 /-! # The wire formats, proved
 
 Every theorem about `VbmScoreboardWire.Format`, each with a non-vacuity witness (an `example` whose hypothesis holds). The definitions are in `VbmScoreboardWire/Format.lean`; the types (`Reading`, `Floor`, `Entry`, `Baseline`) are the core's.
@@ -31,8 +19,6 @@ namespace VbmScoreboardWire
 
 open Lean
 open VbmScoreboard (Reading Floor Entry Baseline Direction Event)
-
-@[expose] public section
 
 /-! ## Lines -/
 
@@ -265,8 +251,7 @@ theorem encodeBaseline_sorted (b : Baseline) :
   sortFloors_ordered b
 
 example : (sortFloors [⟨"b", .lower, 2⟩, ⟨"a", .higher, 1⟩]).map (·.metric) = ["a", "b"] := by
-  have h1 : ¬ ("b" ≤ "a") := fun h => (Std.not_le.mpr (String.toList_lt_toList_iff.mp (by decide))) h
-  simp [sortFloors, insertFloor, h1]
+  decide +kernel
 
 /-! ## The three formats, over any parser and renderer -/
 
@@ -441,10 +426,8 @@ example : decodeReadingsWith (tableParse wTable) (encodeReadingsWith tableRender
 example : decodeBaselineWith (tableParse wTable) (encodeBaselineWith tableRender [wF1, wF2]) =
     .ok [wF2, wF1] := by
   have := decode_encode_baseline (tableParse wTable) tableRender [wF1, wF2] wFloorsOK (by decide)
-  have h1 : ¬ (wF1.metric ≤ wF2.metric) := fun h =>
-    (Std.not_le.mpr (String.toList_lt_toList_iff.mp (by decide))) h
   rw [this]
-  simp [sortFloors, insertFloor, h1]
+  rfl
 
 /-- Witness: `decode_encode_history` on the toy pair. -/
 example : decodeHistoryWith (tableParse wTable) (encodeHistoryWith tableRender [wE1, wE2]) =
@@ -514,7 +497,5 @@ def refusedIs {α : Type} (r : Except Refusal α) (e : Refusal) : Bool :=
   ⟨1, .unknownWord "direction" "up"⟩
 #guard refusedIs (decodeHistory "{\"v\": 1, \"at\": 1, \"metric\": \"a\", \"event\": \"reset\", \"before\": 2, \"after\": 1}\n")
   ⟨1, .missingKey "reason"⟩
-
-end
 
 end VbmScoreboardWire
