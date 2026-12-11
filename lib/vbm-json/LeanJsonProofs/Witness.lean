@@ -1,14 +1,16 @@
-import LeanJson
-import LeanJsonSimd
-import LeanJsonProofs.Parse
-import LeanJsonProofs.Print
-import LeanJsonProofs.Fast
-import LeanJsonProofs.FastLoop
-import LeanJsonProofs.PrintTape
-import LeanJsonProofs.PrintSimd
-import LeanJsonProofs.Stage1
-import LeanJsonProofs.Stage1Avx
-import LeanJsonProofs.ParseC
+module
+
+public import LeanJson
+public import LeanJsonSimd
+public import LeanJsonProofs.Parse
+public import LeanJsonProofs.Print
+public import LeanJsonProofs.Fast
+public import LeanJsonProofs.FastLoop
+public import LeanJsonProofs.PrintTape
+public import LeanJsonProofs.PrintSimd
+public import LeanJsonProofs.Stage1
+public import LeanJsonProofs.Stage1Avx
+public import LeanJsonProofs.ParseC
 
 /-! # Non-vacuity witnesses for `LeanJsonProofs`
 
@@ -17,6 +19,8 @@ are satisfiable, and that the reference parser/printer, fused tape, and SIMD pat
 on concrete inputs. -/
 
 namespace LeanJsonProofs
+
+@[expose] public section
 
 open LeanJson VbmSimd
 
@@ -127,5 +131,7 @@ example :
   refine ⟨⟨_, hok, ?_⟩, ⟨_, herr, ?_⟩⟩
   · rw [parseTapeSimd_eq]; exact parseTapeFast_ok hok
   · rw [parseTapeSimd_eq]; exact parseTapeFast_error herr
+
+end
 
 end LeanJsonProofs

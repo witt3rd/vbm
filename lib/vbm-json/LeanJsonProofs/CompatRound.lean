@@ -1,4 +1,8 @@
-import LeanJson.Compat
+module
+
+public import LeanJson.Compat
+public meta import LeanJson.Compat
+import all Init.Data.Repr
 set_option linter.unusedSimpArgs false
 /-! # `LeanJsonProofs.CompatRound`: the object-key theorems and the injectivity of `compress` of `LeanJson.Compat` (slices d1 to d3 of 3)
 
@@ -14,6 +18,9 @@ What is proved here (every statement complete, nothing assumed):
   back inside any text that holds its characters followed by nothing or a non-whitespace character); no bound on the depth or the length. Witness: `round_witness_nested` (`nestedW`, several levels, escapes, empty members).
 Not here (later work): the round trip of a NUMBER (`num n`: the digits `Int.repr` writes, the fraction and exponent `JsonNumber.toString` writes, read back by `Parser.num`) and so of any value containing one; injectivity with numbers (two numbers can print alike, `⟨10, 1⟩` and `⟨1, 0⟩` both as `1`, so the class excludes them) and with escapes. -/
 namespace LeanJsonProofs.CompatRound
+
+@[expose] public section
+
 open LeanJson.Compat LeanJson.Compat.Json
 
 /-! ## Sorted and unique keys -/
@@ -1054,5 +1061,7 @@ theorem round_witness_nested : parse nestedW.compress = .ok nestedW := round_nes
 
 #guard (match parse nestedW.compress with | .ok v => v.compress == nestedW.compress | _ => false)
 #guard nestedW.compress = "[null,{\"a\\\"b\":[true,[],\"x\\ny\"],\"c\":{},\"d\":{\"e\":[[null]]}},\"😀\"]"
+
+end
 
 end LeanJsonProofs.CompatRound

@@ -1,6 +1,8 @@
-import LeanJsonSimd.ParseSimd
-import LeanJsonProofs.Stage1
-import LeanJsonProofs.FastLoop
+module
+
+public import LeanJsonSimd.ParseSimd
+public import LeanJsonProofs.Stage1
+public import LeanJsonProofs.FastLoop
 /-! # Proof: the index-driven parser is sound (`parseTapeSimd_eq`)
 
 `docs/perf/simd-plan.md`, slices S5 to S7. `runI` is `runT` with `skipWsA` replaced by a lookup in the structural mask (`skipI`) and every error or disagreement declined. The proof is a simulation:
@@ -8,6 +10,9 @@ at every state the position `i` is *good* (`Good`): the structural machine of `L
 position at or after it is where the whitespace skip stops (`skip_good`), and the mask of stage 1 says where that is (`skipI_eq`, from `stage1_spec` and `VbmSimdProofs.nextSet_spec`). After each token the position is good again:
 after an operator (`good_op`), after a string that ends at the first structural position after its opening quote (`good_string`), after a scalar followed by a delimiter (`good_scalar`). -/
 namespace LeanJsonProofs
+
+@[expose] public section
+
 open LeanJson VbmSimd VbmSimdProofs
 
 /-! ## Bytes -/
@@ -712,5 +717,7 @@ theorem parseTapeI_eq (a : ByteArray) : parseTapeI a = parseTapeFast a := by
       rw [e1]
       exact this.symm
   · simp [hsz]
+
+end
 
 end LeanJsonProofs

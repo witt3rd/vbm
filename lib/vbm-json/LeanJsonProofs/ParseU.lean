@@ -1,10 +1,15 @@
-import LeanJsonProofs.ParseW
-import LeanJsonProofs.Stage1Avx
+module
+
+public import LeanJsonProofs.ParseW
+public import LeanJsonProofs.Stage1Avx
 /-! # Proof: `runU` (positions, counters and fuel as `USize`) answers only what `runW` answers (`runU_sound`), and the parser built on it equals the scalar parser (`parseTapeU_eq`)
 
 `LeanJsonSimd/ParseSimd.lean`, `runU`. Every leaf of `runU` is shown equal, through `Nat.toNat`, to the leaf of `runW` it replaces (`byteIsU_eq`, `delimAtU_eq`, `skipU_eq`, `plainOffU_eq`, `scanDigitsU_eq`, `scanNumU_eq`, `lexOkU_eq`, `strU_eq`,
 `putNodeU_eq`); the induction is the one of `runW_sound`, over the same branches, with the bounds that keep every `USize` operation from wrapping (below `simdLimit`, on 32 bits as on 64) carried as hypotheses. -/
 namespace LeanJsonProofs
+
+@[expose] public section
+
 open LeanJson VbmSimd VbmSimdProofs
 
 theorem usize_ge32 : 4294967296 ≤ USize.size := by rcases USize.size_eq with h | h <;> omega
@@ -885,5 +890,7 @@ theorem parseTapeU_eq (a : ByteArray) : parseTapeU a = parseTapeFast a := by
       simp only [hsz, ↓reduceIte, hI] at h
       exact h
   · simp [hsz]
+
+end
 
 end LeanJsonProofs

@@ -1,13 +1,18 @@
-import LeanJsonProofs.ParseU
-import LeanJsonProofs.NumFlag
-import LeanJsonProofs.StrU
-import LeanJsonProofs.Stack
+module
+
+public import LeanJsonProofs.ParseU
+public import LeanJsonProofs.NumFlag
+public import LeanJsonProofs.StrU
+public import LeanJsonProofs.Stack
 /-! # Proof: `runC` (the structural mask carried as a cursor) answers only what `runU` answers (`runC_sound`)
 
 `LeanJsonSimd/ParseSimd.lean`, `runC`. `CurInv m w b lo` says that the cursor `(w, b)` stands at the position `lo`: `b` is the part of word `w` of the mask that lies at or after `lo`, and no bit of the mask is set between `lo` and the word. Then the
 position the cursor reports (`curPosU`) is `skipI m size lo` (`curPos_eq`), the cursor after consuming that bit stands at the position after it (`advK_spec`: `clearLowest`, then the next non-empty word, `nextWordU_spec`), and a cursor that stands at
 `lo` also stands at any later `lo'` below its position (`curInv_skip`). `runC_sound` is then the induction of `runU_sound` with `skipU` replaced by these. -/
 namespace LeanJsonProofs
+
+@[expose] public section
+
 open LeanJson VbmSimd VbmSimdProofs
 
 /-- The cursor `(w, b)` stands at the position `lo`. -/
@@ -954,5 +959,7 @@ theorem parseTapeSimd_eq (a : ByteArray) : parseTapeSimd a = parseTapeFast a := 
       simp only [hu] at hU
       exact hU
   · simp [hsz]
+
+end
 
 end LeanJsonProofs
