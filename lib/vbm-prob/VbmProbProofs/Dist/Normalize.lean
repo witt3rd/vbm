@@ -332,7 +332,7 @@ theorem normalize_support [DecidableEq α] {ws : List (α × Rat)} {d : Dist α}
   · intro hpos
     have hne : weightAt k (canon ws) ≠ 0 := by
       rw [canon_weightAt]; intro h; rw [h] at hpos; exact Rat.lt_irrefl hpos
-    have hin : k ∈ (canon ws).map (·.1) := Classical.byContradiction fun hh => hne (wa_not k _ hh)
+    have hin : k ∈ (canon ws).map (·.1) := Decidable.byContradiction fun hh => hne (wa_not k _ hh)
     obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hin
     have : weightAt b.1 ws = b.2 := by
       rw [← canon_weightAt]; exact wa_mem b.1 b.2 _ (canon_keys_increasing ws) (by simpa using hb)

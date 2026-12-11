@@ -127,7 +127,7 @@ theorem quantile_galois (d : Dist α) {q : Rat} (h0 : 0 < q) {k : α} (hk : d.qu
     q ≤ (d.cdf x).val ↔ Key.le k x := by
   constructor
   · intro hq
-    refine Classical.byContradiction (fun hkx => ?_)
+    refine Decidable.byContradiction (fun hkx => ?_)
     have hxk : x < k := Decidable.of_not_not hkx
     by_cases hex : ∃ a ∈ d.support, Key.le a x
     · obtain ⟨b, hb, hbx, hgr⟩ := exists_greatest_le d.support hex

@@ -353,7 +353,7 @@ theorem apportion_tie {n : Nat} {ws vs : List Nat} (h : apportion n ws = .ok vs)
     have hr : Apportion.remAt n ws i = Apportion.remAt n ws j := by unfold Apportion.remAt; rw [hw]
     have key : j ∈ Apportion.chosen n ws → i ∈ Apportion.chosen n ws := by
       intro hjc
-      apply Classical.byContradiction
+      apply Decidable.byContradiction
       intro hic
       have hp := Apportion.order_pairwise n ws
       rw [Apportion.order_split n ws, List.pairwise_append] at hp

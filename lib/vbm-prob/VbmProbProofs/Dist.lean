@@ -127,13 +127,12 @@ theorem make_ok_iff (lim : Limits) (atoms : List (α × Prob)) :
     have ha := make_atoms h
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro hn; rw [make_tooManyAtoms hn] at h; simp at h
-    · refine Classical.byContradiction fun hb => ?_
-      have : firstWhere (fun a => decide (lim.maxBits < a.2.val.bits)) atoms 0 ≠ none :=
-        fun hn => hb (bits_of_scan_none hn)
-      obtain ⟨⟨i, a⟩, hs⟩ := Option.ne_none_iff_exists'.mp this
-      by_cases hn : lim.maxAtoms < atoms.length
-      · rw [make_tooManyAtoms hn] at h; simp at h
-      · rw [make_numberTooLarge hn hs] at h; simp at h
+    · cases hs : firstWhere (fun a => decide (lim.maxBits < a.2.val.bits)) atoms 0 with
+      | none => exact bits_of_scan_none hs
+      | some r =>
+        by_cases hn : lim.maxAtoms < atoms.length
+        · rw [make_tooManyAtoms hn] at h; simp at h
+        · rw [make_numberTooLarge hn hs] at h; simp at h
     · rintro rfl
       rw [make_emptyDist] at h; simp at h
     · rw [← ha]; exact d.sorted

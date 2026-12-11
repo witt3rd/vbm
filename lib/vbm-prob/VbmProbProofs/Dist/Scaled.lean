@@ -187,12 +187,15 @@ example : -(1 / ((Scale.million.n : Nat) : Rat)) < ((333334 : Nat) : Rat) / (Sca
 /-! ## FX14 -/
 
 omit [Key α] in
-private theorem bits_none {lim : Limits} {ws : List (α × Rat)} (h : ¬ ∀ a ∈ ws, a.2.bits ≤ lim.maxBits) :
-    ∃ i a, firstWhere (fun a : α × Rat => decide (lim.maxBits < a.2.bits)) ws 0 = some (i, a) := by
-  cases hf : firstWhere (fun a : α × Rat => decide (lim.maxBits < a.2.bits)) ws 0 with
-  | some r => exact ⟨r.1, r.2, rfl⟩
-  | none =>
-    exact absurd (fun a ha => by simpa using (firstWhere_eq_none_iff _ _ _).mp hf a ha) h
+private theorem exists_pos_of_sum_pos : ∀ {l : List (α × Nat)}, 0 < (l.map (·.2)).sum → ∃ a ∈ l, 0 < a.2
+  | [], h => by simp at h
+  | a :: t, h => by
+    cases Nat.eq_zero_or_pos a.2 with
+    | inl hz =>
+      simp only [List.map_cons, List.sum_cons, hz, Nat.zero_add] at h
+      obtain ⟨b, hb, hp⟩ := exists_pos_of_sum_pos h
+      exact ⟨b, List.mem_cons_of_mem _ hb, hp⟩
+    | inr hp => exact ⟨a, by simp, hp⟩
 
 /-- FX14: weights that do not sum to the scale are refused, carrying the sum and the scale. -/
 theorem ofScaled_sumNotScale {lim : Limits} {sc : Scale} {ws : List (α × Nat)} (h : (ws.map (·.2)).sum ≠ sc.n) :
@@ -222,7 +225,7 @@ theorem ofScaled_vals {lim : Limits} {sc : Scale} {ws : List (α × Nat)} {d : D
   by_cases hs : (ws.map (·.2)).sum ≠ sc.n
   · simp [hs] at h
   · simp only [hs, ↓reduceIte] at h
-    have hs' : (ws.map (·.2)).sum = sc.n := Classical.byContradiction hs
+    have hs' : (ws.map (·.2)).sum = sc.n := Decidable.byContradiction hs
     cases hk : firstNotInc (ws.map (·.1)) 0 with
     | some i => simp [hk] at h
     | none =>
@@ -233,24 +236,14 @@ theorem ofScaled_vals {lim : Limits} {sc : Scale} {ws : List (α × Nat)} {d : D
       have hnn : ∀ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), 0 ≤ a.2 := fun a ha => by
         obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha; exact Rat.natCast_nonneg
       have hpos : ∃ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), 0 < a.2 := by
-        apply Classical.byContradiction
-        intro hno
-        have hall : ∀ a ∈ ws, a.2 = 0 := fun a ha => by
-          apply Classical.byContradiction
-          intro hne
-          exact hno ⟨(a.1, (a.2 : Rat)), List.mem_map_of_mem ha, Rat.natCast_pos.mpr (Nat.pos_of_ne_zero hne)⟩
-        have : (ws.map (·.2)).sum = 0 := by
-          have : ∀ x ∈ ws.map (·.2), x = 0 := fun x hx => by
-            obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx; exact hall y hy
-          exact List.sum_eq_zero_iff_forall_eq_nat.mpr this
-        have := sc.pos
-        omega
+        obtain ⟨a, ha, hp⟩ := exists_pos_of_sum_pos (hs' ▸ sc.pos)
+        exact ⟨(a.1, (a.2 : Rat)), List.mem_map_of_mem ha, Rat.natCast_pos.mpr hp⟩
       have hn : ¬ lim.maxAtoms < (ws.map (fun a => (a.1, (a.2 : Rat)))).length := fun hh => by
         rw [normalize_tooManyAtoms hh] at h; cases h
-      have hb : ∀ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), a.2.bits ≤ lim.maxBits :=
-        Classical.byContradiction fun hh => by
-          obtain ⟨i, a, ha⟩ := bits_none hh
-          rw [normalize_numberTooLarge hn ha] at h; cases h
+      have hb : ∀ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), a.2.bits ≤ lim.maxBits := by
+        cases hf : firstWhere (fun a : α × Rat => decide (lim.maxBits < a.2.bits)) (ws.map (fun a => (a.1, (a.2 : Rat)))) 0 with
+        | none => intro a ha; simpa using (firstWhere_eq_none_iff _ _ _).mp hf a ha
+        | some r => rw [normalize_numberTooLarge hn hf] at h; cases h
       obtain ⟨d', hd', hv⟩ := normalize_vals hn hb hnn hpos
       rw [hd'] at h
       cases h
@@ -291,17 +284,17 @@ theorem ofScaled_ok_iff (lim : Limits) (sc : Scale) (ws : List (α × Nat)) :
     by_cases hs : (ws.map (·.2)).sum ≠ sc.n
     · simp [hs] at h
     · simp only [hs, ↓reduceIte] at h
-      have hs' : (ws.map (·.2)).sum = sc.n := Classical.byContradiction hs
+      have hs' : (ws.map (·.2)).sum = sc.n := Decidable.byContradiction hs
       cases hk : firstNotInc (ws.map (·.1)) 0 with
       | some i => simp [hk] at h
       | none =>
         simp only [hk] at h
         have hn : ¬ lim.maxAtoms < (ws.map (fun a => (a.1, (a.2 : Rat)))).length := fun hh => by
           rw [normalize_tooManyAtoms hh] at h; cases h
-        have hb : ∀ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), a.2.bits ≤ lim.maxBits :=
-          Classical.byContradiction fun hh => by
-            obtain ⟨i, a, ha⟩ := bits_none hh
-            rw [normalize_numberTooLarge hn ha] at h; cases h
+        have hb : ∀ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), a.2.bits ≤ lim.maxBits := by
+          cases hf : firstWhere (fun a : α × Rat => decide (lim.maxBits < a.2.bits)) (ws.map (fun a => (a.1, (a.2 : Rat)))) 0 with
+          | none => intro a ha; simpa using (firstWhere_eq_none_iff _ _ _).mp hf a ha
+          | some r => rw [normalize_numberTooLarge hn hf] at h; cases h
         refine ⟨hs', firstNotInc_none _ _ hk, by simpa using hn, fun a ha => ?_⟩
         exact hb (a.1, (a.2 : Rat)) (List.mem_map_of_mem ha)
   · rintro ⟨hs, hk, hn, hb⟩
@@ -309,17 +302,8 @@ theorem ofScaled_ok_iff (lim : Limits) (sc : Scale) (ws : List (α × Nat)) :
     have hnn : ∀ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), 0 ≤ a.2 := fun a ha => by
       obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha; exact Rat.natCast_nonneg
     have hpos : ∃ a ∈ ws.map (fun a => (a.1, (a.2 : Rat))), 0 < a.2 := by
-      apply Classical.byContradiction
-      intro hno
-      have hall : ∀ a ∈ ws, a.2 = 0 := fun a ha => by
-        apply Classical.byContradiction
-        intro hne
-        exact hno ⟨(a.1, (a.2 : Rat)), List.mem_map_of_mem ha, Rat.natCast_pos.mpr (Nat.pos_of_ne_zero hne)⟩
-      have : (ws.map (·.2)).sum = 0 :=
-        List.sum_eq_zero_iff_forall_eq_nat.mpr fun x hx => by
-          obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx; exact hall y hy
-      have := sc.pos
-      omega
+      obtain ⟨a, ha, hp⟩ := exists_pos_of_sum_pos (hs ▸ sc.pos)
+      exact ⟨(a.1, (a.2 : Rat)), List.mem_map_of_mem ha, Rat.natCast_pos.mpr hp⟩
     obtain ⟨d, hd, -⟩ := normalize_ok (lim := lim) (by simpa using hn)
       (fun a ha => by obtain ⟨b, hb', rfl⟩ := List.mem_map.mp ha; exact hb b hb') hnn hpos
     exact ⟨d, by simp [ofScaled, hs, hkn, hd]⟩
