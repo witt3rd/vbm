@@ -4,3 +4,4 @@ import VbmScoreboardProofs.Wire
 import VbmScoreboardProofs.Ledger
 import VbmScoreboardProofs.Journal
 import VbmScoreboardProofs.Provider
+import VbmScoreboardProofs.Witness

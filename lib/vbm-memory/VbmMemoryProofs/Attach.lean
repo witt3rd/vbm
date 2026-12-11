@@ -1,4 +1,9 @@
-import VbmMemory
+module
+
+public import VbmMemory.Scope
+public import VbmMemory.Note
+public import VbmMemory.Bank
+public import VbmMemory.Attach
 
 /-! # Proofs of attachment: writes are confined to the attached scopes
 
@@ -8,6 +13,8 @@ import VbmMemory
 
 A theorem with a hypothesis carries a witness beside it that its hypothesis can hold. -/
 namespace VbmMemory
+
+@[expose] public section
 
 /-- **An instance with no identity has no identity scope.** -/
 theorem worker_no_identity_scope (a : Attach) (h : a.identity = none) (i : String) :
@@ -53,5 +60,7 @@ theorem worker_cannot_write_identity (a : Attach) (b : Bank) (n : Note) (i : Str
 /-- Witness: the hypotheses of `worker_cannot_write_identity` can hold, and the write is refused. -/
 example : (⟨"x", none, ["d"]⟩ : Attach).retain ⟨[]⟩ ⟨0, .identity "i", "s", []⟩ =
     none := by decide
+
+end
 
 end VbmMemory

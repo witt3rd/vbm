@@ -1,10 +1,14 @@
-import VbmMemory.Procedural
+module
+
+public import VbmMemory.Procedural
 
 /-!
 # `VbmMemoryProofs.Procedural`: Proofs of CoW sibling isolation & 4-gate promotion
 -/
 
 namespace VbmMemory.Procedural
+
+@[expose] public section
 
 theorem lawSiblingIsolated : LawSiblingIsolated := by
   intro st pidA pidB d
@@ -61,5 +65,7 @@ example :
     }
     promotionAllowed ev = true := by
   decide
+
+end
 
 end VbmMemory.Procedural

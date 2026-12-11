@@ -1,6 +1,10 @@
-import VbmScoreboard.Direction
+module
+
+public import VbmScoreboard.Direction
 /-! # The direction order, proved -/
 namespace VbmScoreboard
+
+@[expose] public section
 
 /-- A value is at least as good as itself. -/
 theorem Direction.better_refl (d : Direction) (a : Nat) : d.better a a = true := by
@@ -24,5 +28,7 @@ example : Direction.lower.better 2 3 = true := by decide
 example : Direction.higher.better 2 3 = false := by decide
 example : Direction.lower.better 3 2 = false := by decide
 example : Direction.higher.better 4 4 = true ∧ Direction.lower.better 4 4 = true := by decide
+
+end
 
 end VbmScoreboard

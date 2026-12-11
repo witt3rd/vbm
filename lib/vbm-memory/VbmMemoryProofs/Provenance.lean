@@ -1,10 +1,14 @@
-import VbmMemory.Provenance
+module
+
+public import VbmMemory.Provenance
 
 /-!
 # `VbmMemoryProofs.Provenance`: Proofs of memory provenance & soft-retraction
 -/
 
 namespace VbmMemory.Provenance
+
+@[expose] public section
 
 theorem lawMemoryProvenance : LawMemoryProvenance := by
   intro st a hvalid hmem
@@ -62,5 +66,7 @@ example :
     a.isGrounded [42] = true ∧
     isVisibleInReadView (softRetract [] 42) a = false := by
   decide
+
+end
 
 end VbmMemory.Provenance

@@ -1,9 +1,15 @@
-import VbmMemory
+module
+
+public import VbmMemory.Scope
+public import VbmMemory.Note
+public import VbmMemory.Attach
 
 /-! # Proofs about the types: a note and an instance
 
 A theorem with a hypothesis carries a witness beside it that its hypothesis can hold: a theorem whose hypothesis cannot be met says nothing. -/
 namespace VbmMemory
+
+@[expose] public section
 
 /-! ## The three kinds of scope -/
 
@@ -25,5 +31,7 @@ example : ∃ (n m : Note), n.cites = [] ∧ m.cites = [n.id] :=
 /-- Witness: an instance without an identity and one that bears an identity both exist, so neither branch of the attachment type is empty. -/
 example : ∃ (w k : Attach), w.identity = none ∧ k.identity = some "i" ∧ k.domains = ["d"] ∧ w.profile = "x" :=
   ⟨⟨"x", none, []⟩, ⟨"x", some "i", ["d"]⟩, rfl, rfl, rfl, rfl⟩
+
+end
 
 end VbmMemory

@@ -1,4 +1,8 @@
-import VbmScoreboard.Journal
+module
+
+public import VbmScoreboard.Direction
+public import VbmScoreboard.Core
+public import VbmScoreboard.Journal
 import VbmScoreboardProofs.Core
 /-! # The journal of a change, proved
 
@@ -9,6 +13,8 @@ Every theorem about `VbmScoreboard.Journal`, each with a non-vacuity witness (`e
 * `addMetric_ok`, `addMetric_refuses_empty`, `addMetric_refuses_present`: a metric is added only with a name and only once, with its `added` entry.
 * `startOf_unmentioned`, `progressOf_le`, `progressOf_no_target`: a floor the history never mentions starts at itself; progress is within 1000 and exists only for a metric with a target. -/
 namespace VbmScoreboard
+
+@[expose] public section
 
 /-! ## bankIfPassing -/
 
@@ -134,5 +140,7 @@ example : progressOf [⟨1, "a", none, some 10, .added⟩] [⟨"a", 20⟩] ⟨"a
   decide +kernel
 example : progressOf [] [] ⟨"a", .higher, 15⟩ = none := progressOf_no_target _ _ _ (by simp)
 example : progressOf [] [⟨"a", 20⟩] ⟨"a", .higher, 15⟩ = some 0 := by decide +kernel
+
+end
 
 end VbmScoreboard

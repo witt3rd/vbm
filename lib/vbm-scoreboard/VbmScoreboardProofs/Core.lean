@@ -1,4 +1,7 @@
-import VbmScoreboard.Core
+module
+
+public import VbmScoreboard.Direction
+public import VbmScoreboard.Core
 import VbmScoreboardProofs.Direction
 /-! # The scoreboard core, proved
 
@@ -12,6 +15,8 @@ Every theorem about `VbmScoreboard.Core`, each with a non-vacuity witness (`exam
 
 The order `Direction.better` and its laws are in `VbmScoreboardProofs.Direction`. -/
 namespace VbmScoreboard
+
+@[expose] public section
 
 /-! ## Small lemmas -/
 
@@ -368,5 +373,7 @@ theorem progress_monotone_in_now (d : Direction) (floor target n1 n2 : Nat)
 
 example : progress .higher 10 30 15 ≤ progress .higher 10 30 25 := by decide +kernel
 example : progress .lower 30 10 25 ≤ progress .lower 30 10 15 := by decide +kernel
+
+end
 
 end VbmScoreboard

@@ -1,4 +1,8 @@
-import VbmMemory
+module
+
+public import VbmMemory.Scope
+public import VbmMemory.Note
+public import VbmMemory.Bank
 
 /-! # Proofs of the bank: append-only retain, concurrent writers, eligibility, distinct ids
 
@@ -13,6 +17,8 @@ The `id`s of a bank are not distinct unless a writer keeps them so: `retain` doe
 
 A theorem with a hypothesis carries a witness beside it that its hypothesis can hold. -/
 namespace VbmMemory
+
+@[expose] public section
 
 /-! ## Witness values: notes in one domain scope, banks holding them, one empty bank -/
 
@@ -220,5 +226,7 @@ example : ∃ (m : Note), (m ∈ (one.retain n1).notes ∧ m.id = 0) ∧
       subst hc
       exact ⟨n0, List.mem_cons_self .., rfl⟩
   exact retainDerived_cites_unique (one.retain n1) _ _ acc hu 0 (by decide)
+
+end
 
 end VbmMemory

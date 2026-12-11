@@ -1,4 +1,6 @@
-import VbmMemory.Privacy
+module
+
+public import VbmMemory.Privacy
 
 /-!
 # `VbmMemoryProofs.Privacy`: Proofs of grant-scoped privacy & non-interference
@@ -48,6 +50,8 @@ private theorem filter_eq_filter_of_false_on_confined
         simp [List.filter, hp, hbeq, filter_eq_filter_of_false_on_confined pred ps hpred xs]
       · have hne : (x.scope != .confined ps) = true := bne_iff_ne.mpr hx
         simp [List.filter, hne, filter_eq_filter_of_false_on_confined pred ps hpred xs]
+
+@[expose] public section
 
 theorem lawMemoryNonInterference : LawMemoryNonInterference := by
   intro ch hasFact members grants p ps xs ys hnot hno hagree
@@ -101,5 +105,7 @@ example :
     canRead (fun k => k == 1) (fun _ => []) [] (.plugin 7) .tenant = true ∧
     canRead (fun k => k == 1) (fun _ => []) [] (.plugin 7) (.confined [.user 1]) = false := by
   decide
+
+end
 
 end VbmMemory.Privacy
