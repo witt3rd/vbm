@@ -9,7 +9,7 @@ Workers inherit immutable base `policy` and `skill` templates and accumulate
 local procedural refinements per project as Copy-on-Write (CoW) overlays. Local
 learning never mutates the base template or sibling projects.
 
-Promoting a local refinement to shared/fleet scope requires all four gates:
+Promoting a local refinement to shared scope requires all four gates:
 1. Private-reference sanitization (no `.confined` scope references).
 2. Impact-floor preservation (all base reserved classes retained, floor not
    lowered, no bypass directive).
@@ -139,7 +139,7 @@ def grantDecisionGatePassed (g : GrantDecisionCheck) : Bool :=
   g.targetScopeMatches
 
 /-- Full four-gate evidence bundle required to promote a local CoW delta to
-shared/fleet scope. -/
+shared scope. -/
 structure PromotionEvidence where
   delta : ProceduralDelta
   baseReserved : List Nat
