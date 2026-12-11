@@ -11,3 +11,4 @@ import VbmLlmProofs.Error
 import VbmLlmProofs.OpenRouter
 import VbmLlmProofs.Anthropic.Response
 import VbmLlmProofs.Ledger
+import VbmLlmProofs.Witness
