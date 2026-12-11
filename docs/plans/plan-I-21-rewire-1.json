@@ -1,0 +1,98 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "All 6 items from plan-I-21-rewire-0 have landed on main (1514650 docstore-witness-and-module-r1, 152af11 prob-constructive-proofs-r1, 1f8664d json-simd-module-constructive-r1, bfc3d5d simd-module-spec-lanes-r1, f1eec28 simd-proofs-constructive-witness-r1), resolving the vbm-simd deadlock and eliminating all Classical.byContradiction/Classical.em and partial def beq' uses across the hub. Remaining I-21 module hygiene and non-vacuity Witness gaps: (1) lib/vbm-sse still has 7 non-Ledger source files without line-1 `module` (LeanSse.lean, Abi, Fast, Vectors, LeanSseProofs.lean, Proof Abi/Fast) and no Witness.lean; (2) lib/vbm-json still has LeanJsonSimd (Stage1, ParseSimd, PrintSimd, LeanJsonSimd.lean) and LeanJsonProofs (40 files) without `module` and no Witness.lean; (3) lib/vbm-decision still has 4 proof modules (Audit, Battery, Decode, Message) without `module` and no Witness.lean; (4) Priority-3/pre-v0.1.0 proof libraries (vbm-work, vbm-dispatcher, vbm-orchestrator, vbm-llm, vbm-journal, vbm-prob, vbm-rng, vbm-forecast, vbm-memory, vbm-scoreboard, vbm-areas, vbm-acp, vbm-mcp, vbm-jsonrpc) still have proof modules without `module` or lack Witness.lean (Ledger.lean stays non-module where LandLedger is non-module).",
+    "rationale": "With all items from plan-I-21-rewire-0 landed and zero Classical.byContradiction/partial-beq remaining, dispatch a clean, strictly disjoint-file 6-item parallel DAG (depth 0, no inter-item dependencies) to close the remaining high-fan-in module hygiene and non-vacuity Witness gaps in I-21: (1) vbm-sse remaining LeanSse/LeanSseProofs module hygiene + Witness; (2) vbm-json LeanJsonSimd module hygiene + Witness; (3) vbm-decision remaining VbmDecisionProofs module hygiene + Witness; (4) vbm-work + vbm-dispatcher module hygiene + Witness; (5) vbm-orchestrator module hygiene; and (6) vbm-llm non-vacuity Witness + core proof module hygiene.",
+    "priorities": "P0: Close remaining runtime/proof module hygiene and Witness gaps in vbm-sse, vbm-json (LeanJsonSimd), and vbm-decision. P1: Advance Priority-3 module hygiene and non-vacuity Witnesses in vbm-work, vbm-dispatcher, vbm-orchestrator, and vbm-llm.",
+    "risks": "Opting LeanSse, LeanJsonSimd, and proof modules into line-1 `module` requires `@[expose] public section` on exported definitions/theorems and checking downstream imports; Ledger.lean files that import non-module `LandLedger` must remain non-module (only root Proof/Witness modules get `module`)."
+  },
+  "items": [
+    {
+      "slug": "sse-module-remaining-r2",
+      "title": "vbm-sse: add Lean 4.36.0 module hygiene to remaining LeanSse/LeanSseProofs modules and add Witness",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/Abi.lean",
+        "lib/vbm-sse/LeanSse/Fast.lean",
+        "lib/vbm-sse/LeanSse/Vectors.lean",
+        "lib/vbm-sse/LeanSseProofs.lean",
+        "lib/vbm-sse/LeanSseProofs/Abi.lean",
+        "lib/vbm-sse/LeanSseProofs/Fast.lean",
+        "lib/vbm-sse/LeanSseProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "json-simd-module-witness-r2",
+      "title": "vbm-json: add Lean 4.36.0 module hygiene to LeanJsonSimd and add LeanJsonProofs/Witness",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/Stage1.lean",
+        "lib/vbm-json/LeanJsonSimd/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/PrintSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "decision-module-witness-r2",
+      "title": "vbm-decision: finish VbmDecisionProofs module hygiene and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-decision/VbmDecisionProofs.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Audit.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Battery.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Decode.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Message.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "work-dispatcher-module-witness-r2",
+      "title": "vbm-work & vbm-dispatcher: add VbmWorkProofs/VbmDispatcherProofs module hygiene and non-vacuity Witness",
+      "files": [
+        "lib/vbm-work/VbmWorkProofs.lean",
+        "lib/vbm-work/VbmWorkProofs/Outcome.lean",
+        "lib/vbm-work/VbmWorkProofs/Review.lean",
+        "lib/vbm-work/VbmWorkProofs/Task.lean",
+        "lib/vbm-work/VbmWorkProofs/Witness.lean",
+        "lib/vbm-dispatcher/VbmDispatcherProofs.lean",
+        "lib/vbm-dispatcher/VbmDispatcherProofs/Model.lean",
+        "lib/vbm-dispatcher/VbmDispatcherProofs/Run.lean",
+        "lib/vbm-dispatcher/VbmDispatcherProofs/Tick.lean",
+        "lib/vbm-dispatcher/VbmDispatcherProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "orchestrator-proofs-module-r2",
+      "title": "vbm-orchestrator: add Lean 4.36.0 module hygiene to VbmOrchestratorProofs",
+      "files": [
+        "lib/vbm-orchestrator/VbmOrchestratorProofs.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs/Machine.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs/Model.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs/Run.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs/Safety.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs/Shape.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs/Witnesses.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "llm-proofs-witness-r2",
+      "title": "vbm-llm: add non-vacuity Witness and module hygiene to core VbmLlmProofs modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs.lean",
+        "lib/vbm-llm/VbmLlmProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    }
+  ]
+}
