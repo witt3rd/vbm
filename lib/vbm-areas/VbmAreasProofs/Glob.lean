@@ -1,7 +1,11 @@
-import VbmAreas.Glob
+module
+
+public import VbmAreas.Glob
 /-! # The glob language: proofs (S2) -/
 namespace VbmAreas
 open Glob
+
+@[expose] public section
 
 /-! ## The matcher -/
 
@@ -354,8 +358,15 @@ theorem refusalChars_none_iff (g : Chars) : refusalChars g = none ↔
   have hany : g.any forbiddenChar = true ↔ ¬ ∀ c ∈ g, forbiddenChar c = false := by
     constructor
     · intro h h2; obtain ⟨c, hc, hf⟩ := List.any_eq_true.1 h; simp [h2 c hc] at hf
-    · intro h; apply Classical.byContradiction; intro h3
-      exact h fun c hc => Classical.byContradiction fun h4 => h3 (List.any_eq_true.2 ⟨c, hc, by simpa using h4⟩)
+    · intro h
+      cases hg : g.any forbiddenChar
+      · exfalso; apply h
+        intro c hc
+        cases hfc : forbiddenChar c
+        · rfl
+        · have : g.any forbiddenChar = true := List.any_eq_true.2 ⟨c, hc, hfc⟩
+          rw [hg] at this; cases this
+      · rfl
   have hdd : (segments g).any (· == ['.', '.']) = true ↔ ['.', '.'] ∈ segments g := by simp
   rw [hdot, hany, hdd]
   by_cases hbad : g = [] ∨ g.head? = some '/' ∨ g.getLast? = some '/' ∨ hasDoubleSlash g = true
@@ -447,12 +458,12 @@ theorem startDir_prefix (g : String) (h : Glob.valid g = true) :
   rw [hsd, validCwd_iff]
   refine ⟨hv, ?_⟩
   rw [hT]
-  apply Classical.byContradiction; intro hw
-  have hw' : (join d).any isWild = true := by simpa using hw
-  obtain ⟨c, hc, hwc⟩ := List.any_eq_true.1 hw'
-  rcases mem_join d c hc with e | ⟨x, hx, hcx⟩
-  · subst e; simp [isWild] at hwc
-  · have := h3 x hx; exact absurd (List.any_eq_true.2 ⟨c, hcx, hwc⟩) (by simp [this])
+  cases hw : (join d).any isWild
+  · rfl
+  · obtain ⟨c, hc, hwc⟩ := List.any_eq_true.1 hw
+    rcases mem_join d c hc with e | ⟨x, hx, hcx⟩
+    · subst e; simp [isWild] at hwc
+    · have := h3 x hx; exact absurd (List.any_eq_true.2 ⟨c, hcx, hwc⟩) (by simp [this])
 
 /-- The directory under the root: every path lies under `""`. -/
 theorem under_root (p : String) : Glob.under "" p = true := by
@@ -477,5 +488,7 @@ example : Glob.under "core/io" "core/io/x.json" = true := by decide
 example : Glob.under "core" "core/io/x.json" = true := by decide
 example : Glob.under "core/io" "core/io" = false := by decide
 example : Glob.under "" "README.md" = true := by decide
+
+end
 
 end VbmAreas

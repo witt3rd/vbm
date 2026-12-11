@@ -1,7 +1,11 @@
-import VbmAreas.Reuse
+module
+
+public import VbmAreas.Reuse
 import VbmAreasProofs.Decide
 /-! # The reuse decision: proofs (S5) -/
 namespace VbmAreas
+
+@[expose] public section
 
 variable (cfg : Config) (mine moved : Decision) (passed : List String)
 
@@ -90,10 +94,11 @@ theorem reuse_sound {α : Type} (f : Areas) (hf : cfg.areas = some f) (cs : List
   have hsame : verdict a.name w1 = verdict a.name w2 := by
     apply hr a ha
     intro p hown
-    refine Classical.byContradiction fun hne => ?_
-    obtain ⟨ch, hch, c, hc, hcp⟩ := hd p hne
-    have := owned_touched_file cfg cs rc f hf ch hch c hc a ha (by rw [hcp]; exact hown)
-    exact hnt this hre
+    by_cases hne : w1 p = w2 p
+    · exact hne
+    · obtain ⟨ch, hch, c, hc, hcp⟩ := hd p hne
+      have := owned_touched_file cfg cs rc f hf ch hch c hc a ha (by rw [hcp]; exact hown)
+      exact absurd this (fun ht => hnt ht hre)
   rw [← hsame]; exact hp _ hpass
 
 /-! ## Worked cases -/
@@ -125,8 +130,11 @@ example : "core" ∈ (Reuse.decide cfg1 mineD (movedD "lib/y") ["core", "lib"]).
 example : ∀ p, (fun _ => (0 : Nat)) p ≠ (fun q => if q = "lib/y" then 1 else 0) p → ∃ ch ∈ [Change.mk .modified "lib/y" none], ∃ c ∈ ch.split, c.path = p := by
   intro p h
   have hp : p = "lib/y" := by
-    refine Classical.byContradiction fun hne => h ?_
-    simp [hne]
+    by_cases hne : p = "lib/y"
+    · exact hne
+    · exfalso; apply h; simp [hne]
   exact ⟨⟨.modified, "lib/y", none⟩, by simp, ⟨.modified, "lib/y", none⟩, by simp [Change.split], hp.symm⟩
+
+end
 
 end VbmAreas

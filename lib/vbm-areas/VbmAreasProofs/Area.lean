@@ -1,7 +1,11 @@
-import VbmAreas.Area
-import VbmAreasProofs.Glob
+module
+
+public import VbmAreas.Area
+public import VbmAreasProofs.Glob
 /-! # The areas value: proofs (S3) -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-! ## `owns` -/
 
@@ -130,8 +134,8 @@ def goodFile : AreasFile :=
 -- Non-vacuity: the good file is accepted, and a stepless area is valid.
 example : Areas.validate goodFile = none := by decide +kernel
 
-private def one (a : Area) (v : Nat := 1) : AreasFile := ⟨v, [a]⟩
-private def ok : Area := ⟨"a", ["x/*"], [], [⟨"go", none⟩]⟩
+def one (a : Area) (v : Nat := 1) : AreasFile := ⟨v, [a]⟩
+def ok : Area := ⟨"a", ["x/*"], [], [⟨"go", none⟩]⟩
 
 example : Areas.validate (one ok) = none := by decide +kernel
 example : Areas.validate (one ok 2) = some (.badVersion 2) := by decide +kernel
@@ -166,12 +170,24 @@ theorem encloses_iff (a : Area) (p : String) :
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun g hg => by simpa [List.any_eq_true] using fun h => h1 (List.any_eq_true.2 ⟨g, hg, h⟩), ?_⟩
-    apply Classical.byContradiction
-    intro hc
-    exact h2 (fun d ⟨g, hg, hd⟩ => by
-      subst hd
-      intro hh
-      exact hc ⟨g, hg, by simpa using hh⟩)
+    have hex : ∃ g ∈ a.paths, !Glob.startDir g == "" && Glob.under (Glob.startDir g) p := by
+      have : a.paths.any (fun g => !Glob.startDir g == "" && Glob.under (Glob.startDir g) p) = true := by
+        cases hany : a.paths.any (fun g => !Glob.startDir g == "" && Glob.under (Glob.startDir g) p)
+        · exfalso
+          apply h2
+          intro d ⟨g, hg, hd⟩ hh
+          subst hd
+          have hfalse := List.any_eq_false.1 hany g hg
+          simp only [Bool.and_eq_true, Bool.not_eq_true'] at hfalse
+          have hne : (Glob.startDir g == "") = false := by
+            cases heq : Glob.startDir g == ""
+            · rfl
+            · exfalso; apply hh.1; simp [beq_iff_eq.1 heq]
+          exact hfalse ⟨hne, hh.2⟩
+        · rfl
+      exact List.any_eq_true.1 this
+    obtain ⟨g, hg, hcond⟩ := hex
+    exact ⟨g, hg, by simpa using hcond⟩
   · rintro ⟨h1, g, hg, hne, hu⟩
     refine ⟨fun hany => ?_, fun h => ?_⟩
     · obtain ⟨g', hg', hm⟩ := List.any_eq_true.1 hany
@@ -211,5 +227,7 @@ example : (Area.mk "r" ["*.md", "README.md"] [] []).encloses "docs/a.md" = false
 example : io.enclosureLength "core/io/x.json" = some 2 := by decide
 example : (Area.mk "c" ["core/*.py", "core/io/*"] [] []).enclosureLength "core/io/x.py" = some 2 := by decide
 example : io.enclosureLength "core/iodata.json" = none := by decide
+
+end
 
 end VbmAreas

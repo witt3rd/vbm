@@ -1,8 +1,12 @@
-import VbmAreas.Report
+module
+
+public import VbmAreas.Report
 import VbmAreas.Reuse
 import VbmAreasProofs.Decide
 /-! # The report: proofs (S5) -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-! ## The order on paths -/
 
@@ -317,5 +321,7 @@ example : Report.unowned (cfgR) ["notes.txt", "core/x.txt", "core/gen/x.py"] = [
 example : Report.unowned (cfgR [] ["Makefile"]) ["Makefile", "notes.txt", ".land/x"] = [("notes.txt", [])] := by decide +kernel
 example : Report.noSteps (cfgR ["d/*"]) = ["b", "inert"] := by decide +kernel
 example : (Report.summary (cfgR) ["notes.txt"]).unmapped = 1 ∧ (Report.summary (cfgR) ["notes.txt"]).areasInOverlap = 0 := by decide +kernel
+
+end
 
 end VbmAreas

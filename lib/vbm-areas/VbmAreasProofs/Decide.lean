@@ -1,7 +1,11 @@
-import VbmAreas.Decide
+module
+
+public import VbmAreas.Decide
 import VbmAreasProofs.Area
 /-! # The decision: proofs (S4) -/
 namespace VbmAreas
+
+@[expose] public section
 
 variable (cfg : Config) (cs : List Change) (rc : Bool)
 
@@ -474,5 +478,7 @@ example : ∀ a ∈ cfg1.file.areas, a.name ∈ (cfg1.decide [ch .modified "docs
 example : "lib" ∈ (cfg1.decide [ch .modified "README.md"] false).touched ∧ lib.owns "README.md" = true := by decide +kernel
 example : (cfg1.decide [ch .added "core/io/z.txt"] false).full = false ∧ cfg1.owners (ch .added "core/io/z.txt") = [] ∧ cfg1.gate "core/io/z.txt" = false := by decide +kernel
 example : (mv "docs/a.md" "lib/x").renamedFrom = some "lib/x" := rfl
+
+end
 
 end VbmAreas
