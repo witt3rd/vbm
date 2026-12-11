@@ -5,3 +5,5 @@ import VbmAreasProofs.Area
 import VbmAreasProofs.Decide
 import VbmAreasProofs.Reuse
 import VbmAreasProofs.Report
+import VbmAreasProofs.Witness
+import VbmAreasProofs.Witness

@@ -4,3 +4,4 @@ import VbmJsonrpcProofs.Bytes
 import VbmJsonrpcProofs.Framing
 import VbmJsonrpcProofs.Peer
 import VbmJsonrpcProofs.Ledger
+import VbmJsonrpcProofs.Witness

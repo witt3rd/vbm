@@ -4,3 +4,4 @@ import VbmAcpProofs.SessionBounds
 import VbmAcpProofs.SessionTurnBounds
 import VbmAcpProofs.SessionTransitions
 import VbmAcpProofs.Ledger
+import VbmAcpProofs.Witness

@@ -1,4 +1,6 @@
-import VbmAreas.Report
+module
+
+public import VbmAreas.Report
 /-! # Compose: composing the libraries' declared areas (specification)
 
 Pure, deterministic composition of per-library area declarations (`lib/<name>/areas.json`)
@@ -44,6 +46,8 @@ Protected-set ruling (design note, question 4):
   the check that judges its own landing.
 -/
 namespace VbmAreas
+
+@[expose] public section
 
 /-- A cross-library area reference in `uses`: names a dependency library and the area part
     (or full area name) within that library. -/
@@ -468,5 +472,7 @@ example :
       .error (.versionMismatch 1 2) := rfl
 
 end Examples
+
+end
 
 end VbmAreas
