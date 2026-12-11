@@ -11,3 +11,4 @@ public import VbmDecision.Prob
 public import VbmDecision.Refusal
 public import VbmDecision.Truth
 public import VbmDecision.Types
+public import VbmDecision.UiBoundary
