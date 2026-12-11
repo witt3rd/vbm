@@ -1,0 +1,172 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "Across the Lean 4.36.0 family hub, three audit gaps remain: (1) lib/vbm-json uses `partial def beq'` for `LeanJson.Compat.Json` (opaque to the kernel, lacking `LawfulBEq`), leaves 3 `LeanJsonSimd` modules without line-1 `module`, and uses `Classical.byContradiction` in 4 proof modules; (2) pre-v0.1.0/incubating and core Lean 4.36.0 libraries lack line-1 `module` + `@[expose] public section` hygiene and non-vacuity witnesses (vbm-simd 28/28 files & 0 witnesses, vbm-sse 16/19 files & 0 witnesses, vbm-context 8/16 files & 0 witnesses, vbm-rank/vbm-chunk 0 witnesses & non-module Ledger/Proofs); (3) vbm-areas (6 uses) and vbm-decision (6 uses) rely on `Classical.byContradiction`/`Classical.em` where decidable constructive proofs apply.",
+    "rationale": "Decomposing the three audit remediation deliverables into 9 disjoint-file vertical slices lets up to 8 workers execute in parallel (max dependency depth 1: `simd-proofs-constructive-witness` depends on `simd-module-spec-lanes`). Each slice updates its library's modules, proves structural/constructive properties or non-vacuity witnesses, and passes its per-library Tier 1 gate without touching overlapping files.",
+    "priorities": "P0: Replace `partial def beq'` in `vbm-json` with total structural `BEq` + `LawfulBEq` and convert `vbm-simd`/`vbm-sse`/`vbm-context` to Lean 4.36.0 `module` hygiene with non-vacuity witnesses. P1: Eliminate `Classical.byContradiction`/`Classical.em` in `vbm-json`, `vbm-simd`, `vbm-areas`, and `vbm-decision`, and close pre-v0.1.0 `module` + witness gaps in `vbm-rank`/`vbm-chunk`/`vbm-docstore`.",
+    "risks": "Converting `VbmSimd` to `module` on line 1 requires `@[expose] public section` on exported definitions/theorems so downstream `VbmSimdProofs` and `vbm-json` continue to see unfoldings; sequencing `simd-proofs-constructive-witness` after `simd-module-spec-lanes` avoids merge conflicts and ensures downstream proofs compile against the new module boundary."
+  },
+  "items": [
+    {
+      "slug": "json-structural-beq",
+      "title": "vbm-json: replace partial def beq' on Compat.Json with total structural BEq and prove LawfulBEq",
+      "files": [
+        "lib/vbm-json/LeanJson/Compat/Value.lean",
+        "lib/vbm-json/LeanJson/Value.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatRound.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "json-simd-module-constructive",
+      "title": "vbm-json: add module hygiene to LeanJsonSimd and replace Classical.byContradiction in Parse proofs",
+      "files": [
+        "lib/vbm-json/LeanJsonSimd/Stage1.lean",
+        "lib/vbm-json/LeanJsonSimd/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonSimd/PrintSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseC.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseW.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "simd-module-spec-lanes",
+      "title": "vbm-simd: opt all VbmSimd runtime modules into Lean 4.36.0 module + @[expose] public section",
+      "files": [
+        "lib/vbm-simd/VbmSimd.lean",
+        "lib/vbm-simd/VbmSimd/Spec.lean",
+        "lib/vbm-simd/VbmSimd/Shims.lean",
+        "lib/vbm-simd/VbmSimd/PrefixXor.lean",
+        "lib/vbm-simd/VbmSimd/Escape.lean",
+        "lib/vbm-simd/VbmSimd/Lanes.lean",
+        "lib/vbm-simd/VbmSimd/Bytes.lean",
+        "lib/vbm-simd/VbmSimd/Cursor.lean",
+        "lib/vbm-simd/VbmSimd/Find.lean",
+        "lib/vbm-simd/VbmSimd/Inset.lean",
+        "lib/vbm-simd/VbmSimd/Append.lean",
+        "lib/vbm-simd/VbmSimd/Classify.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "simd-proofs-constructive-witness",
+      "title": "vbm-simd: convert VbmSimdProofs to module, replace Classical.byContradiction, and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-simd/VbmSimdProofs.lean",
+        "lib/vbm-simd/VbmSimdProofs/Find.lean",
+        "lib/vbm-simd/VbmSimdProofs/Shims.lean",
+        "lib/vbm-simd/VbmSimdProofs/Cursor.lean",
+        "lib/vbm-simd/VbmSimdProofs/Lanes.lean",
+        "lib/vbm-simd/VbmSimdProofs/PrefixXor.lean",
+        "lib/vbm-simd/VbmSimdProofs/Escape.lean",
+        "lib/vbm-simd/VbmSimdProofs/Bytes.lean",
+        "lib/vbm-simd/VbmSimdProofs/Classify.lean",
+        "lib/vbm-simd/VbmSimdProofs/Inset.lean",
+        "lib/vbm-simd/VbmSimdProofs/Append.lean",
+        "lib/vbm-simd/VbmSimdProofs/Bits.lean",
+        "lib/vbm-simd/VbmSimdProofs/Mask.lean",
+        "lib/vbm-simd/VbmSimdProofs/Pack.lean",
+        "lib/vbm-simd/VbmSimdProofs/Witness.lean"
+      ],
+      "deps": [
+        "simd-module-spec-lanes"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "sse-module-and-witness",
+      "title": "vbm-sse: convert LeanSse and LeanSseProofs to Lean 4.36.0 module hygiene and add non-vacuity witnesses",
+      "files": [
+        "lib/vbm-sse/LeanSse.lean",
+        "lib/vbm-sse/LeanSse/Abi.lean",
+        "lib/vbm-sse/LeanSse/Fast.lean",
+        "lib/vbm-sse/LeanSse/Vectors.lean",
+        "lib/vbm-sse/LeanSseProofs.lean",
+        "lib/vbm-sse/LeanSseProofs/Lines.lean",
+        "lib/vbm-sse/LeanSseProofs/Spec.lean",
+        "lib/vbm-sse/LeanSseProofs/Stream.lean",
+        "lib/vbm-sse/LeanSseProofs/Fast.lean",
+        "lib/vbm-sse/LeanSseProofs/Abi.lean",
+        "lib/vbm-sse/LeanSseProofs/Examples.lean",
+        "lib/vbm-sse/LeanSseProofs/Ledger.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "context-module-and-witness",
+      "title": "vbm-context: convert VbmContextProofs to Lean 4.36.0 module hygiene and add non-vacuity Witness",
+      "files": [
+        "lib/vbm-context/VbmContextProofs.lean",
+        "lib/vbm-context/VbmContextProofs/Elide.lean",
+        "lib/vbm-context/VbmContextProofs/Excerpt.lean",
+        "lib/vbm-context/VbmContextProofs/Prompt.lean",
+        "lib/vbm-context/VbmContextProofs/Request.lean",
+        "lib/vbm-context/VbmContextProofs/State.lean",
+        "lib/vbm-context/VbmContextProofs/Tail.lean",
+        "lib/vbm-context/VbmContextProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "rank-chunk-witness-and-module",
+      "title": "vbm-rank/chunk/docstore: add non-vacuity Witness modules and module hygiene to Proofs/Ledger",
+      "files": [
+        "lib/vbm-rank/VbmRankProofs.lean",
+        "lib/vbm-rank/VbmRankProofs/Ledger.lean",
+        "lib/vbm-rank/VbmRankProofs/Witness.lean",
+        "lib/vbm-chunk/VbmChunkProofs.lean",
+        "lib/vbm-chunk/VbmChunkProofs/Ledger.lean",
+        "lib/vbm-chunk/VbmChunkProofs/Witness.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs.lean",
+        "lib/vbm-docstore/VbmDocstoreProofs/Ledger.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "areas-constructive-and-module",
+      "title": "vbm-areas: replace Classical.byContradiction with constructive proofs and add module hygiene to VbmAreasProofs",
+      "files": [
+        "lib/vbm-areas/VbmAreasProofs.lean",
+        "lib/vbm-areas/VbmAreasProofs/Area.lean",
+        "lib/vbm-areas/VbmAreasProofs/Core.lean",
+        "lib/vbm-areas/VbmAreasProofs/Decide.lean",
+        "lib/vbm-areas/VbmAreasProofs/Glob.lean",
+        "lib/vbm-areas/VbmAreasProofs/Ledger.lean",
+        "lib/vbm-areas/VbmAreasProofs/Report.lean",
+        "lib/vbm-areas/VbmAreasProofs/Reuse.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "decision-constructive-and-module",
+      "title": "vbm-decision: replace Classical.byContradiction/Classical.em in Battery.lean and add module hygiene to VbmDecisionProofs",
+      "files": [
+        "lib/vbm-decision/VbmDecisionProofs.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Audit.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Battery.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Check.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Core.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Decode.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Ledger.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Limits.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Message.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Prob.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Refusal.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Truth.lean",
+        "lib/vbm-decision/VbmDecisionProofs/Types.lean",
+        "lib/vbm-decision/VbmDecisionProofs/UiBoundary.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    }
+  ]
+}
