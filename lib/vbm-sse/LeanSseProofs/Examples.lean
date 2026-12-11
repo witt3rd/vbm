@@ -1,10 +1,14 @@
-import LeanSseProofs.Stream
-import LeanSse.Ascii
+module
+
+public import LeanSseProofs.Stream
+public import LeanSse.Ascii
 /-! # The standard's own examples, and the cases people get wrong, as theorems about the reference
 
 Each is `by decide` over the reference `parse`: the examples of HTML Standard 9.2.6 are the first obligations. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 def ev (type data id : String) : Event := ⟨ascii type, ascii data, ascii id⟩
 
@@ -64,5 +68,7 @@ theorem ex_id_nul :
 /-- A CR at the end of one chunk and its LF at the start of the next: one terminator, not two (no extra blank line, no extra event). -/
 theorem ex_cr_lf_across_chunks :
     (feedChunks {} [ascii "data: a\r", ascii "\n\r", ascii "\ndata: b\n\n"]).2 = [ev "message" "a" "", ev "message" "b" ""] := by decide
+
+end
 
 end LeanSse

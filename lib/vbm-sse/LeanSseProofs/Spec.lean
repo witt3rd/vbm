@@ -1,9 +1,13 @@
-import LeanSseProofs.Lines
+module
+
+public import LeanSseProofs.Lines
 /-! # Facts about the algorithm's clauses (HTML Standard 9.2.5, 9.2.6)
 
 One theorem per sentence of the standard that the reference encodes: the line terminators, the field split, the field table, the dispatch steps. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-! ## The three line terminators (9.2.5 `end-of-line`; 9.2.6 "line by line") -/
 
@@ -163,5 +167,20 @@ theorem retry_le_cap (p : Proc) (v : Bytes) (hne : v ≠ []) (hd : v.all isDigit
   rw [retry_saturates p v hne hd] at hr
   have := Option.some.inj hr
   omega
+
+/-! ## Non-vacuity witnesses -/
+
+example : NoTerm [100] := noTerm_cons.mpr ⟨⟨by decide, by decide⟩, noTerm_nil⟩
+example : ∀ b ∈ [100, 97, 116, 97], b ≠ COLON := by decide
+example : (100 : UInt8) ≠ COLON := by decide
+example : NUL ∉ [104, 101, 108, 108, 111] := by decide
+example : NUL ∈ [104, 0, 105] := by decide
+example : ([50, 48, 48] : Bytes) ≠ [] ∧ ([50, 48, 48] : Bytes).all isDigit = true := by decide
+example : ([] : Bytes) = [] ∨ ([] : Bytes).all isDigit = false := by decide
+example : [120] ≠ fEvent ∧ [120] ≠ fData ∧ [120] ≠ fId ∧ [120] ≠ fRetry := by decide
+example : ({} : Proc).data = [] := rfl
+example : ({ data := [104, 105, LF] } : Proc).data = [104, 105] ++ [LF] := rfl
+
+end
 
 end LeanSse

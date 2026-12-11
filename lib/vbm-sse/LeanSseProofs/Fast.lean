@@ -1,3 +1,4 @@
+import LeanSse.Fast
 import LeanSseProofs.Stream
 import VbmSimdProofs.Find
 /-! # The array machine refines the reference

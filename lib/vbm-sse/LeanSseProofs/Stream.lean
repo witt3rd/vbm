@@ -1,10 +1,15 @@
-import LeanSseProofs.Lines
+module
+
+public import LeanSse.Stream
+public import LeanSseProofs.Lines
 /-! # The incremental machine equals the whole-buffer reference, for every chunking
 
 `feed_eq_parse`: the events and the final algorithm state of `feed` over a whole stream are `parse`'s. `feed_append` and `feedChunks_eq`: cutting the stream into chunks
 changes nothing. `chunk_invariance`: any list of chunks gives the events of the concatenation, as the reference reads it. -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-- After a byte, `skipLF` is set exactly when that byte was a CR; over a chunk: the flag after the last byte (the flag before it, for an empty chunk). -/
 def endsCR (skip : Bool) : Bytes → Bool
@@ -261,5 +266,14 @@ theorem parse_append_noTerm (bs t : Bytes) (ht : NoTerm t) : parse (bs ++ t) = p
   rw [← feed_eq_parse, ← feed_eq_parse, feed_append]
   obtain ⟨h1, h2⟩ := feed_noTerm t ht (feed {} bs).1
   simp [h1, h2]
+
+/-! ## Non-vacuity witnesses -/
+
+example : Inv ({} : St) := ⟨noTerm_nil, by simp⟩
+example : 3 ≤ ({ bom := 3 } : St).bom := by decide
+example : (0 : Nat) < 3 := by decide
+example : (step { bom := 3, p := { data := [100, LF] } } LF).2 = some ⟨tMessage, [100], []⟩ := by decide
+
+end
 
 end LeanSse

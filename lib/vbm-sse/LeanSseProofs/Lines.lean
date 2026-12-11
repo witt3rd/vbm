@@ -1,7 +1,11 @@
-import LeanSse
+module
+
+public import LeanSse.Spec
 /-! # Line splitting: the facts about `splitLines` the machine's proof needs -/
 
 namespace LeanSse
+
+@[expose] public section
 
 /-- No line terminator in the string. -/
 def NoTerm (l : Bytes) : Prop := ∀ b ∈ l, b ≠ CR ∧ b ≠ LF
@@ -74,5 +78,7 @@ theorem splitLines_cr {ln : Bytes} (h : NoTerm ln) (r : Bytes) :
   | cons b ln ih =>
     obtain ⟨⟨h1, h2⟩, h3⟩ := noTerm_cons.mp h
     simp [splitLines_cons_other _ h1 h2, ih h3]
+
+end
 
 end LeanSse

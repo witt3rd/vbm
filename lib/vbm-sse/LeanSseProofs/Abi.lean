@@ -1,3 +1,4 @@
+import LeanSse.Abi
 import LeanSseProofs.Fast
 /-! # The report layout is what the machine holds
 
@@ -338,5 +339,12 @@ theorem abi_feed_report (r : RSt) (hI : RInv r) (c : ByteArray) (hF : Fits (abiF
   have hI2 : L (abiFeed r c).st.p.lastEventId = (feed (absS r.st) (L c)).1.p.lastEventId := by
     have := congrArg Proc.lastEventId hp'; exact this
   rw [hR, hI2]
+
+/-! ## Non-vacuity witnesses -/
+
+example : Fits ({} : FSt) [] := ⟨by decide, by decide, by simp⟩
+example : RInv (abiNew ()) := abiNew_inv
+example : OutIs ({} : FSt) [] := ⟨rfl, rfl⟩
+example : RepIs ({} : FSt) [] := ⟨rfl, fun h => absurd rfl h⟩
 
 end LeanSse
