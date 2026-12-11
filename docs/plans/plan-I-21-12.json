@@ -1,0 +1,122 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "Core LeanJsonProofs (19 modules), VbmLlmProofs (core + Witness), VbmForecastProofs, VbmProbProofs, VbmRngProofs, VbmMemoryProofs, VbmScoreboardProofs, VbmAcpProofs/Witness, VbmMcpProofs/Witness, VbmJsonrpcProofs/Witness, and VbmAreasProofs/Witness have landed on main. Remaining Lean 4.36.0 `module` hygiene and audit gaps: (1) lib/vbm-json still has 15 SIMD/C-ABI/Compat/Witness LeanJsonProofs modules (plus CompatDiff.lean `partial def toLean`) without line-1 `module`; (2) lib/vbm-llm still has 12 OpenAI/Anthropic/Error VbmLlmProofs modules without `module`; (3) lib/vbm-journal has all 21 VbmJournalProofs modules without `module`; (4) lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean and lib/vbm-jsonrpc/VbmJsonrpcProofs/Bytes.lean lack `module`; (5) umbrella Proof modules (VbmDispatcherProofs.lean, VbmMemoryProofs.lean, plus Ledger-importing Proof roots where Ledger can be split or kept non-module) remain non-module.",
+    "rationale": "Decompose the remaining I-21 Lean 4.36.0 module hygiene and constructive-proof audit remediation into 7 strictly disjoint-file vertical slices (6 parallel at depth 0, 1 at depth 1: `journal-proofs-sig-theorems-module` depends on `journal-proofs-core-module`). Each slice updates its modules to line-1 `module` with `@[expose] public section` where needed (plus replacing `partial def toLean` in `CompatDiff.lean` with total structural recursion), and passes its per-library Tier 1 gate.",
+    "priorities": "P0: Finish `LeanJsonProofs` SIMD/C-ABI/Compat/Witness `module` hygiene (including total `toLean` in `CompatDiff.lean`) and remaining `VbmLlmProofs` OpenAI/Anthropic/Error `module` hygiene. P1: Convert `VbmJournalProofs` (split into core and sig/theorems/axioms layers) and close remaining `module` gaps in `VbmScoreboardProofs/Wire.lean`, `VbmJsonrpcProofs/Bytes.lean`, `VbmDispatcherProofs.lean`, and `VbmMemoryProofs.lean`.",
+    "risks": "Opting proof modules into line-1 `module` requires `public import` and `@[expose] public section` on exported theorems/definitions so downstream proof modules and `Ledger.lean` continue to elaborate without visibility errors; `Ledger.lean` files that import non-module `LandLedger` must remain non-module, and `VbmJournalProofs` is split along its `Basic..Settle` vs `Recovery..Axioms` import boundary so neither worker touches overlapping files."
+  },
+  "items": [
+    {
+      "slug": "json-proofs-simd-compat-module",
+      "title": "vbm-json: add Lean 4.36.0 module hygiene to SIMD/C-ABI/Compat/Witness LeanJsonProofs and make CompatDiff.toLean total",
+      "files": [
+        "lib/vbm-json/LeanJsonProofs/Stage1.lean",
+        "lib/vbm-json/LeanJsonProofs/Swar.lean",
+        "lib/vbm-json/LeanJsonProofs/PrintSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseSimd.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseW.lean",
+        "lib/vbm-json/LeanJsonProofs/Stage1Avx.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseU.lean",
+        "lib/vbm-json/LeanJsonProofs/NumFlag.lean",
+        "lib/vbm-json/LeanJsonProofs/StrU.lean",
+        "lib/vbm-json/LeanJsonProofs/Stack.lean",
+        "lib/vbm-json/LeanJsonProofs/ParseC.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatRound.lean",
+        "lib/vbm-json/LeanJsonProofs/CompatDiff.lean",
+        "lib/vbm-json/LeanJsonProofs/ShimHeader.lean",
+        "lib/vbm-json/LeanJsonProofs/Witness.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "llm-proofs-openai-module",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to OpenAI, OpenRouter, and Error VbmLlmProofs modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Response.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Render.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Stream.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenAI/Request.lean",
+        "lib/vbm-llm/VbmLlmProofs/OpenRouter.lean",
+        "lib/vbm-llm/VbmLlmProofs/Error.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "llm-proofs-anthropic-module",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to Anthropic VbmLlmProofs modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Event.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Request.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/RequestDecode.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Response.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Stream.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Turn.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "journal-proofs-core-module",
+      "title": "vbm-journal: add Lean 4.36.0 module hygiene to core VbmJournalProofs modules (Basic..Settle, Flat, Sig, Golden)",
+      "files": [
+        "lib/vbm-journal/VbmJournalProofs/Basic.lean",
+        "lib/vbm-journal/VbmJournalProofs/Laws.lean",
+        "lib/vbm-journal/VbmJournalProofs/Chain.lean",
+        "lib/vbm-journal/VbmJournalProofs/Fs.lean",
+        "lib/vbm-journal/VbmJournalProofs/World.lean",
+        "lib/vbm-journal/VbmJournalProofs/Settle.lean",
+        "lib/vbm-journal/VbmJournalProofs/Flat.lean",
+        "lib/vbm-journal/VbmJournalProofs/Sig.lean",
+        "lib/vbm-journal/VbmJournalProofs/Golden.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "journal-proofs-sig-theorems-module",
+      "title": "vbm-journal: add Lean 4.36.0 module hygiene to Recovery..Axioms and VbmJournalProofs umbrella",
+      "files": [
+        "lib/vbm-journal/VbmJournalProofs/Recovery.lean",
+        "lib/vbm-journal/VbmJournalProofs/Theorems.lean",
+        "lib/vbm-journal/VbmJournalProofs/Impl.lean",
+        "lib/vbm-journal/VbmJournalProofs/Transfer.lean",
+        "lib/vbm-journal/VbmJournalProofs/SigImpl.lean",
+        "lib/vbm-journal/VbmJournalProofs/SigWorld.lean",
+        "lib/vbm-journal/VbmJournalProofs/Space.lean",
+        "lib/vbm-journal/VbmJournalProofs/Real.lean",
+        "lib/vbm-journal/VbmJournalProofs/Json.lean",
+        "lib/vbm-journal/VbmJournalProofs/Witness.lean",
+        "lib/vbm-journal/VbmJournalProofs/Axioms.lean",
+        "lib/vbm-journal/VbmJournalProofs.lean"
+      ],
+      "deps": [
+        "journal-proofs-core-module"
+      ],
+      "priority": 1
+    },
+    {
+      "slug": "scoreboard-jsonrpc-remaining-module",
+      "title": "vbm-scoreboard & vbm-jsonrpc: add Lean 4.36.0 module hygiene to Wire.lean and Bytes.lean",
+      "files": [
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Bytes.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "dispatcher-memory-umbrella-module",
+      "title": "vbm-dispatcher & vbm-memory: add Lean 4.36.0 module hygiene to VbmDispatcherProofs.lean and VbmMemoryProofs.lean",
+      "files": [
+        "lib/vbm-dispatcher/VbmDispatcherProofs.lean",
+        "lib/vbm-memory/VbmMemoryProofs.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    }
+  ]
+}
