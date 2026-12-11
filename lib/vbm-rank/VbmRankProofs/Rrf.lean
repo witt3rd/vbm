@@ -99,7 +99,7 @@ theorem itemLeBool_trans (a b c : RankedItem)
   · exact Or.inl (rat_lt_trans hbc_lt hab_lt)
   · exact Or.inl (by rw [← hbc_eq]; exact hab_lt)
   · exact Or.inl (by rw [hab_eq]; exact hbc_lt)
-  · exact Or.inr ⟨hab_eq.trans hbc_eq, String.le_trans hab_id hbc_id⟩
+  · exact Or.inr ⟨hab_eq.trans hbc_eq, Std.le_trans hab_id hbc_id⟩
 
 theorem itemLeBool_total (a b : RankedItem) :
     (itemLeBool a b || itemLeBool b a) = true := by
@@ -110,7 +110,7 @@ theorem itemLeBool_total (a b : RankedItem) :
     · exact Or.inr (Or.inl h_lt2)
     · have h_eq : a.score = b.score :=
         Rat.le_antisymm (Rat.not_lt.mp h_lt1) (Rat.not_lt.mp h_lt2)
-      rcases String.le_total a.id b.id with h_id | h_id
+      rcases Std.le_total (a := a.id) (b := b.id) with h_id | h_id
       · exact Or.inl (Or.inr ⟨h_eq, h_id⟩)
       · exact Or.inr (Or.inr ⟨h_eq.symm, h_id⟩)
 
@@ -160,8 +160,14 @@ theorem fuseRrf_tie_witness :
       fuseRrf RrfConfig.default Limits.default [["docB"], ["docA"]] = .ok out ∧
       out = [{ id := "docA", score := 1 / 61 }, { id := "docB", score := 1 / 61 }] := by
   refine ⟨[{ id := "docA", score := 1 / 61 }, { id := "docB", score := 1 / 61 }], ?_, rfl⟩
+  have hlt_id : ¬ (("docB" : DocId) ≤ "docA") := by
+    intro h
+    have h1 : ("docA" : String) < "docB" := by
+      change ("docA" : String).toByteArray.data.toList < ("docB" : String).toByteArray.data.toList
+      decide
+    exact h h1
   simp [fuseRrf, checkChannelSizes, rrfFuseLists, accumulateList, addScore, rrfTerm,
-    sortRankedItems, itemLeBool, RrfConfig.default, Limits.default]
+    sortRankedItems, itemLeBool, RrfConfig.default, Limits.default, hlt_id]
 
 end
 

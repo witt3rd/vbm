@@ -1,3 +1,4 @@
 import VbmChunkProofs.Ledger
 import VbmChunkProofs.Window
 import VbmChunkProofs.Paragraph
+import VbmChunkProofs.Witness
