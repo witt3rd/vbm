@@ -1,6 +1,7 @@
 module
 
 public import VbmScoreboardWire.Format
+import all VbmScoreboardWire.Format
 import all Lean.Data.Json.Basic
 import all Init.Data.String.Basic
 import all Init.Data.ByteArray.Basic
@@ -262,7 +263,7 @@ theorem encodeBaseline_sorted (b : Baseline) :
   sortFloors_ordered b
 
 example : (sortFloors [⟨"b", .lower, 2⟩, ⟨"a", .higher, 1⟩]).map (·.metric) = ["a", "b"] := by
-  have h : ¬ ("b" ≤ "a") := fun h => by have := String.toList_le_toList_iff.mpr h; revert this; decide
+  have h : ¬ ("b" ≤ "a") := fun h => h (List.Lex.rel (by decide))
   simp [sortFloors, insertFloor, h]
 
 /-! ## The three formats, over any parser and renderer -/
@@ -439,7 +440,7 @@ example : decodeBaselineWith (tableParse wTable) (encodeBaselineWith tableRender
     .ok [wF2, wF1] := by
   have := decode_encode_baseline (tableParse wTable) tableRender [wF1, wF2] wFloorsOK (by decide)
   rw [this]
-  have h : ¬ ("size" ≤ "cov") := fun h => by have := String.toList_le_toList_iff.mpr h; revert this; decide
+  have h : ¬ ("size" ≤ "cov") := fun h => h (List.Lex.rel (by decide))
   simp [sortFloors, insertFloor, wF1, wF2, h]
 
 /-- Witness: `decode_encode_history` on the toy pair. -/
