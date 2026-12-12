@@ -1,9 +1,9 @@
-import VbmAreasProofs.Core
-import VbmAreasProofs.Glob
-import VbmAreasProofs.Ledger
-import VbmAreasProofs.Area
-import VbmAreasProofs.Decide
-import VbmAreasProofs.Reuse
-import VbmAreasProofs.Report
-import VbmAreasProofs.Witness
-import VbmAreasProofs.Witness
+module
+
+public import VbmAreasProofs.Core
+public import VbmAreasProofs.Glob
+public import VbmAreasProofs.Area
+public import VbmAreasProofs.Decide
+public import VbmAreasProofs.Reuse
+public import VbmAreasProofs.Report
+public import VbmAreasProofs.Witness

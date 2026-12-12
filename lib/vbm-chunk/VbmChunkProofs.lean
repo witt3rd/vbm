@@ -1,4 +1,5 @@
-import VbmChunkProofs.Ledger
-import VbmChunkProofs.Window
-import VbmChunkProofs.Paragraph
-import VbmChunkProofs.Witness
+module
+
+public import VbmChunkProofs.Window
+public import VbmChunkProofs.Paragraph
+public import VbmChunkProofs.Witness
