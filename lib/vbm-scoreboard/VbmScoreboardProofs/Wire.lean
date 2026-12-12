@@ -3,6 +3,10 @@ module
 public import VbmScoreboardWire.Format
 import all VbmScoreboardWire.Format
 import all Lean.Data.Json.Basic
+import all Std.Data.TreeMap.Raw.Basic
+import all Std.Data.DTreeMap.Raw.Basic
+import all Std.Data.DTreeMap.Internal.Operations
+import all Init.Data.Ord.String
 import all Init.Data.String.Basic
 import all Init.Data.ByteArray.Basic
 import all Init.Data.Nat.ToString
