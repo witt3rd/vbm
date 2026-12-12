@@ -18,14 +18,24 @@ namespace LeanJsonProofs.CompatDiff
 
 open LeanJson.Compat
 
+mutual
 /-- The corpus value as the toolchain's: the same members, in order, through the toolchain's `mkObj`. -/
-partial def toLean : Json → Lean.Json
+def toLean : Json → Lean.Json
   | .null => .null
   | .bool b => .bool b
   | .num ⟨m, e⟩ => .num ⟨m, e⟩
   | .str s => .str s
-  | .arr a => .arr (a.map toLean)
-  | .obj m => Lean.Json.mkObj (m.entries.map fun p => (p.1, toLean p.2))
+  | .arr ⟨xs⟩ => .arr (toLeanList xs).toArray
+  | .obj ⟨es⟩ => Lean.Json.mkObj (toLeanEntries es)
+
+def toLeanList : List Json → List Lean.Json
+  | [] => []
+  | x :: xs => toLean x :: toLeanList xs
+
+def toLeanEntries : List (String × Json) → List (String × Lean.Json)
+  | [] => []
+  | (k, v) :: es => (k, toLean v) :: toLeanEntries es
+end
 
 /-- Same bytes from `compress` and from `pretty` at three widths. -/
 def agree (j : Json) : Bool :=
