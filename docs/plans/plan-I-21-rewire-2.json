@@ -1,0 +1,57 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "Most of plan-I-21-13 has landed on main: json-compatdiff-total-tolean (5d39512), scoreboard-jsonrpc-wire-bytes-module (ea2cc69), umbrella-proofs-module-1 (0eb4fad), and umbrella-proofs-module-2 (f05f1d3). Only two pieces from plan-I-21-13 remain unlanded, causing the dependency deadlock on `umbrella-proofs-module-3 -> llm-proofs-anthropic-module`: (1) the 6 Anthropic proof modules in `lib/vbm-llm/VbmLlmProofs/Anthropic/{Event,Request,RequestDecode,Response,Stream,Turn}.lean` still lack line-1 `module` + `@[expose] public section`; and (2) the 4 remaining umbrella `*Proofs.lean` roots (`lib/vbm-json/LeanJsonProofs.lean`, `lib/vbm-jsonrpc/VbmJsonrpcProofs.lean`, `lib/vbm-llm/VbmLlmProofs.lean`, `lib/vbm-scoreboard/VbmScoreboardProofs.lean`) still lack line-1 `module` + `public import` (dropping the redundant non-module `Ledger` import, matching the pattern landed in `0eb4fad` and `f05f1d3`). Across the entire hub, zero `Classical.byContradiction`, zero `Classical.em`, zero `sorry`, and zero `partial def` in library/proof code remain.",
+    "rationale": "Unblock and replace the deadlocked `umbrella-proofs-module-3 -> llm-proofs-anthropic-module` dependency with fresh `-r1` slugs and strictly disjoint file sets across 4 parallelizable items (max dependency depth 1): at depth 0 (3 parallel items), split the Anthropic proof modules along their import boundary (`Event` + `Stream` + `Response` + `Turn` in `llm-proofs-anthropic-core-r1`, and `Request` + `RequestDecode` in `llm-proofs-anthropic-request-r1`) plus convert the 3 already-unblocked umbrella roots (`LeanJsonProofs.lean`, `VbmJsonrpcProofs.lean`, `VbmScoreboardProofs.lean`) in `umbrella-proofs-json-jsonrpc-scoreboard-r1`; at depth 1, convert `VbmLlmProofs.lean` in `llm-proofs-umbrella-r1` depending on both Anthropic slices so `VbmLlmProofs` opts into `module` only after `Anthropic.Response` is a `module`.",
+    "priorities": "P0: Unblock `VbmLlmProofs/Anthropic/*` (`llm-proofs-anthropic-core-r1`, `llm-proofs-anthropic-request-r1`) and the unblocked umbrella roots (`umbrella-proofs-json-jsonrpc-scoreboard-r1`). P1: Opt `lib/vbm-llm/VbmLlmProofs.lean` into `module` (`llm-proofs-umbrella-r1`) to complete 100% Lean 4.36.0 `module` hygiene across all non-Ledger library and proof modules in the hub.",
+    "risks": "Opting `VbmLlmProofs/Anthropic/*` into `module` requires `public import` for imported proof/spec types and `@[expose] public section` on exported theorems/definitions so `VbmLlmProofs/Ledger.lean` and `VbmLlmProofs.lean` continue to elaborate cleanly. Removing `import *Proofs.Ledger` from the 4 umbrella `*Proofs.lean` roots must be verified with each library's `scripts/tier1.sh` so `lake build *Proofs` still builds `*.Ledger` via `globs := #[.andSubmodules ...]` and `land-lean ledger` passes."
+  },
+  "items": [
+    {
+      "slug": "llm-proofs-anthropic-core-r1",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to Anthropic Event, Stream, Response, and Turn proof modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Event.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Stream.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Response.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Turn.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "llm-proofs-anthropic-request-r1",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to Anthropic Request and RequestDecode proof modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Request.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/RequestDecode.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "umbrella-proofs-json-jsonrpc-scoreboard-r1",
+      "title": "vbm-json/jsonrpc/scoreboard: add Lean 4.36.0 module hygiene to umbrella Proofs roots",
+      "files": [
+        "lib/vbm-json/LeanJsonProofs.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "llm-proofs-umbrella-r1",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to VbmLlmProofs umbrella root",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs.lean"
+      ],
+      "deps": [
+        "llm-proofs-anthropic-core-r1",
+        "llm-proofs-anthropic-request-r1"
+      ],
+      "priority": 1
+    }
+  ]
+}
