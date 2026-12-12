@@ -1,4 +1,6 @@
-import VbmJournal
+module
+
+meta import VbmJournal.Examples
 /-! # The golden file
 
 `tests/golden/slice1.golden` is the text of `VbmJournal.Examples.golden`: the reference executable specification run on the five cases

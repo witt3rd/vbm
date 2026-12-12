@@ -1,4 +1,6 @@
-import VbmJournalProofs.Fs
+module
+
+public import VbmJournalProofs.Fs
 /-! # The invariant of the world, and the one-step theorem
 
 `Inv` holds of every state reachable from `World.init`; `inv_step` says one event of the system (any event, with any crash point)
@@ -7,6 +9,8 @@ recovery (`VbmJournalProofs.Theorems`) are read off the step lemmas here. -/
 set_option linter.unusedSectionVars false
 
 namespace VbmJournal
+
+@[expose] public section
 
 variable {P : Params}
 
@@ -362,5 +366,7 @@ theorem inv_step (hI : Inv P w) (ev : WEvent) :
   | append g e cut => exact inv_step_append L hI g e cut
 
 end Lawful
+
+end
 
 end VbmJournal

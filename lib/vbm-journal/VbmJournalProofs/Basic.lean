@@ -1,1 +1,3 @@
-import VbmJournal
+module
+
+public import VbmJournal

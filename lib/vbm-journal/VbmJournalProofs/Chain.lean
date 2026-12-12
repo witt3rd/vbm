@@ -1,4 +1,6 @@
-import VbmJournalProofs.Laws
+module
+
+public import VbmJournalProofs.Laws
 /-! # Chain integrity (theorem (b))
 
 **Plain statements.**
@@ -15,6 +17,8 @@ import VbmJournalProofs.Laws
 
 Digest collision resistance is the law `link_binds` (`Params.Lawful`), a hypothesis. -/
 namespace VbmJournal
+
+@[expose] public section
 
 theorem nl_ne_sp : nl ≠ sp := by decide
 
@@ -421,5 +425,7 @@ theorem anchored_honest (es : List Entry) (n : Nat) (hn : n ≤ es.length) (t : 
   ⟨_, read_encode L es t ht, hn, rfl⟩
 
 end Lawful
+
+end
 
 end VbmJournal

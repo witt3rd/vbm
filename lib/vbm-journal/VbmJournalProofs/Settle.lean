@@ -1,4 +1,6 @@
-import VbmJournalProofs.Chain
+module
+
+public import VbmJournalProofs.Chain
 /-! # Settling calls in flight (theorem (e), the list part)
 
 `openCalls es` are the calls made and not completed; `settleEntries es` completes each as interrupted. Here: the open calls have no
@@ -6,6 +8,8 @@ duplicates; settling closes every one (`settle_closes`); settling again adds not
 crash cut in the middle of the settlement settles exactly the rest (`settle_partial`), so each call in flight is completed once
 (`settle_once`) however recovery was interrupted. -/
 namespace VbmJournal
+
+@[expose] public section
 
 theorem openStep_nodup (o : List Nat) (h : o.Nodup) (e : Entry) : (openStep o e).Nodup := by
   cases e with
@@ -89,8 +93,11 @@ theorem settle_once (es : List Entry) (id : Nat) :
     doneCount id (es ++ settleEntries es) = doneCount id es + (if id ∈ openCalls es then 1 else 0) := by
   unfold doneCount settleEntries
   rw [List.countP_append, List.countP_map]
-  have hc : (fun e => match e with | Entry.done i _ => i == id | _ => false) ∘ (fun id => Entry.done id true) = fun x => x == id := by
+  have hc : ((fun e => match e with | Entry.done i _ => i == id | _ => false) ∘ (fun x => Entry.done x true)) = fun x => x == id := by
     funext x; rfl
+  change List.countP _ es + List.countP ((fun e => match e with | Entry.done i _ => i == id | _ => false) ∘ (fun x => Entry.done x true)) (openCalls es) = _
   rw [hc, ← List.count_eq_countP, (openCalls_nodup es).count]
+
+end
 
 end VbmJournal

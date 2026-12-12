@@ -1,4 +1,6 @@
-import VbmJournal
+module
+
+public import VbmJournal
 /-! # What the proofs need of the two parameters
 
 The model (`VbmJournal.Basic`) leaves the digest and the codec open. These are the laws the theorems assume of them, stated once.
@@ -7,6 +9,8 @@ The model (`VbmJournal.Basic`) leaves the digest and the codec open. These are t
 (`sym_lawful`, in `Witness`), so the hypothesis is not vacuous.
 That SHA-256 satisfies the digest laws is collision resistance, an assumption about the shim (docs/trust-boundary.md A9), not a theorem. -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-- The laws of the digest chain and of the codec. -/
 structure Params.Lawful (P : Params) : Prop where
@@ -103,5 +107,7 @@ theorem encUnary_clean (e : Entry) : nl ∉ encUnary e := by
     simp [encUnary, nl]
     intro h3
     exact h2 (by simpa [nl] using h3)
+
+end
 
 end VbmJournal

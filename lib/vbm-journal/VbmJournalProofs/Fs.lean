@@ -1,8 +1,12 @@
-import VbmJournalProofs.Chain
+module
+
+public import VbmJournalProofs.Chain
 /-! # What a plan does to a file, and what a crash leaves
 
 Facts about `Fs.run`, `Fs.crash` and `commitPlan`, used by the world theorems. -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-- The file's bytes after the optional truncate of a plan. -/
 def cutBase (cut : Option Nat) (dur : Bytes) : Bytes :=
@@ -50,5 +54,7 @@ theorem commit_cut (f : Fs) (hp : f.pending = []) (cut : Option Nat) (S : Bytes)
     | (refine ⟨0, Nat.zero_le _, ?_⟩; simp; done)
     | (refine ⟨S.length, Nat.le_refl _, ?_⟩; simp; done)
     | (refine ⟨min keep S.length, Nat.min_le_right _ _, ?_⟩; simp; done)
+
+end
 
 end VbmJournal

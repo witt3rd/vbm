@@ -1,4 +1,6 @@
-import VbmJournalProofs.Chain
+module
+
+public import VbmJournalProofs.Chain
 /-! # The compiled reader is the model: the flat buffer refines the list
 
 The proofs read a journal as a `List UInt8`; the compiled code reads it as a `ByteArray`, by index, in a loop (`readB`, `verifyB`: `VbmJournal.Basic`),
@@ -10,6 +12,8 @@ so that a journal of megabytes costs a megabyte and not a list cell per byte. Th
 The flat forms of the digest and of the codec (`Params.linkB`, `decB`) are fields of `Params` with their own proofs of agreement (`linkB_eq`, `decB_eq`),
 so the refinement holds of whatever digest and codec the parameters carry. Nothing here is assumed. -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-! ## Verifying -/
 
@@ -116,5 +120,7 @@ theorem stepReplyB_eq (P : Params) (st : St) (g : Nat) (b : ByteArray) :
   · simp only [hg, ite_true]
     cases st.mode <;> simp [recoverPlanB_eq]
   · simp [hg]
+
+end
 
 end VbmJournal

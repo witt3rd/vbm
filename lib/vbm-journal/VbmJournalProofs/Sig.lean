@@ -1,4 +1,6 @@
-import VbmJournalProofs.Chain
+module
+
+public import VbmJournalProofs.Chain
 /-! # The signed head: what the signature file gives
 
 `VbmJournal.verdict` is the verification of a journal against its signature file (`VbmJournal.Sig`), as the host's `HostSpec.JournalSig.verdict` is.
@@ -18,6 +20,8 @@ import VbmJournalProofs.Chain
 What is not proved: that HMAC-SHA256 is a message authentication code (the host's key makes `mac` unforgeable), and that the key is secret. Whoever
 has the key can re-sign. -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-! ## Decimal numbers -/
 
@@ -191,5 +195,7 @@ theorem signed_unique {ra rb : Read} {t : Bytes} {i k k' : Nat}
   rw [hi]; exact this
 
 end Lawful
+
+end
 
 end VbmJournal
