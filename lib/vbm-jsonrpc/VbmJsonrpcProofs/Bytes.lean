@@ -1,3 +1,6 @@
+module
+
+public import VbmJsonrpc.Codec
 import VbmJsonrpcProofs.Codec
 import LeanJsonProofs.Fast
 import LeanJsonProofs.PrintBytes
@@ -5,6 +8,8 @@ import LeanJsonProofs.PrintBytes
 namespace VbmJsonrpcProofs
 
 open VbmJsonrpc
+
+@[expose] public section
 
 private theorem list_mapM_ok {α β ε : Type} (f : α → Except ε β) (g : β → α)
     (h : ∀ b, f (g b) = .ok b) (bs : List β) :
@@ -67,5 +72,7 @@ example : decodeBytes (encodeBytes witnessPayloadSingle) = .ok witnessPayloadSin
 
 example : decodeBytes (encodeBytes witnessPayloadBatch) = .ok witnessPayloadBatch :=
   decodeBytes_encodeBytes witnessPayloadBatch (fun _ h => by cases h; simp) (by decide)
+
+end
 
 end VbmJsonrpcProofs

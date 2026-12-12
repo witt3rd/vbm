@@ -1,4 +1,13 @@
-import VbmScoreboardWire
+module
+
+public import VbmScoreboardWire.Format
+import all Lean.Data.Json.Basic
+import all Init.Data.String.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Nat.ToString
+import all Init.Data.String.Defs
+public meta import VbmScoreboardWire.Format
+public meta import VbmScoreboard.Core
 import VbmScoreboardProofs.Direction
 /-! # The wire formats, proved
 
@@ -19,6 +28,8 @@ namespace VbmScoreboardWire
 
 open Lean
 open VbmScoreboard (Reading Floor Entry Baseline Direction Event)
+
+@[expose] public section
 
 /-! ## Lines -/
 
@@ -251,7 +262,8 @@ theorem encodeBaseline_sorted (b : Baseline) :
   sortFloors_ordered b
 
 example : (sortFloors [⟨"b", .lower, 2⟩, ⟨"a", .higher, 1⟩]).map (·.metric) = ["a", "b"] := by
-  decide +kernel
+  have h : ¬ ("b" ≤ "a") := fun h => by have := String.toList_le_toList_iff.mpr h; revert this; decide
+  simp [sortFloors, insertFloor, h]
 
 /-! ## The three formats, over any parser and renderer -/
 
@@ -427,7 +439,8 @@ example : decodeBaselineWith (tableParse wTable) (encodeBaselineWith tableRender
     .ok [wF2, wF1] := by
   have := decode_encode_baseline (tableParse wTable) tableRender [wF1, wF2] wFloorsOK (by decide)
   rw [this]
-  rfl
+  have h : ¬ ("size" ≤ "cov") := fun h => by have := String.toList_le_toList_iff.mpr h; revert this; decide
+  simp [sortFloors, insertFloor, wF1, wF2, h]
 
 /-- Witness: `decode_encode_history` on the toy pair. -/
 example : decodeHistoryWith (tableParse wTable) (encodeHistoryWith tableRender [wE1, wE2]) =
@@ -497,5 +510,7 @@ def refusedIs {α : Type} (r : Except Refusal α) (e : Refusal) : Bool :=
   ⟨1, .unknownWord "direction" "up"⟩
 #guard refusedIs (decodeHistory "{\"v\": 1, \"at\": 1, \"metric\": \"a\", \"event\": \"reset\", \"before\": 2, \"after\": 1}\n")
   ⟨1, .missingKey "reason"⟩
+
+end
 
 end VbmScoreboardWire
