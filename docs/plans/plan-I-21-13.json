@@ -1,0 +1,87 @@
+{
+  "initiative_id": "3e71909c-d666-4ed8-8393-1075ea1f3f34",
+  "initiative_slug": "I-21",
+  "assessment": {
+    "current_state": "plan-I-21-12 landed: vbm-journal, vbm-json SIMD/C-ABI/Compat/Witness, vbm-llm OpenAI/OpenRouter/Error, vbm-dispatcher, and vbm-memory umbrella modules now have line-1 `module` hygiene. Remaining I-21 Lean 4.36.0 audit and `module` hygiene gaps on main: (1) lib/vbm-json/LeanJsonProofs/CompatDiff.lean still has `partial def toLean : Json -> Lean.Json` (the last `partial def` in production/proof code across the hub); (2) lib/vbm-llm/VbmLlmProofs/Anthropic/{Event,Request,RequestDecode,Response,Stream,Turn}.lean (6 files) still lack line-1 `module`; (3) lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean and lib/vbm-jsonrpc/VbmJsonrpcProofs/Bytes.lean still lack line-1 `module`; (4) 15 umbrella Proof root files (VbmAcpProofs.lean, VbmAreasProofs.lean [also has duplicate Witness import], VbmChunkProofs.lean, VbmDecisionProofs.lean, VbmForecastProofs.lean, LeanJsonProofs.lean, VbmJsonrpcProofs.lean, VbmLlmProofs.lean, VbmMcpProofs.lean, VbmOrchestratorProofs.lean, VbmRankProofs.lean, VbmRngProofs.lean, VbmScoreboardProofs.lean, LeanSseProofs.lean, VbmWorkProofs.lean) remain non-module solely because they import `*.Ledger` (which imports non-module `LandLedger`), whereas `VbmDispatcherProofs.lean`, `VbmMemoryProofs.lean`, `VbmProbProofs.lean`, `VbmDocstoreProofs.lean`, and `VbmJournalProofs.lean` already opt into `module` cleanly while `lakefile.lean` (`globs := #[.andSubmodules ...]`) and `land-lean ledger` (`LAND_LEAN_LEDGER_MODULE`) build and check `Ledger` directly.",
+    "rationale": "Decompose the remaining I-21 Lean 4.36.0 `module` hygiene and constructive-proof audit remediation into 7 strictly disjoint-file vertical slices at depth 0 (except `llm-proofs-anthropic-umbrella-module`, depth 1 if needed, or disjoint by keeping `VbmLlmProofs.lean` in the umbrella slice \u2014 actually let's make `llm-proofs-anthropic-module` and `umbrella-proofs-module-group-*` completely disjoint by putting `VbmLlmProofs.lean` in `llm-proofs-anthropic-module` at depth 0, or sequencing `umbrella-proofs-module-3` after `llm-proofs-anthropic-module` and `scoreboard-jsonrpc-wire-bytes-module` so imports resolve cleanly). Sequencing `umbrella-proofs-module-3` (depth 1) after `llm-proofs-anthropic-module` and `scoreboard-jsonrpc-wire-bytes-module` guarantees that `VbmScoreboardProofs.lean`, `VbmJsonrpcProofs.lean`, and `VbmLlmProofs.lean` only opt into `module` after their imported submodules (`Wire.lean`, `Bytes.lean`, `Anthropic/*`) are already `module`s. All 7 slices touch strictly disjoint files and each passes its per-library Tier 1 gate.",
+    "priorities": "P0: Make `CompatDiff.toLean` total in `vbm-json`, opt `VbmLlmProofs/Anthropic/*` (6 modules) into Lean 4.36.0 `module` hygiene, and convert `VbmScoreboardProofs/Wire.lean` + `VbmJsonrpcProofs/Bytes.lean` to `module`. P1: Convert the remaining 15 umbrella `*Proofs.lean` roots to line-1 `module` with `public import` (dropping the redundant non-module `Ledger` import where `lakefile.lean` and `land-lean ledger` already build/check `*.Ledger`, and removing the duplicate `VbmAreasProofs.Witness` import in `VbmAreasProofs.lean`), completing 100% `module` hygiene across all non-Ledger library/proof modules in the hub.",
+    "risks": "Removing `import *Proofs.Ledger` from an umbrella `*Proofs.lean` must not break `land-lean axiom`, `land-lean recheck`, or `land-lean ledger` \u2014 workers must run each library's `scripts/tier1.sh` to verify `Ledger` is still built by `lake build *Proofs` via `globs := #[.andSubmodules ...]` (or add `*Proofs.Ledger` explicitly to the `lake build` line if needed). Converting `CompatDiff.toLean` to total recursion on `Json` must preserve `#guard` evaluation speed and exact `mkObj` behavior."
+  },
+  "items": [
+    {
+      "slug": "json-compatdiff-total-tolean",
+      "title": "vbm-json: replace partial def toLean in CompatDiff.lean with total structural recursion",
+      "files": [
+        "lib/vbm-json/LeanJsonProofs/CompatDiff.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "llm-proofs-anthropic-module",
+      "title": "vbm-llm: add Lean 4.36.0 module hygiene to Anthropic VbmLlmProofs modules",
+      "files": [
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Event.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Request.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/RequestDecode.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Response.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Stream.lean",
+        "lib/vbm-llm/VbmLlmProofs/Anthropic/Turn.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "scoreboard-jsonrpc-wire-bytes-module",
+      "title": "vbm-scoreboard & vbm-jsonrpc: add Lean 4.36.0 module hygiene to Wire.lean and Bytes.lean",
+      "files": [
+        "lib/vbm-scoreboard/VbmScoreboardProofs/Wire.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs/Bytes.lean"
+      ],
+      "deps": [],
+      "priority": 0
+    },
+    {
+      "slug": "umbrella-proofs-module-1",
+      "title": "vbm-acp/areas/chunk/decision/forecast: add module hygiene to umbrella Proofs roots",
+      "files": [
+        "lib/vbm-acp/VbmAcpProofs.lean",
+        "lib/vbm-areas/VbmAreasProofs.lean",
+        "lib/vbm-chunk/VbmChunkProofs.lean",
+        "lib/vbm-decision/VbmDecisionProofs.lean",
+        "lib/vbm-forecast/VbmForecastProofs.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "umbrella-proofs-module-2",
+      "title": "vbm-mcp/orchestrator/rank/rng/sse/work: add module hygiene to umbrella Proofs roots",
+      "files": [
+        "lib/vbm-mcp/VbmMcpProofs.lean",
+        "lib/vbm-orchestrator/VbmOrchestratorProofs.lean",
+        "lib/vbm-rank/VbmRankProofs.lean",
+        "lib/vbm-rng/VbmRngProofs.lean",
+        "lib/vbm-sse/LeanSseProofs.lean",
+        "lib/vbm-work/VbmWorkProofs.lean"
+      ],
+      "deps": [],
+      "priority": 1
+    },
+    {
+      "slug": "umbrella-proofs-module-3",
+      "title": "vbm-json/jsonrpc/llm/scoreboard: add module hygiene to umbrella Proofs roots",
+      "files": [
+        "lib/vbm-json/LeanJsonProofs.lean",
+        "lib/vbm-jsonrpc/VbmJsonrpcProofs.lean",
+        "lib/vbm-llm/VbmLlmProofs.lean",
+        "lib/vbm-scoreboard/VbmScoreboardProofs.lean"
+      ],
+      "deps": [
+        "llm-proofs-anthropic-module",
+        "scoreboard-jsonrpc-wire-bytes-module"
+      ],
+      "priority": 1
+    }
+  ]
+}
