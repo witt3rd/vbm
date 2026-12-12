@@ -1,4 +1,5 @@
-import VbmRankProofs.Ledger
-import VbmRankProofs.Rrf
-import VbmRankProofs.MultiChannel
-import VbmRankProofs.Witness
+module
+
+public import VbmRankProofs.Rrf
+public import VbmRankProofs.MultiChannel
+public import VbmRankProofs.Witness
