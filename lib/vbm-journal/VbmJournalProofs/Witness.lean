@@ -1,4 +1,6 @@
-import VbmJournalProofs.Space
+module
+
+public import VbmJournalProofs.Space
 /-! # The laws are satisfiable
 
 `Params.Lawful` is a hypothesis of the theorems; here is a `Params` that meets it, so the hypothesis is not empty. The digest is
@@ -6,6 +8,8 @@ symbolic: `link p b` writes `p` and `b` out in full, in a unary code with delimi
 it is as long as its input). The codec is the concrete unary one. SHA-256 meets the same laws up to collision resistance, which is
 the assumption about the slice-2 shim (docs/trust-boundary.md A9). -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-- A byte, in unary: `a` repeated, then `b`. -/
 def sym1 (x : UInt8) : Bytes := List.replicate x.toNat 97 ++ [98]
@@ -139,5 +143,7 @@ theorem sym_lawful : Params.sym.Lawful where
   split_line := (space_laws Params.sym (fun _ _ => rfl) rfl rfl rfl sym_link_clean encUnary_clean).2.1
   split_inv := (space_laws Params.sym (fun _ _ => rfl) rfl rfl rfl sym_link_clean encUnary_clean).2.2.1
   sig_round := (space_laws Params.sym (fun _ _ => rfl) rfl rfl rfl sym_link_clean encUnary_clean).2.2.2
+
+end
 
 end VbmJournal

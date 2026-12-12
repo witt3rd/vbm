@@ -1,4 +1,6 @@
-import VbmJournalProofs.Impl
+module
+
+public import VbmJournalProofs.Impl
 /-! # The theorems of slice 1 hold of the implementation
 
 `impl_step_eq` and `impl_reachable` (`VbmJournalProofs.Impl`) say that the driver over the models of the shims is the slice 1 model. So every
@@ -8,6 +10,8 @@ the slice 1 theorem: they are the statements the host switch (slice 3) relies on
 `Impl.step P w ev` is one event of the system with the driver as the writer; `Impl.runAll` a list of them; `Impl.reopen` a new process that takes
 over and recovers. `records w` is the journal (`World.records`). -/
 namespace VbmJournal
+
+@[expose] public section
 
 variable {P : Params} {w : World}
 
@@ -82,5 +86,7 @@ theorem impl_takeOver_fences (hb : ¬ w.m.mode.isBusy) {g : Nat} (hg : g ≤ w.m
   rw [impl_step_eq w hb, step_takeOver]
   simp only
   omega
+
+end
 
 end VbmJournal

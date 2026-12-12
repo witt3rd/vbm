@@ -1,9 +1,13 @@
-import VbmJournalProofs.Sig
+module
+
+public import VbmJournalProofs.Sig
 /-! # The plain-text line and signature file meet the format laws
 
 The line `digest ' ' body` and the signature file `index head mac` (slices 1 and 2, `Params.ofLists`) meet the format laws of `Params.Lawful` (`line_clean`, `split_line`,
 `split_inv`, `sig_round`) when a digest has no newline and no separator in it and an encoded entry no newline: what `link_clean` and `enc_clean` say. -/
 namespace VbmJournal
+
+@[expose] public section
 
 theorem space_split_inv (l d b : Bytes) (h : splitSp l = some (d, b)) : l = d ++ sp :: b := (splitSp_inv l d b h).1
 
@@ -30,5 +34,7 @@ theorem space_laws (P : Params) (hf : ∀ d b, P.frameLine d b = d ++ sp :: b) (
   · intro i p b m
     rw [hse, hsd]
     exact sig_roundtrip ⟨i, P.link p b, m⟩ (hlc p b).2
+
+end
 
 end VbmJournal

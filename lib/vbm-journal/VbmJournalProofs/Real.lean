@@ -1,4 +1,6 @@
-import VbmJournalProofs.Space
+module
+
+public import VbmJournalProofs.Space
 /-! # The real parameters meet the laws, if SHA-256 is collision resistant
 
 `Params.real` (`VbmJournal.Real`) is the chain the real driver writes: `link p b` is the hex of `sha256` of `chainInput p b`, and the genesis the
@@ -7,6 +9,8 @@ slice 2 holds of it, **given that `sha256` is collision resistant** (`Sha256.Col
 assumption A9 of docs/trust-boundary.md, a statement about a hash function no proof here can discharge (and, of an unbounded input, not literally true
 of any function with 32 bytes of output: it is the cryptographic assumption that no one can find a collision). Nothing else is assumed of the C. -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-- **The assumption about the shim `sha256`**: two inputs with the same digest are the same input. -/
 def Sha256.CollisionFree : Prop := ∀ a b : Bytes, sha256L a = sha256L b → a = b
@@ -100,5 +104,7 @@ theorem real_lawful (hcr : Sha256.CollisionFree) : Params.real.Lawful where
   split_line := (space_laws Params.real (fun _ _ => rfl) rfl rfl rfl (fun _ _ => hexOf_clean _) encUnary_clean).2.1
   split_inv := (space_laws Params.real (fun _ _ => rfl) rfl rfl rfl (fun _ _ => hexOf_clean _) encUnary_clean).2.2.1
   sig_round := (space_laws Params.real (fun _ _ => rfl) rfl rfl rfl (fun _ _ => hexOf_clean _) encUnary_clean).2.2.2
+
+end
 
 end VbmJournal

@@ -1,4 +1,6 @@
-import VbmJournalProofs.Recovery
+module
+
+public import VbmJournalProofs.Recovery
 /-! # The theorems of slice 1
 
 **Plain statements.** `P` is any `Params` with `P.Lawful` (the digest binds, the codec round-trips). A *world* `w` satisfies `Inv`
@@ -30,6 +32,8 @@ recovery, at any point, followed by recovery, gives the file a recovery that was
 set_option linter.unusedSectionVars false
 
 namespace VbmJournal
+
+@[expose] public section
 
 variable {P : Params} {w : World}
 
@@ -318,5 +322,7 @@ theorem gen_mono (st : St) (ev : Event) : st.gen ≤ (step P st ev).1.gen := by
   | acked g => cases mode <;> by_cases hg : g = gen <;> simp [step, hg]
 
 end Lawful
+
+end
 
 end VbmJournal

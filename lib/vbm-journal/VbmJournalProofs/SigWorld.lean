@@ -1,4 +1,6 @@
-import VbmJournalProofs.SigImpl
+module
+
+public import VbmJournalProofs.SigImpl
 /-! # The signature of a journal stays honest, through every crash
 
 The signed driver (`driveSigned`) runs over the model with the signature file as part of the system: `SWorld` is a `World` and the signature file,
@@ -13,6 +15,8 @@ that is honest, so the verifier accepts the journal against it, with the records
 set_option linter.unusedSectionVars false
 
 namespace VbmJournal
+
+@[expose] public section
 
 variable {P : Params} {mac : Nat → Digest → Bytes}
 
@@ -394,5 +398,7 @@ theorem signed_reachable_verifies (evs : List WEvent) :
   | ok v => exact ⟨r, v, hr, hv⟩
 
 end Lawful
+
+end
 
 end VbmJournal

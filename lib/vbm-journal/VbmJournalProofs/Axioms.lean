@@ -1,11 +1,13 @@
-import Lean
-import VbmJournalProofs.Theorems
-import VbmJournalProofs.Witness
-import VbmJournalProofs.SigImpl
-import VbmJournalProofs.Real
-import VbmJournalProofs.SigWorld
-import VbmJournalProofs.Flat
-import VbmJournalProofs.Json
+module
+
+meta import Lean
+meta import VbmJournalProofs.Theorems
+meta import VbmJournalProofs.Witness
+meta import VbmJournalProofs.SigImpl
+meta import VbmJournalProofs.Real
+meta import VbmJournalProofs.SigWorld
+meta import VbmJournalProofs.Flat
+meta import VbmJournalProofs.Json
 /-! # The theorems rest on the standard axioms only
 
 Every theorem of slice 1 listed here uses no axiom beyond `propext`, `Classical.choice` and `Quot.sound` (no `sorryAx`, no axiom of

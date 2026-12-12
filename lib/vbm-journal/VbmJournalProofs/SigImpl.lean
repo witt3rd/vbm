@@ -1,5 +1,7 @@
-import VbmJournalProofs.Transfer
-import VbmJournalProofs.Sig
+module
+
+public import VbmJournalProofs.Transfer
+public import VbmJournalProofs.Sig
 /-! # The signed driver over the models of the shims
 
 `driveSigned` is the driver with the signature: after every change the writer signs its head (`putSig`), and recovery checks the journal against the
@@ -19,6 +21,8 @@ signature before it writes anything (`sigGate`). Here is what it does over the m
 set_option linter.unusedSectionVars false
 
 namespace VbmJournal
+
+@[expose] public section
 
 variable {P : Params} {mac : Nat → Digest → Bytes}
 
@@ -279,5 +283,7 @@ theorem signed_recover_verifies (L : P.Lawful) {w : World} (hI : Inv P w) (hm : 
     simp only at hbk
     have := hI'.rest
     simp only [hbk, Mode.Rest] at this
+
+end
 
 end VbmJournal

@@ -1,5 +1,7 @@
-import VbmJournalProofs.Theorems
-import VbmJournalProofs.Flat
+module
+
+public import VbmJournalProofs.Theorems
+public import VbmJournalProofs.Flat
 /-! # The implementation is the model (part 1: the shims' models and the plans)
 
 The driver (`VbmJournal.Driver`) is run over the models of the shims (`VbmJournal.Sim`). This file proves what a plan does there: it performs its
@@ -8,6 +10,8 @@ equality with the slice 1 model on it. -/
 set_option linter.unusedSectionVars false
 
 namespace VbmJournal
+
+@[expose] public section
 
 @[simp] theorem sim_bind {α β : Type} (x : SimM α) (f : α → SimM β) (s : Sim) :
     (x >>= f) s = match x s with
@@ -409,5 +413,7 @@ theorem impl_run_eq (evs : List WEvent) : ∀ (w : World), ¬ w.m.mode.isBusy �
 /-- From the start. -/
 theorem impl_reachable (evs : List WEvent) : Impl.runAll P World.init evs = World.run P World.init evs :=
   impl_run_eq evs _ (by simp [World.init, St.init, Mode.isBusy])
+
+end
 
 end VbmJournal

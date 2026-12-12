@@ -1,5 +1,7 @@
-import VbmJournalProofs.World
-import VbmJournalProofs.Settle
+module
+
+public import VbmJournalProofs.World
+public import VbmJournalProofs.Settle
 /-! # What recovery does, exactly
 
 `recover_spec` computes a completed recovery; `recover_cut_spec` computes one the crash cut. Theorem (e) and the recovery half of
@@ -7,6 +9,8 @@ crash consistency are read off them in `VbmJournalProofs.Theorems`. -/
 set_option linter.unusedSectionVars false
 
 namespace VbmJournal
+
+@[expose] public section
 
 variable {P : Params} {w : World}
 
@@ -85,5 +89,7 @@ theorem recover_cut_spec (hI : Inv P w) (hm : w.m.mode = .opened) (hs : w.fs.dir
     · simp [hs] at h4
 
 end Lawful
+
+end
 
 end VbmJournal

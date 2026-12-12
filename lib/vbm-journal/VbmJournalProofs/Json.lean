@@ -1,5 +1,7 @@
-import VbmJournalProofs.Space
-import VbmJournalProofs.Real
+module
+
+public import VbmJournalProofs.Space
+public import VbmJournalProofs.Real
 /-! # The JSON-lines journal meets the laws, if SHA-256 is collision resistant
 
 `Params.jsonl label` (`VbmJournal.Json`) is the journal of a host that keeps JSON lines with a digest chain. `jsonl_lawful` says it meets `Params.Lawful`, so that every theorem of slices 1
@@ -12,6 +14,8 @@ mistaken for: it has no newline and does not begin with the byte 255 (a text lab
 * **The line** is cut back by position: the digest is hex, so it ends at the first quote; the body is `{` and what follows `",`.
 * **The signature file** reads back in the form it is written. -/
 namespace VbmJournal
+
+@[expose] public section
 
 /-! ## Small lemmas on the format -/
 
@@ -331,5 +335,7 @@ theorem jsonl_lawful (label : Bytes) (hcr : Sha256.CollisionFree) (hl : nl ∉ l
   split_line p e := jSplit_jFrame _ (hexOf_no_quote _) e
   split_inv l d b h := jSplit_inv h
   sig_round i p b m := jSig_round ⟨i, jLink p b, m⟩ (hexOf_no_quote _)
+
+end
 
 end VbmJournal
