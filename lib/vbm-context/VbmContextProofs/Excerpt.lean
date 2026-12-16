@@ -30,7 +30,7 @@ theorem utf8ByteSize_ofList (cs : List Char) : (String.ofList cs).utf8ByteSize =
   have h : ∀ cs : List Char, cs.utf8Encode.size = bytesOf cs := by
     intro cs
     induction cs with
-    | nil => simp [List.utf8Encode, bytesOf]
+    | nil => rfl
     | cons c cs ih =>
       rw [List.utf8Encode_cons, ByteArray.size_append, ih]
       simp [List.utf8Encode_singleton, bytesOf]

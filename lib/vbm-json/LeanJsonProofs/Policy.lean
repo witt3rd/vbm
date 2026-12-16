@@ -25,7 +25,10 @@ theorem utf8_surrogate_rejected : parse [0x22, 0xED, 0xA0, 0x80, 0x22] = .error 
 
 /-- `"\uD83D\uDE00"`: a surrogate pair is one scalar (U+1F600). -/
 theorem surrogate_pair_is_one_scalar :
-    parse [0x22, 0x5C, 0x75, 0x44, 0x38, 0x33, 0x44, 0x5C, 0x75, 0x44, 0x45, 0x30, 0x30, 0x22] = .ok (.str (String.singleton (Char.ofNat 0x1F600))) := rfl
+    parse [0x22, 0x5C, 0x75, 0x44, 0x38, 0x33, 0x44, 0x5C, 0x75, 0x44, 0x45, 0x30, 0x30, 0x22] = .ok (.str (String.singleton (Char.ofNat 0x1F600))) := by
+  rw [show String.singleton (Char.ofNat 0x1F600) = String.ofList [Char.ofNat 0x1F600] by
+    rw [String.ofList_cons, String.ofList_nil, String.append_empty]]
+  rfl
 
 /-- `1.50E+2` is the lexeme: sign, `1`, fraction `5 0`, exponent `+ 2` (the trailing zero is kept). -/
 theorem number_is_a_lexeme :

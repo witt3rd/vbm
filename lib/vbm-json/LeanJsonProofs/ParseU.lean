@@ -578,7 +578,7 @@ theorem runU_sound (a : ByteArray) (hsz : a.size < 2 ^ 26) :
   induction f with
   | zero =>
     intro fu i ret tape tw text fst d t hf _ _ _ _ h
-    rw [runU] at h
+    rw [runU.eq_def] at h
     have h0 : (fu == 0) = true := (usize_beq_zero fu).2 hf
     simp [h0] at h
   | succ f ih =>
@@ -587,7 +587,7 @@ theorem runU_sound (a : ByteArray) (hsz : a.size < 2 ^ 26) :
     have hf1 : (fu - 1).toNat = f := by
       have h3 : (1 : USize) ≤ fu := by rw [USize.le_iff_toNat_le, usize_lit 1 (by decide)]; omega
       rw [USize.toNat_sub_of_le fu 1 h3, usize_lit 1 (by decide)]; omega
-    rw [runU] at h
+    rw [runU.eq_def] at h
     simp only [hfu, Bool.false_eq_true, ↓reduceIte] at h
     cases ret with
     | false =>
