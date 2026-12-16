@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 .land/tool/bin/land-check
 .land/tool/bin/no-build-guard --lint .
 scripts/lint-public
+scripts/check-lean-toolchain.sh
 .land/tool/bin/land-secrets --selftest
 .land/tool/bin/land-secrets
 echo "repo-gates: ok"
