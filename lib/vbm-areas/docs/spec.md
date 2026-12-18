@@ -194,6 +194,10 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 
 `Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
 
+### Issuance and attribution (additive, not wired)
+
+For a supervised command, distinguish confirmed normal exit from signal, timeout, launch failure and missing status. Only a confirmed zero exit issues a pass. A confirmed nonzero exit records failure; interrupted or unobserved verification is unavailable. Retain the raw event independently. Exit code alone cannot distinguish a timeout wrapper from a command returning 124. The supervisor must identify the actual invocation and termination; neither permission to land nor inherited failure is an input. Attribute every matching observation, including conflicts, to a requested logical identity. Prove exact equivalence between physical coverage and the existing singleton receipt check.
+
 ### Shared execution (additive, not wired)
 
 At VBM `e72766f` all 47 declared areas include the repository gate. The v0.29.1 planner (`lib/areas.py:outcome`) deduplicates by working directory and command, recording only the first area. `lib/areas.sh:areas_steps` invokes `t1stage` under a bound and may continue after an inherited failure. Neither the first area label nor landing success is per-area pass evidence. Capture actual outcomes before any inheritance decision. Never promote a failed or unavailable step to passed. Normalize omitted working directories consistently before comparison.

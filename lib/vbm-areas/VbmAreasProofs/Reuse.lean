@@ -305,6 +305,25 @@ example : Observation.covers [physical] requiredStep = true ∧
     Observation.covers [physical] {requiredStep with area := "other", dependencies := "different"} = false ∧
     Observation.covers [physical, {physical with outcome := .failed}] requiredStep = false := by decide +kernel
 
+theorem issue_exact (k : Invocation) (t : Termination) :
+    (k.issue t).key = k ∧ ((k.issue t).outcome = .passed ↔ t = .exited 0) ∧
+    ((k.issue t).outcome = .failed ↔ ∃ n, t = .exited (n+1)) := by
+  cases t with
+  | exited n => cases n <;> simp [Invocation.issue]
+  | _ => simp [Invocation.issue]
+
+theorem attribution_exact (rs : List Observation) (e : StepIdentity) :
+    StepReceipt.covers [e] (Observation.attributeTo rs e) = Observation.covers rs e := by
+  apply Bool.eq_iff_iff.mpr
+  rw [covers_iff, shared_iff]
+  simp [Observation.attributeTo, List.mem_filterMap]
+  grind
+
+example : let k := requiredStep.invocation
+    (k.issue (.exited 124)).outcome = .failed ∧ (k.issue .timedOut).outcome = .unavailable ∧
+    StepReceipt.covers [requiredStep] (Observation.attributeTo
+      [k.issue (.exited 0), k.issue .unknown] requiredStep) = false := by decide +kernel
+
 end
 
 end VbmAreas
