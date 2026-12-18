@@ -8,6 +8,8 @@
 
 **Never allow the authority of the machinery to exceed the authority of the evidence.** [Trace a claim across boundaries](guidelines/correspondence.md), from original intent to observed effect and through later corrections.
 
+VBM applies the broader discipline of **Correspondence** to verified software engineering. At each boundary ask: does the evidence still justify the claim? Before implementing a decision, ask whether its inputs even preserve the distinctions it needs. See [the source and a worked audit of our own landing reports](guidelines/correspondence.md#can-the-representation-answer-the-question).
+
 ## Why start with the failure?
 
 A model finishes describing a tool call. The connection drops before the response completes. Should the tool run?

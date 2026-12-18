@@ -5,6 +5,8 @@ description: Audit a running product composed of verified components. Use for in
 
 # Follow the effect
 
+Before auditing a reader, test whether the decision is possible from its inputs (Correspondence C1–C4). Name the original states, required decision and exact projection, including side channels. Seek two reachable states with identical inputs but opposite required decisions. Retain the pair. If found, change the representation, acquire evidence or narrow the claim; rewriting the reader alone cannot work. No collision in a sample establishes only sample adequacy. Test the real reader separately.
+
 For a campaign, agree on scope, budget, authority, acceptance, rejection, inconclusive outcomes and when to stop. Separate permission from correctness. Distinguish receipt, execution, acknowledgment, observed outcome and independent verification. Lose an acknowledgment after execution: can retry duplicate the effect? Can success be reported with no effect?
 
 Change or withdraw an upstream premise. Follow direct and indirect dependents through caches, summaries, memory and future decisions. Preserve historical effects. Require evidence of independence, equivalence or revalidation before reusing a justification. Record unchecked paths and invalidated support separately from refuted conclusions. Report structural checks separately from substantive assessment; retain material failures even after a clean rerun.
