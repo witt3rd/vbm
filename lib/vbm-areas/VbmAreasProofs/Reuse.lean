@@ -135,6 +135,28 @@ example : ∀ p, (fun _ => (0 : Nat)) p ≠ (fun q => if q = "lib/y" then 1 else
     · exfalso; apply h; simp [hne]
   exact ⟨⟨.modified, "lib/y", none⟩, by simp, ⟨.modified, "lib/y", none⟩, by simp [Change.split], hp.symm⟩
 
+theorem judge_moved (h : moved.gateDefining ≠ []) :
+    (Reuse.assess cfg mine moved passed).reused = [] ∧
+    ∀ n, n ∈ (Reuse.assess cfg mine moved passed).rerun ↔ n ∈ mine.run ∧ cfg.hasSteps n = true := by
+  simp only [Reuse.assess, ite_eq_right h]
+  refine ⟨?_, fun n => ?_⟩
+  · apply List.eq_nil_iff_forall_not_mem.2
+    intro n hn
+    rw [mem_reused, stands_iff] at hn
+    simp at hn
+  · simp [mem_rerun, Reuse.stands]
+
+theorem judge_stable (h : moved.gateDefining = []) :
+    Reuse.assess cfg mine moved passed = Reuse.decide cfg mine moved passed := by
+  simp [Reuse.assess, h]
+
+private def canary : Decision := { movedD "lib/y" with gateDefining := [".land/areas.json"] }
+example : canary.full = false ∧ canary.gateDefining ≠ [] ∧
+    Reuse.decide cfg1 mineD canary ["core", "lib"] = ⟨["core"], ["lib"]⟩ ∧
+    Reuse.assess cfg1 mineD canary ["core", "lib"] = ⟨[], ["core", "lib"]⟩ := by decide +kernel
+example : (movedD "lib/y").gateDefining = [] ∧
+    Reuse.assess cfg1 mineD (movedD "lib/y") ["core", "lib"] = ⟨["core"], ["lib"]⟩ := by decide +kernel
+
 end
 
 end VbmAreas

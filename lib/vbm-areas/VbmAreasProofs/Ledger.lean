@@ -39,6 +39,7 @@ def ledger : List Obligation := [
   O "reuse-nothing-when-either-side-is-full" (.proved [``VbmAreas.mine_full_nothing, ``VbmAreas.moved_full_all_rerun]),
   O "reuse-stepless-neither-and-reused-passed-only" (.proved [``VbmAreas.stepless_neither, ``VbmAreas.reused_passed, ``VbmAreas.hasSteps_iff]),
   O "reuse-fails-toward-running-disjoint-and-complete" (.proved [``VbmAreas.disjoint, ``VbmAreas.reused_or_rerun, ``VbmAreas.unpassed_rerun, ``VbmAreas.mem_rerun]),
+  O "reuse-judge-movement-invalidates-independent-of-selection" (.proved [``VbmAreas.judge_moved, ``VbmAreas.judge_stable]),
   O "reuse-sound-when-steps-read-only-owned-paths" (.proved [``VbmAreas.reuse_sound]),
   O "report-order-on-paths-is-a-strict-total-order" (.proved [``VbmAreas.strLt_irrefl, ``VbmAreas.strLt_trans, ``VbmAreas.strLt_total, ``VbmAreas.sortU_asc, ``VbmAreas.mem_sortU, ``VbmAreas.sortU_nodup]),
   O "report-overlap-exact-and-symmetric" (.proved [``VbmAreas.mem_overlap, ``VbmAreas.overlap_symm, ``VbmAreas.overlap_unique, ``VbmAreas.pathsOf_comm, ``VbmAreas.overlap_paths_asc]),

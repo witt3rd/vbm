@@ -190,6 +190,10 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 28. **Inert does not own a deleted path.** A deleted path matching only an inert glob is not owned by `inert` (it falls to enclosure or to unmapped); a non-deleted one is. With no areas file, the same carve-out applies to `all`. Witness: `D docs/x.md` versus `M docs/x.md`.
 29. **`Change.split`.** Its output has no rename, its length is the number of changes plus the number of renames, and every path of the input appears. Witness: one rename.
 
+### Assurance across a judge change (additive, not wired into the lander)
+
+`Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
+
 ### Reuse (S5)
 30. **Never reuses an area `moved` touches.** `a ∈ (reuse …).reused → a ∉ moved.touched`. Witness: an area that passed, not moved.
 31. **Nothing reused when either side is full.** `mine.full → reused = []`; `moved.full → reused = []`. Witness: a full `mine`.

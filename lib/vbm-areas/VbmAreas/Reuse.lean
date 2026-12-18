@@ -26,6 +26,11 @@ def Reuse.decide (cfg : Config) (mine moved : Decision) (passed : List String) :
   let cand := mine.run.filter cfg.hasSteps
   { reused := cand.filter (Reuse.stands mine moved passed), rerun := cand.filter (fun n => !Reuse.stands mine moved passed n) }
 
+/-- Judge movement invalidates prior passes independently of the selected canary scope.
+    Only the evidence input changes; the candidate's required areas are untouched. -/
+def Reuse.assess (cfg : Config) (mine moved : Decision) (passed : List String) : Reuse :=
+  Reuse.decide cfg mine moved (if moved.gateDefining = [] then passed else [])
+
 end
 
 end VbmAreas
