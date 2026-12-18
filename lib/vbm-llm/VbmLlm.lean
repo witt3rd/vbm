@@ -9,6 +9,7 @@ public import VbmLlm.Sse
 public import VbmLlm.OpenAI.Chunk
 public import VbmLlm.OpenAI.Stream
 public import VbmLlm.OpenAI.Request
+public import VbmLlm.OpenAI.Embeddings
 public import VbmLlm.Error
 public import VbmLlm.OpenRouter.ApiError
 public import VbmLlm.Anthropic.Response

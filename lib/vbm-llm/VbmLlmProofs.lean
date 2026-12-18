@@ -11,5 +11,6 @@ public import VbmLlmProofs.Turn
 public import VbmLlmProofs.Context
 public import VbmLlmProofs.Error
 public import VbmLlmProofs.OpenRouter
+public import VbmLlmProofs.OpenAI.Embeddings
 public import VbmLlmProofs.Anthropic.Response
 public import VbmLlmProofs.Witness
