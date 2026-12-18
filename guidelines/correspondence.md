@@ -55,6 +55,16 @@ Paths below are relative to `.land/tool/`. A related Lean definition is not evid
 | Reporting | `bin/land-direct:66–88` | Check emitted records against execution traces, including refusals and unavailable checks. |
 | Coordinated publication | `bin/land-release` atomic push | Establish tag and dependency coherence separately from atomic transport. |
 
+### Partial reuse: did any check run, or were all verdicts fresh?
+
+At `3730895`, `.land/tool/lib/areas.py:185–198` chooses `tier1` whenever steps remain, even when another area was reused. `emit` omits the ordinary validation marker but includes nonempty `reused_areas` in the area summary. The compact landing record in `.land/tool/bin/land-direct:78` carries the validation marker, not that area list. Do not infer every verdict was fresh from that marker alone.
+
+Run [AreaEvidence.lean](../docs/examples/AreaEvidence.lean) with the same command as above, substituting the filename. Hold the candidate's two required areas fixed, each with distinct nonempty steps. Assume a successful final attempt where every required verdict was either freshly checked or validly carried forward. The marker distinguishes **some** fresh work from none. It cannot distinguish both areas fresh from only the first fresh. This narrows the earlier model: a fresh execution need not mean all verdicts are fresh.
+
+For any number of required areas, `readFresh` shows how to use an accurate reused subset. It does not establish that the producer emitted a complete partition or that reuse was justified. An empty required set gives no evidence of execution. Treat missing area evidence from a lossy record as unknown, not an empty subset.
+
+Source trace: `VbmAreas.Reuse.stands` requires a prior pass. Python `areas.py:330` also allows an unspecified prior set. In the landing path `areas.sh:55–58` supplies `--validated` from the prior attempt; line 75 carries the union of successful and reused areas forward. A caller comparison must include that precondition. The union alone does not recover which attempt originally ran each area. Equivalence across all inputs and actual trace retention remain open.
+
 ## Follow one claim
 
 Use the existing evidence record. Identify the assertion, original passage and locator, revision, assumptions, scope, dependencies, evidence and verification method, contributor and decision authority. At each transformation ask what was lost or added. Trace the actual artifact and observation back to the original requirement. Keep competing readings visible.
