@@ -157,6 +157,36 @@ example : canary.full = false ∧ canary.gateDefining ≠ [] ∧
 example : (movedD "lib/y").gateDefining = [] ∧
     Reuse.assess cfg1 mineD (movedD "lib/y") ["core", "lib"] = ⟨["core"], ["lib"]⟩ := by decide +kernel
 
+theorem agrees_iff (plan report : Reuse) : plan.agrees report = true ↔
+    ∀ n, (n ∈ report.reused ↔ n ∈ plan.reused) ∧ (n ∈ report.rerun ↔ n ∈ plan.rerun) := by
+  rw [Reuse.agrees, decide_eq_true_eq]
+  constructor
+  · rintro ⟨a,b,c,d⟩ n
+    exact ⟨⟨fun h => b h, fun h => a h⟩, ⟨fun h => d h, fun h => c h⟩⟩
+  · intro h
+    exact ⟨fun {_} => (h _).1.mpr, fun {_} => (h _).1.mp,
+           fun {_} => (h _).2.mpr, fun {_} => (h _).2.mp⟩
+
+theorem reported_partition (report : Reuse)
+    (ok : (Reuse.assess cfg mine moved passed).agrees report = true) (n : String) :
+    ((n ∈ report.reused ∨ n ∈ report.rerun) ↔ n ∈ mine.run ∧ cfg.hasSteps n = true) ∧
+    (n ∈ report.reused → n ∉ report.rerun) := by
+  obtain ⟨a,b⟩ := (agrees_iff _ _).mp ok n
+  rw [a,b,Reuse.assess]
+  exact ⟨reused_or_rerun _ _ _ _ _, disjoint _ _ _ _ _⟩
+
+theorem reported_judge_move (report : Reuse) (gate : moved.gateDefining ≠ [])
+    (ok : (Reuse.assess cfg mine moved passed).agrees report = true) : report.reused = [] := by
+  apply List.eq_nil_iff_forall_not_mem.2
+  intro n
+  rw [((agrees_iff _ _).mp ok n).1, (judge_moved cfg mine moved passed gate).1]
+  simp
+
+example : (Reuse.assess cfg1 mineD (movedD "lib/y") ["core", "lib"]).agrees ⟨["core"], ["lib"]⟩ = true ∧
+    (Reuse.assess cfg1 mineD (movedD "lib/y") ["core", "lib"]).agrees ⟨["lib"], ["core"]⟩ = false ∧
+    canary.gateDefining ≠ [] ∧
+    (Reuse.assess cfg1 mineD canary ["core", "lib"]).agrees ⟨[], ["lib", "core"]⟩ = true := by decide +kernel
+
 end
 
 end VbmAreas

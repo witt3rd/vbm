@@ -31,6 +31,11 @@ def Reuse.decide (cfg : Config) (mine moved : Decision) (passed : List String) :
 def Reuse.assess (cfg : Config) (mine moved : Decision) (passed : List String) : Reuse :=
   Reuse.decide cfg mine moved (if moved.gateDefining = [] then passed else [])
 
+/-- Compare dispositions, not their union. This cannot authenticate a receipt. -/
+def Reuse.agrees (plan report : Reuse) : Bool :=
+  Decidable.decide (plan.reused ⊆ report.reused ∧ report.reused ⊆ plan.reused ∧
+          plan.rerun ⊆ report.rerun ∧ report.rerun ⊆ plan.rerun)
+
 end
 
 end VbmAreas
