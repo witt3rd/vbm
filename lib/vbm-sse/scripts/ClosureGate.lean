@@ -102,6 +102,11 @@ def pinVerdicts (args : List String) : IO (Std.HashMap String Pin) := do
     match roots.find? (fun p => p.1 == n) with
     | some (_, r) => m := m.insert r { root := r, status := st, dir := s!"vendor/{n}", why }
     | none => throw (IO.userError s!"closure gate: the pinned library {n} has no line in {rootsFile} (NAME and its Lean module root)")
+  -- T13: the sibling is checked at the same repository revision by its own area.
+  -- Require the declared edge and check its actual olean paths below. Never
+  -- override a lock verdict or extend this trust to arbitrary sibling roots.
+  if (← readLines "deps").contains "vbm-simd" && !m.contains "VbmSimd" then
+    m := m.insert "VbmSimd" { root := "VbmSimd", status := st, dir := "../vbm-simd", why }
   return m
 
 /-- Is every loaded module of the pin's root an olean under the locked checkout's own build directory? (`none` = yes, else the first offender) -/
@@ -182,7 +187,8 @@ def measureClosure (env : Environment) (args : List String) : IO Measure := do
     if cls == "carveout" then carved := carved.push (n, size)
     if cls == "proofs" || cls == "heavy" then forbidden := forbidden.push n
     if cls == "spec" && c == "spec" && !mentioned.contains n then uncovered := uncovered.push n   -- a pinned library's definitions are covered by ITS clauses, not by our theorems
-    if args.contains "--emit" && cls != "spec" then
+    -- Inventory dependency modules even when accounted for by their own spec.
+    if args.contains "--emit" && (cls != "spec" || c == "other") then
       IO.println s!"emit {cls} {match env.getModuleIdxFor? n with | some i => (if cls == "toolchain" then (env.header.moduleNames[i.toNat]!).getRoot else env.header.moduleNames[i.toNat]!).toString | none => "?"} {n}"
     if cls == "UNVERIFIED" then
       let m := match env.getModuleIdxFor? n with | some i => (env.header.moduleNames[i.toNat]!).toString | none => "?"
@@ -213,7 +219,7 @@ def report (m : Measure) (args : List String) (baseFile : String) : IO UInt32 :=
   let floor? := shareFloor base
   IO.println "closure gate: DEFINITIONS: executed mass = expression nodes of every definition reachable from the entry points, classes spec+boundary+UNVERIFIED (toolchain and the C runtime excluded); specified share = spec mass / executed mass"
   for (r, st, why, pm, cl) in pinned do
-    IO.println s!"closure gate: pinned library {r}: {st}{if st == "ok" then " (the vendored tree matches .land/pins.lock)" else if st == "absent" then " (in the lock, not adopted)" else s!" ({why})"}; reached mass {pm}, counted as {if pm == 0 then "nothing" else cl}{if pm > 0 && cl != "spec" then " (unverified glue: the ratchets fail)" else ""}"
+    IO.println s!"closure gate: pinned library {r}: {st}{if st == "ok" then " (dependency source and build paths checked)" else if st == "absent" then " (in the lock, not adopted)" else s!" ({why})"}; reached mass {pm}, counted as {if pm == 0 then "nothing" else cl}{if pm > 0 && cl != "spec" then " (unverified glue: the ratchets fail)" else ""}"
   IO.println s!"closure gate: carve-outs: {mass.getD "carveout" 0} nodes ({", ".intercalate (carved.toList.map fun (n, _) => n.toString)}); outside the share, ratcheted by carveout_mass"
   IO.println s!"closure gate: spec {sm} | boundary {mass.getD "boundary" 0} | unverified {mass.getD "UNVERIFIED" 0} | total {em} | deciding: n/a (the deciding-code detector is not yet ported) | specified share {pct sm em} (floor {match floor? with | some (s0, t0) => pct s0 t0 | none => "none"})"
   IO.println s!"  (of the spec mass, {pinnedMass} is a verified pinned library's, the rest is LeanSse's)"
@@ -261,7 +267,7 @@ def report (m : Measure) (args : List String) (baseFile : String) : IO UInt32 :=
 depends on the measured value would be vacuous), plus the classifier and the walk on the real environment, all in this one process. -/
 def selfTests : IO UInt32 := do
   -- an environment that also has `Lean` loaded (the library's own closure never does), so the heavy-class detector can be shown to fire
-  let env ← importModules #[{ module := `Lean }, { module := `LeanSse }, { module := `LeanSseProofs }] {}
+  let env ← importModules #[{ module := `Lean }, { module := `LeanSse }, { module := `LeanSseProofs }, { module := `LeanSseProofs.Ledger }] {}
   let (h, cb) ← IO.FS.createTempFile
   h.flush
   let cbs := cb.toString
