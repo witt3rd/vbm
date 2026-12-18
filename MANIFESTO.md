@@ -2,6 +2,8 @@
 
 VBM (verified bare metal) is a standard for building software that is specified and proved in a proof assistant, runs without an operating-system runtime, and is written by coding agents. This page states what it is, what it claims and what it does not.
 
+[Our verification ethos](ETHOS.md) explains how to assess a claim from the proof through the running consumer.
+
 ## The four properties
 
 1. **Verified.** The behaviour of a component is written as a specification in the Lean proof assistant, and the properties that matter are proved against it. The code that runs is the specification, or is generated from it.
