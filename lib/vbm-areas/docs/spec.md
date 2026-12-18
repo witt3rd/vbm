@@ -194,6 +194,12 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 
 `Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
 
+### Shared execution (additive, not wired)
+
+At VBM `e72766f` all 47 declared areas include the repository gate. The v0.29.1 planner (`lib/areas.py:outcome`) deduplicates by working directory and command, recording only the first area. `lib/areas.sh:areas_steps` invokes `t1stage` under a bound and may continue after an inherited failure. Neither the first area label nor landing success is per-area pass evidence. Capture actual outcomes before any inheritance decision. Never promote a failed or unavailable step to passed. Normalize omitted working directories consistently before comparison.
+
+Represent a physical receipt without an area label. Attribute it only to a required obligation whose candidate, judge, command, directory, complete input snapshot and attempt match. Prove area-independent coverage for equal physical identities and reject conflicting outcomes. The issuer must include any area-specific behavior or environment in the snapshot. A projected receipt is a reference to one execution, not independent observations. The current planner does not establish equal snapshots.
+
 ### Composed evidence eligibility (additive, not wired)
 
 Derive obligations from every configured step of every selected area, not from a submitted receipt list. A step is its command AND working directory. Require agreement with the assessed partition, fresh coverage for reruns and baseline support for reuse. Prove each selected step has one of those warrants. Shared commands still need evidence attributable to each area. Empty selection makes no claim of execution. Selection, identity issuance, dependency completeness and authentication remain external premises. This is not permission to push.

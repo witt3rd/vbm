@@ -1,6 +1,6 @@
 module
 
-public import VbmAreas.Eligibility
+public import VbmAreas.Shared
 import VbmAreasProofs.Decide
 /-! # The reuse decision: proofs (S5) -/
 namespace VbmAreas
@@ -284,6 +284,26 @@ private def accepts := ctx.eligible cfg1 mineD (movedD "lib/y") ["core", "lib"] 
 example : accepts [⟨priorCore, .passed⟩, ⟨runLib, .passed⟩] = true ∧
     accepts [⟨priorCore, .passed⟩] = false ∧ accepts [⟨runLib, .passed⟩] = false ∧
     accepts [⟨priorCore, .passed⟩, ⟨{runLib with step := ⟨"make lib", some "other"⟩}, .passed⟩] = false := by decide +kernel
+
+theorem shared_iff (rs : List Observation) (e : StepIdentity) :
+    Observation.covers rs e = true ↔ (∃ r ∈ rs, r.key = e.invocation) ∧
+      ∀ r ∈ rs, r.key = e.invocation → r.outcome = .passed := by
+  simp only [Observation.covers, Bool.and_eq_true, List.any_eq_true, List.all_eq_true, decide_eq_true_eq]
+
+theorem sharing_exact (a b : StepIdentity) :
+    (∀ rs, Observation.covers rs a = Observation.covers rs b) ↔ a.invocation = b.invocation := by
+  constructor
+  · intro h
+    have one := h [⟨a.invocation, .passed⟩]
+    simpa [Observation.covers] using one
+  · intro h rs
+    simp only [Observation.covers, h]
+
+private def physical : Observation := ⟨requiredStep.invocation, .passed⟩
+example : Observation.covers [physical] requiredStep = true ∧
+    Observation.covers [physical] {requiredStep with area := "other"} = true ∧
+    Observation.covers [physical] {requiredStep with area := "other", dependencies := "different"} = false ∧
+    Observation.covers [physical, {physical with outcome := .failed}] requiredStep = false := by decide +kernel
 
 end
 
