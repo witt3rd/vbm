@@ -2,6 +2,14 @@
 
 Status: draft, revised 2026-11-12. The tooling layers drawn below are built (one way to land, vendor, pin and release across twelve repositories; see docs/family-design.md), and so are the libraries already released; none of the libraries LISTED below as next is. It lists the libraries we intend to write next in the `vbm-<name>` family, in dependency order, with an honest estimate of what each can prove, what it cannot, and how it is likely to score.
 
+## Landing infrastructure: verify first, consolidate second
+
+**Primary goal: verify the decisions that govern landing.** Inventory policy in [vbm-land](https://github.com/witt3rd/vbm-land), map it to existing VBM components and identify missing guarantees. Start with the [landing evidence audit](guidelines/correspondence.md#can-the-representation-answer-the-question). Trace area selection, evidence reuse, release consistency and recovery from their formal decisions to actual Git effects. Replace duplicate policy as each verified decision is wired in. Keep process execution, Git, storage and signing behind explicit, tested contracts.
+
+**Secondary goal: move vbm-land source into this repository.** Maintain the specifications, implementations and tool together so a change can update all three atomically. Preserve independently versioned, signed, language-neutral distribution. Consumers must still be able to pin and upgrade the lander without adopting the rest of VBM.
+
+Before cutover, demonstrate that the previously accepted judge evaluates its proposed successor under protected rules, that adoption requires separate authorization, and that a candidate cannot weaken its own checks. Exercise bootstrap, upgrade and rollback on a clean consumer. Preserve published tags, historical pins and existing consumer access. Until then, the separate repository remains authoritative; do not edit vendored copies.
+
 ## Target architecture
 
 Everything in this roadmap is ordered to reach one factoring. A VBM library is a thin layer of verified specification on top of shared foundation pieces, which sit on a language-neutral process layer, under a small set of conventions.
