@@ -41,6 +41,10 @@ A flawless proof and kernel check cannot repair a mistranslation. Suppose an aut
 
 Record three judgments separately: fidelity of the reconstruction, validity of the argument, status of the conclusion. An invalid argument and a true conclusion can coexist. If neither the conclusion nor its negation has been established, say **open**.
 
+## Reuse before rebuilding
+
+Follow the [family reuse order](guidelines/code-placement.md). Prove the behavior of the implementation consumers actually run. Prefer Lean's standard library where it fits; preserve verified or optimized family implementations where the generic alternative falls short. Generate the interfaces and keep foreign code at the effect boundary. A shared implementation that nobody calls has not eliminated duplication.
+
 ## Build for an independent team
 
 Write down the assumptions a new team would otherwise have to ask us about. Keep the method independent of our infrastructure, credentials, agent harness and model provider. A downstream project can use its own tools and deployment environment. It must still show how it meets the claims it makes. Publish reusable practices here; local deployments distribute them and keep their own operational details downstream.

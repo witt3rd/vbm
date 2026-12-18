@@ -6,7 +6,7 @@ description: >-
 
 # New VBM library (a directory of the family repository)
 
-A library is a pure Lean specification (types, grammar as a relation, reference implementation, fast implementation, theorems), compiled to C and WebAssembly, with a small boundary that only moves bytes. Read `guidelines/library-design.md` first (a cohesive family of FEW libraries: scope, tiers, a named second consumer) and check `lib/` for something you would only duplicate. **The family has one repository, so a library is a directory `lib/<name>/` here, with a signed per-library tag `<name>/vX.Y.Z`. Do not create a repository.** (Migrating an existing repository is a different job: `docs/migrating-a-library.md`.)
+A library is a pure Lean specification (types, grammar as a relation, reference implementation, fast implementation, theorems), compiled to C and WebAssembly, with a small boundary that only moves bytes. First apply the [family reuse order](../../guidelines/code-placement.md) and [library design](../../guidelines/library-design.md). Inspect the pinned Lean `Init`/`Std` APIs and existing family implementations. Name the unmet requirement and the second consumer. If a proof or thin adapter over an existing implementation suffices, write that instead. Preserve specialized paths such as SIMD `vbm-json`. **The family has one repository, so a library is a directory `lib/<name>/` here, with a signed per-library tag `<name>/vX.Y.Z`. Do not create a repository.** (Migrating an existing repository is a different job: `docs/migrating-a-library.md`.)
 
 ## Steps
 1. Work in a worktree (`scripts/wt switch -c agent/<task>`), never in the primary clone. Pick `<name>`: `vbm-<word>`, `[a-z0-9][a-z0-9_-]*`, unique, never `registry`, `docs`, `tooling`, `inert` or `hub`.

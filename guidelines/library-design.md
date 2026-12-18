@@ -49,7 +49,7 @@ Before a definition is written, a small battery of typed questions is answered, 
 
 ### The order in which the answers decide
 
-1. K stops it: if the core covers it, `use-core`.
+1. Apply the [family reuse order](code-placement.md). K stops it only if the pinned core or standard library meets the full contract, including the target, import rules and required performance. Do not replace a specialized family implementation such as SIMD JSON on API similarity alone.
 2. A high C score for one library: `extend-LIBRARY`.
 3. A high G score, at least two consumers and a passing D guard: `new-library`, if S says stable.
 4. A high G score with an unstable S, or fewer than two consumers: `incubate`.

@@ -189,6 +189,8 @@ A slice is one landing of at most ~400 lines including proofs, roughly one agent
 - **First milestone.** Modern-era client profile over stdio, vectors from the schema's own examples; legacy lifecycle second; HTTP last.
 
 ### 6. `vbm-http1`: HTTP/1.1 message framing
+- **Reuse first.** Start with the pinned `Std.Http.Protocol.H1` request-line and field parsers, `Message.Head.getSize`, `shouldKeepAlive` and the standard response encoder. Check the target and prove the required profile on that path before commissioning another parser. The estimates below describe the original standalone scope, not a commitment to duplicate `Std.Http`.
+- **Boundary.** `vbm-llm` supplies provider wire codecs over `vbm-json`, not an HTTP client. A transport can carry those bytes without parsing JSON again. Check TLS, deadlines and connection management separately from HTTP message framing.
 - **What it is.** Parsing and framing of HTTP/1.1 messages: start line, header fields, body-length determination, chunked coding.
 - **Spec source.** RFC 9112 (message syntax, body length, chunked coding) with field syntax from RFC 9110; ABNF per RFC 5234 and 7405. Verify section numbers at the first milestone.
 - **Why reusable.** Any HTTP client or proxy that wants its parser proved, not fuzzed. It replaces a hand-written C parser of untrusted network bytes, the largest trust-surface reduction among the codecs.
@@ -214,6 +216,7 @@ A slice is one landing of at most ~400 lines including proofs, roughly one agent
 - **First milestone.** Device authorization grant machine and vectors.
 
 ### 8. `vbm-uri`: URI parsing and resolution
+- **Reuse first.** Compare `Std.Http.URI` parsing, percent encoding and query handling against the required profile. Distinguish literal plus from form-encoded space. Only implement the missing operations or target adaptations; prove conformance on the reused path.
 - **What it is.** Generic URI syntax, reference resolution, normalization, percent-encoding, and the form-urlencoded format.
 - **Spec source.** RFC 3986 (ABNF, reference resolution, normalization); `application/x-www-form-urlencoded` from the WHATWG URL Standard. A WHATWG URL parser is a separate later module with a differential against a mature implementation, because the two standards differ on purpose.
 - **Verification plan.** Parse iff grammar, soundness and completeness. **Unambiguity is false** for RFC 3986 as written (it resolves overlaps by a longest-match rule), so the reference implements the stated disambiguation and that claim is `partial` by design. `remove_dot_segments` is idempotent and leaves no dot segments; resolving an absolute reference is normalization; percent-encoding round trip; exact scheme/host/port comparison functions for allow-lists.
