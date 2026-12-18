@@ -1,6 +1,6 @@
 # VBM guidelines: building verified bare-metal software that agents write and nobody reviews line by line
 
-One idea per file. The scorecard (`../scorecard/SPEC.md`) measures how well a repo follows them.
+One idea per file. Start with [correspondence across boundaries](correspondence.md). Report mechanical checks separately from substantive review; the scorecard (`../scorecard/SPEC.md`) cannot certify meaning.
 
 Verified by construction
 - `verified-by-construction.md`: the code that runs is the specification, or derived from it.

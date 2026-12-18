@@ -6,6 +6,8 @@
 
 [Intellectual symmetry](ETHOS.md#intellectual-symmetry) means asking three separate questions of a claim and of its critics: Did we represent it faithfully? Does the argument work? Is the conclusion established, refuted or still open? The aim is to determine exactly what follows.
 
+**Never allow the authority of the machinery to exceed the authority of the evidence.** [Trace a claim across boundaries](guidelines/correspondence.md), from original intent to observed effect and through later corrections.
+
 ## Why start with the failure?
 
 A model finishes describing a tool call. The connection drops before the response completes. Should the tool run?

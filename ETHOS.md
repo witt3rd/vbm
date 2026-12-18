@@ -4,6 +4,16 @@
 
 The [manifesto](MANIFESTO.md) defines the standard. The [guidelines](guidelines/INDEX.md) explain the engineering choices. The [skills](skills/) turn those choices into repeatable practices for humans and agents. The [libraries](lib/) supply reusable implementations and evidence. The scorecard reports what it can measure and where it falls short. None of these substitutes for the others.
 
+## Preserve meaning across boundaries
+
+**Never allow the authority of the machinery to exceed the authority of the evidence.** Follow intent through interpretation, representation, execution, observation and reporting. Every component can meet its local contract while the system misses its purpose.
+
+- **Conserve evidentiary status.** Promotion requires new qualifying evidence. Carry sources, uncertainty, scope and assumptions through summaries and handoffs. Inherited memory is testimony, not firsthand observation. A theorem about a model does not establish that reality instantiates it.
+- **Establish independence.** Name shared inputs and failure modes. Five agents citing one observation still have one observation. Permission, signatures and consensus cannot establish correctness.
+- **Maintain assurance.** Corrections reopen dependent justifications, not necessarily conclusions. Preserve material failures and reasons for revision. A passing retry does not explain a failing first attempt.
+- **Challenge the nearest wrong system.** What is the cheapest way to satisfy the specification while violating intent? Check required success, refusal, progress and ambiguity at the actual effect.
+- **Know when to stop.** Define success, failure, uncertainty and stopping conditions before a substantial investigation. Demonstrated infeasibility can complete the mission.
+
 ## First principle for formal work: prove the right claim
 
 **Audit the correspondence between the original claim and the mathematical theorem as rigorously as you audit the proof.** Put the source passage beside the Lean declaration. What did the author say, what did we assume, what did we actually prove?
