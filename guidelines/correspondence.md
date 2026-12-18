@@ -65,6 +65,25 @@ For any number of required areas, `readFresh` shows how to use an accurate reuse
 
 Source trace: `VbmAreas.Reuse.stands` requires a prior pass. Python `areas.py:330` also allows an unspecified prior set. In the landing path `areas.sh:55–58` supplies `--validated` from the prior attempt; line 75 carries the union of successful and reused areas forward. A caller comparison must include that precondition. The union alone does not recover which attempt originally ran each area. Equivalence across all inputs and actual trace retention remain open.
 
+### Divergence: when the area map itself moves
+
+At `99a0879`, the Lean and Python policies do **not** agree on this input. [GateMovement.lean](../docs/examples/GateMovement.lean) proves for every `VbmAreas.Config` that a modification of `.land/areas.json` makes the moved decision full and `Reuse.stands` false for every area. Run from `lib/vbm-areas`: `lake build VbmAreas.Reuse && lake env lean ../../docs/examples/GateMovement.lean`.
+
+Reproduce the Python planner observation from the repository root with Bash:
+
+```bash
+echo lib/vbm-json/LeanJson.lean | python3 .land/tool/lib/areas.py reuse \
+  --file .land/areas.json --protected 'lib/*/areas.json lib/*/deps' \
+  --moved <(echo .land/areas.json) \
+  --validated <(printf '%s\n' vbm-{acp,json,jsonrpc,llm,mcp})
+```
+
+Observed: `{"rerun":[],"reused":["vbm-acp","vbm-json","vbm-jsonrpc","vbm-llm","vbm-mcp"]}`. As a control, with only `vbm-json` previously passed, moving the JSON source itself reused nothing; moving `README.md` or the area map reused `vbm-json`.
+
+The discrepancy precedes the reuse predicate. Python `decide` applies `gate_areas` (here `hub` and `vbm-rng`) instead of forcing full validation. Lean `AreasFile` has no such field. Selecting a canary for a gate edit and establishing that prior verdicts remain applicable after a gate edit are different questions. Do not transfer Lean's guarantee to this planner.
+
+This is a planner comparison, not an observed landing with stale evidence. `LAND_REUSE` defaults to zero and this checkout does not opt in. The experiment supplies a prior set directly and does not establish changed step contents. Before enabling reuse, require either revalidation or evidence that the prior obligations and judge still apply. Preserve this counterexample when aligning the policies.
+
 ## Follow one claim
 
 Use the existing evidence record. Identify the assertion, original passage and locator, revision, assumptions, scope, dependencies, evidence and verification method, contributor and decision authority. At each transformation ask what was lost or added. Trace the actual artifact and observation back to the original requirement. Keep competing readings visible.
