@@ -23,6 +23,19 @@ For a fresh-run claim, seek a run record bound to the candidate, selected areas,
 
 For a finite model, `Correspondence.check` takes listed states, a representation with decidable equality and a Boolean reference decision. Retain the conflicting pair on failure. A pass covers only the listed states unless coverage is established. Challenge the reference decision independently.
 
+### Run the five-path model
+
+With Lean 4.37.0 and this VBM checkout beside a fresh `correspondence` directory, run from VBM:
+
+```sh
+git clone https://github.com/witt3rd/correspondence.git ../correspondence
+cd ../correspondence
+git checkout --detach 5bb45019868d681e9eb9f4d8e328d906aa2fcf73
+lake build Correspondence && lake env lean ../vbm/docs/examples/LandingEvidence.lean
+```
+
+[LandingEvidence.lean](../docs/examples/LandingEvidence.lean) proves that the projection loses freshness, then evaluates an alternative. Recording an already-present push separately distinguishes fresh validation in the model. It still cannot distinguish scoped from full validation. The concrete reader is proved for every constructor. Coverage is of the five modeled successful paths only, not the shell program. Failures, earlier attempts, other no-op paths and checker availability are outside this model. The proposed bit is not a deployed field or an independent attestation. This standalone example is not run by the documentation gate.
+
 ## Follow one claim
 
 Use the existing evidence record. Identify the assertion, original passage and locator, revision, assumptions, scope, dependencies, evidence and verification method, contributor and decision authority. At each transformation ask what was lost or added. Trace the actual artifact and observation back to the original requirement. Keep competing readings visible.
