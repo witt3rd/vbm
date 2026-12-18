@@ -41,7 +41,7 @@ structure StepIdentity where
   candidate : String
   judge : String
   area : String
-  step : String
+  step : Step
   dependencies : String
   attempt : String
   deriving DecidableEq, Repr

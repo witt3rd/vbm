@@ -39,6 +39,7 @@ def ledger : List Obligation := [
   O "reuse-nothing-when-either-side-is-full" (.proved [``VbmAreas.mine_full_nothing, ``VbmAreas.moved_full_all_rerun]),
   O "reuse-stepless-neither-and-reused-passed-only" (.proved [``VbmAreas.stepless_neither, ``VbmAreas.reused_passed, ``VbmAreas.hasSteps_iff]),
   O "reuse-fails-toward-running-disjoint-and-complete" (.proved [``VbmAreas.disjoint, ``VbmAreas.reused_or_rerun, ``VbmAreas.unpassed_rerun, ``VbmAreas.mem_rerun]),
+  O "selected-step-has-fresh-or-prior-evidence" (.proved [``VbmAreas.eligible_iff]),
   O "prior-evidence-bound-to-origin-and-stable-inputs" (.proved [``VbmAreas.supports_iff, ``VbmAreas.prior_sound, ``VbmAreas.no_prior_after_gate]),
   O "fresh-coverage-requires-uncontradicted-passes" (.proved [``VbmAreas.covers_iff, ``VbmAreas.empty_evidence, ``VbmAreas.duplicate_evidence]),
   O "fresh-receipt-binds-step-inputs-and-attempt" (.proved [``VbmAreas.freshPass_iff, ``VbmAreas.stale_attempt_rejected]),

@@ -194,6 +194,10 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 
 `Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
 
+### Composed evidence eligibility (additive, not wired)
+
+Derive obligations from every configured step of every selected area, not from a submitted receipt list. A step is its command AND working directory. Require agreement with the assessed partition, fresh coverage for reruns and baseline support for reuse. Prove each selected step has one of those warrants. Shared commands still need evidence attributable to each area. Empty selection makes no claim of execution. Selection, identity issuance, dependency completeness and authentication remain external premises. This is not permission to push.
+
 ### Prior evidence (additive, not wired)
 
 For a required step and an independently identified validated baseline (candidate and attempt), reconstruct the required prior identity without changing judge, area, step or dependency snapshot. Never rewrite receipts. Require a distinct attempt, an assessed reuse verdict for the area, and uncontradicted success at that exact baseline. Prove acceptance implies the current verdict under explicit assumptions that original passes were truthful and the retained inputs determine the verdict. The baseline, movement, complete step inputs and evidence must refer to the same transition; authenticating that binding is external. A changed snapshot requires fresh work even if path selection allowed reuse.

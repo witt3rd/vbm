@@ -1,6 +1,6 @@
 module
 
-public import VbmAreas.Reuse
+public import VbmAreas.Eligibility
 import VbmAreasProofs.Decide
 /-! # The reuse decision: proofs (S5) -/
 namespace VbmAreas
@@ -200,7 +200,7 @@ theorem stale_attempt_rejected (r : StepReceipt) (e : StepIdentity)
   have ne : r.identity ≠ e := fun h => old (congrArg StepIdentity.attempt h)
   simp [StepReceipt.freshPass, ne]
 
-private def requiredStep : StepIdentity := ⟨"c", "j", "core", "build", "deps", "second"⟩
+private def requiredStep : StepIdentity := ⟨"c", "j", "core", ⟨"build", none⟩, "deps", "second"⟩
 private def earlier : StepReceipt := ⟨{ requiredStep with attempt := "first" }, .passed⟩
 example : earlier.identity.attempt ≠ requiredStep.attempt ∧ earlier.freshPass requiredStep = false ∧
     StepReceipt.freshPass ⟨requiredStep, .unavailable⟩ requiredStep = false ∧
@@ -235,7 +235,7 @@ theorem supports_iff (b : Baseline) (plan : Reuse) (e : StepIdentity) (rs : List
 
 /-- The verdict depends only on judge, area, step and its complete input snapshot. -/
 theorem prior_sound (b : Baseline) (plan : Reuse) (e : StepIdentity) (rs : List StepReceipt)
-    (verdict : String → String → String → String → Prop)
+    (verdict : String → String → Step → String → Prop)
     (truth : ∀ r ∈ rs, r.outcome = .passed →
       verdict r.identity.judge r.identity.area r.identity.step r.identity.dependencies)
     (ok : b.supports plan e rs = true) :
@@ -261,11 +261,29 @@ example : baseRun.supports mixed requiredStep [original] = true ∧
     baseRun.supports mixed requiredStep [original, { original with outcome := .failed }] = false ∧
     canary.gateDefining ≠ [] := by decide +kernel
 
-example : (∀ r ∈ [original], r.outcome = .passed → r.identity.step = "build") ∧
+example : (∀ r ∈ [original], r.outcome = .passed → r.identity.step = ⟨"build", none⟩) ∧
     baseRun.supports mixed requiredStep [original] = true := by
   constructor
   · intro r hr _; simp only [List.mem_singleton] at hr; subst r; rfl
   · decide +kernel
+
+theorem eligible_iff (x : Execution) (report : Reuse) (b : Baseline) (rs : List StepReceipt) :
+    x.eligible cfg mine moved passed report b rs = true ↔
+    let plan := Reuse.assess cfg mine moved passed
+    plan.agrees report = true ∧ ∀ a ∈ cfg.file.areas, a.name ∈ mine.run → ∀ s ∈ a.steps,
+      let e := x.expected a.name s
+      (a.name ∈ plan.rerun ∧ StepReceipt.covers [e] rs = true) ∨
+      ((b.attempt ≠ e.attempt ∧ e.area ∈ plan.reused) ∧ StepReceipt.covers [b.source e] rs = true) := by
+  simp [Execution.eligible, supports_iff]
+  grind
+
+private def ctx : Execution := ⟨"c", "j", "second", fun _ _ => "deps"⟩
+private def runLib := ctx.expected "lib" ⟨"make lib", none⟩
+private def priorCore := baseRun.source (ctx.expected "core" ⟨"make test", none⟩)
+private def accepts := ctx.eligible cfg1 mineD (movedD "lib/y") ["core", "lib"] mixed baseRun
+example : accepts [⟨priorCore, .passed⟩, ⟨runLib, .passed⟩] = true ∧
+    accepts [⟨priorCore, .passed⟩] = false ∧ accepts [⟨runLib, .passed⟩] = false ∧
+    accepts [⟨priorCore, .passed⟩, ⟨{runLib with step := ⟨"make lib", some "other"⟩}, .passed⟩] = false := by decide +kernel
 
 end
 
