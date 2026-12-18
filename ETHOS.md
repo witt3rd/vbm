@@ -1,4 +1,18 @@
-# What we mean by verified
+# The VBM engineering ethos
+
+**VBM is an open engineering standard for building, auditing and evolving verified bare-metal software with agents.** This repository is the canonical home of the discipline as well as the libraries. Our test of success is whether an independent team can build a system, challenge its guarantees and maintain it without ever having a conversation with us.
+
+The [manifesto](MANIFESTO.md) defines the standard. The [guidelines](guidelines/INDEX.md) explain the engineering choices. The [skills](skills/) turn those choices into repeatable practices for humans and agents. The [libraries](lib/) supply reusable implementations and evidence. The scorecard reports what it can measure and where it falls short. None of these substitutes for the others.
+
+## Build for an independent team
+
+Write down the assumptions a new team would otherwise have to ask us about. Keep the method independent of our infrastructure, credentials, agent harness and model provider. A downstream project can use its own tools and deployment environment. It must still show how it meets the claims it makes. Publish reusable practices here; local deployments distribute them and keep their own operational details downstream.
+
+## Separate construction from challenge
+
+The author starts with the intended behavior, states the obligations before implementation, builds the executable specification and supplies evidence. The auditor starts independently from what the user needs and what the running system can do, before reading the author's theorem list. If the audit starts and ends with that list, the author has chosen the questions the auditor will never ask.
+
+## What we mean by verified
 
 Start with the failure a user cannot afford. Work backwards from the point where the system could cause it. A green build answers a narrower question.
 
