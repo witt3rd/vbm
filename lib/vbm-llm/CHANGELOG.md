@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Added `VbmLlm.OpenResponses` (`https://www.openresponses.org/specification`): polymorphic `Item` state machines, `ToolChoice.allowedTools`, `fromChatCompletionBody`, semantic SSE streaming state machine, non-streaming JSON decoder, proofs, and non-vacuity witnesses.
+
 ## 0.4.0
 
 Add `VbmLlm.OpenAI.Embeddings` for text batches. Requests preserve the model identifier by default, optionally strip one routing prefix, and specify the output width. Replies preserve numeric lexemes, reorder rows by input index, and reject incomplete, duplicate, or wrong-width results. Existing chat APIs are unchanged.
