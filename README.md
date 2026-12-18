@@ -1,12 +1,20 @@
 # VBM: verified bare metal
 
-VBM is a standard for software that is specified and proved in Lean, builds freestanding with no operating-system runtime, and is written by coding agents. Its components are named `vbm-<name>`, and each is scored by a program that recomputes every number from the repository. Correctness is the important measure and landedness (how fast and cleanly changes land) is the second; they are reported separately and never blended into one score.
+**VBM is an open methodology for autonomous, formally verified software engineering.** Coding agents write executable specifications in Lean and prove properties of the code that runs. Components build freestanding, without an operating-system runtime. We publish the method, tools and libraries so independent teams can build, audit and maintain their own systems.
 
-**VBM is an open engineering standard for autonomous, formally verified software development.** This repository publishes the method as well as the components. An independent team should be able to build, audit and maintain its own VBM system without our infrastructure or our help.
+## Why start with the failure?
+
+A model finishes describing a tool call. The connection drops before the response completes. Should the tool run?
+
+In our streaming decoder, we had proved that a completion event set the terminal bit. The proof was correct. It said nothing about what the decoder could return when that event **never arrived**.
+
+## How the method works
+
+Start with the prohibited effect: an unfinished response must not trigger a tool. Prove the decoder rejects an unfinished stream. Then follow the result through the binding to the tool executor. Interrupt a real request against an isolated fixture and observe the recipient: zero calls. Complete the same request and check for exactly one. The proof covers the decoder; the boundary check challenges the integration. Neither substitutes for the other.
 
 [**Read the manifesto**](MANIFESTO.md) for what the standard claims and what it does not. Read [**the engineering ethos**](ETHOS.md) for how to challenge those claims in a running system.
 
-**Status: early.** This repository is the standard and its tooling: the [guidelines](guidelines/INDEX.md), the scorecard program, the registry of scored repositories, and the **family libraries**, one directory each under [`lib/`](lib) with its own area, gate and signed `<name>/vX.Y.Z` tags (add one with [new-vbm-library](skills/new-vbm-library/SKILL.md)). The tool, [vbm-land](https://github.com/witt3rd/vbm-land) (not scored), is its own repository: it lands changes and ships everything the libraries share. Libraries, all released: [vbm-json](lib/vbm-json), [vbm-sse](lib/vbm-sse), [vbm-llm](lib/vbm-llm), [vbm-context](lib/vbm-context), [vbm-journal](lib/vbm-journal), [vbm-memory](lib/vbm-memory), [vbm-work](lib/vbm-work), [vbm-orchestrator](lib/vbm-orchestrator), [vbm-dispatcher](lib/vbm-dispatcher), [vbm-prob](lib/vbm-prob), [vbm-decision](lib/vbm-decision), [vbm-forecast](lib/vbm-forecast), [vbm-scoreboard](lib/vbm-scoreboard), [vbm-rng](lib/vbm-rng), [vbm-areas](lib/vbm-areas). Foundations: [vbm-simd](lib/vbm-simd) (verified bit-parallel kernels) and [vbm-rt](lib/vbm-rt) (the freestanding runtime shim: C and headers, no Lean). In this layout all seventeen family libraries carry advisory `[scores]` in their `card.toml` (computed deterministically by `scripts/score --write` per [`docs/scoring.md`](docs/scoring.md)), while every library still renders as `unscored` in the registry table below because `scorecard/registry-table` only scores `registry/*.toml` entries with a `[latest]` card. [vbm-json](lib/vbm-json) and [vbm-sse](lib/vbm-sse) were scored when they were standalone repositories; those cards are kept for history and say what passed and what did not, with every number on the card and not here: the [vbm-json card](registry/scores/witt3rd__vbm-json.md) and the [vbm-sse card](registry/scores/witt3rd__vbm-sse.md). The rows without a link are plans, not releases. Nothing here is a finished product, and the scorecard says what it cannot measure instead of guessing.
+**Status: early.** Browse the [library family](lib/) and check the signed `<name>/vX.Y.Z` tag for each release. The [scorecard](docs/scoring.md) reports correctness separately from landing speed. Advisory scores in library cards are distinct from published registry assessments.
 
 ## Build an independent product
 
@@ -14,7 +22,7 @@ Start with [one consequential operation](skills/new-vbm-project/SKILL.md). [Cons
 
 These skills are plain Markdown. Read them directly or copy the selected `skills/<name>/` directories from a reviewed revision into your agent's skill directory. Record the revision and review changes before upgrading. No access to our machines or services is needed.
 
-## Start here
+## Contribute a library
 
 1. **Read the guidelines**: [the index](guidelines/INDEX.md); start with [specification first](guidelines/spec-first.md), [logic lives in the specification](guidelines/logic-lives-in-the-spec.md), [no decision is made from text](guidelines/no-decisions-from-text.md).
 2. **Scaffold** a library with the [new-vbm-library](skills/new-vbm-library/SKILL.md) skill.
