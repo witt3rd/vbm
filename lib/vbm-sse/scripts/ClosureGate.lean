@@ -151,9 +151,9 @@ def measureClosure (env : Environment) (args : List String) : IO Measure := do
   let reach := walk env entries {}
   -- Which constants do the statements of LeanSseProofs theorems mention? A spec definition that no theorem mentions is "spec" in name only.
   let mut mentioned : NameSet := {}
-  for (n, ci) in env.constants.map₁.toList do
-    if let some idx := env.getModuleIdxFor? n then
-      if (env.header.moduleNames[idx.toNat]!).getRoot == `LeanSseProofs then
+  for h : i in [0:env.header.moduleNames.size] do
+    if (env.header.moduleNames[i]).getRoot == `LeanSseProofs then
+      for ci in env.header.moduleData[i]!.constants do
         if let .thmInfo _ := ci then
           for u in ci.type.getUsedConstants do mentioned := mentioned.insert u
   let pins ← pinVerdicts args
@@ -360,6 +360,10 @@ def main (args : List String) : IO UInt32 := do
   -- `--entry N` adds an entry point, `--baseline F` selects the ratchet file, `--selftest` also runs the negative self-tests, `--emit` prints machine lines for the trust-ledger check
   let arg := argOf args
   let env ← importModules #[{ module := `LeanSse }, { module := `LeanSseProofs }] {}
+  -- Trust inventory requires a successful traversal, not the separate advisory scorecard.
+  if args == ["--inventory"] then
+    let _ ← measureClosure env ["--emit"]
+    return 0
   let m ← measureClosure env args
   let r ← report m args (arg "--baseline" "scripts/closure-baseline.txt")
   if r != 0 || !args.contains "--selftest" then return r
