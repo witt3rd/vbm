@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- Lean 4.37.0 toolchain upgrade, structural `BEq` on `LeanJson.Compat.Json`, and module hygiene.
+
 ## 0.2.4
 
 - Sync diamond-free release with vbm-simd/v0.2.2 and vbm-llm/v0.3.1 on Lean 4.36.0.
