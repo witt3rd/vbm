@@ -23,4 +23,5 @@ public import VbmLlm.Turn
 public import VbmLlm.OpenAI.Turn
 public import VbmLlm.OpenAI.Render
 public import VbmLlm.Context
+public import VbmLlm.OpenResponses
 /-! # vbm-llm: the wire contract of LLM provider conventions (imports `Init` and the pinned `vbm-json` only: see `docs/decisions/0001-vbm-llm.md`). -/
