@@ -2,6 +2,8 @@
 
 **VBM is an open methodology for autonomous, formally verified software engineering.** Coding agents write executable specifications in Lean and prove properties of the code that runs. Components build freestanding, without an operating-system runtime. We publish the method, tools and libraries so independent teams can build, audit and maintain their own systems.
 
+**First principle:** Audit the correspondence between the original claim and the theorem as rigorously as the proof. Put the source passage beside the Lean declaration. What did the author say, what did we assume, what did we actually prove? Hold objections to the same standard. A failed argument alone does not refute its conclusion.
+
 ## Why start with the failure?
 
 A model finishes describing a tool call. The connection drops before the response completes. Should the tool run?

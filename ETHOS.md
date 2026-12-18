@@ -4,6 +4,12 @@
 
 The [manifesto](MANIFESTO.md) defines the standard. The [guidelines](guidelines/INDEX.md) explain the engineering choices. The [skills](skills/) turn those choices into repeatable practices for humans and agents. The [libraries](lib/) supply reusable implementations and evidence. The scorecard reports what it can measure and where it falls short. None of these substitutes for the others.
 
+## First principle for formal work: prove the right claim
+
+**Audit the correspondence between the original claim and the mathematical theorem as rigorously as you audit the proof.** Put the source passage beside the Lean declaration. What did the author say, what did we assume, what did we actually prove?
+
+Apply the same scrutiny to objections. A failed reconstruction may expose a mistake in our translation, a gap in the argument, or a false conclusion. Distinguish them. A counterexample to an intermediate step may leave the conclusion true. To call the conclusion false, refute it under the original assumptions.
+
 ## Build for an independent team
 
 Write down the assumptions a new team would otherwise have to ask us about. Keep the method independent of our infrastructure, credentials, agent harness and model provider. A downstream project can use its own tools and deployment environment. It must still show how it meets the claims it makes. Publish reusable practices here; local deployments distribute them and keep their own operational details downstream.

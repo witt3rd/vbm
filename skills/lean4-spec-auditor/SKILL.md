@@ -7,6 +7,13 @@ description: Independently audit Lean specifications for missing obligations, va
 
 Work independently of the author. Preserve the original acceptance criteria. Report findings before proposing repairs.
 
+For each consequential claim and each objection, include a side-by-side comparison in the report:
+
+| Source passage and locator | Lean declaration with binders and hypotheses | Added assumptions or changed scope | What follows, what remains open |
+|---|---|---|---|
+
+Compare domains, definitions, quantifiers, direction of implication and exceptions. If the source is unavailable or ambiguous, say so. Separate a translation error from a gap in the author's reasoning. Neither a failed tactic nor a gap refutes the conclusion. For a refutation, show a counterexample satisfying the original premises or a proof of the original claim's negation. State exactly which claim fell.
+
 1. Before reading the theorem list, derive obligations from the public contract, exported operations and consequences of failure. Include progress as well as safety. What must succeed? What must never happen?
 2. For each obligation, locate the actual declaration and inspect its quantifiers, premises, units, bounds and dependencies. Check for circular assumptions, contradictory premises, empty domains and conclusions already assumed. Require a concrete witness satisfying all premises together.
 3. Ask what could still go wrong if every theorem held. Try an implementation that always refuses, forgets history or returns a default. Would the stated laws reject it? Distinguish a finite example from a universal result.
