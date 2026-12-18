@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 . .land/tool/lib/ran.sh   # ran_case counts each executed check, ran_done prints the evidence line `ran: NAME: N cases` (.land/tool/docs/ran-evidence.md)
 sc=$(pwd)/scorecard/scorecard
 fail() { echo "tier1: scorecard: $*" >&2; exit 1; }
+# Separate fixture repositories, launchers and scratch files; share only ran.sh's append-only counter.
+score_group() (
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export TMPDIR=$T/tmp; mkdir -p "$TMPDIR"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 # jq-free JSON access: field PATH (dotted; a list index is a number; a metric by id: metric:ID.field) from the card in $T/card.json
@@ -121,6 +123,7 @@ mkfixture() {   # mkfixture DIR [ADAPTER_TEXT]: a clean subject, one commit
 printf '#!/bin/sh\ncat "$T/prs"\n' > "$T/gh"; chmod +x "$T/gh"; echo '[]' > "$T/prs"; export SCORECARD_GH="$T/gh"   # the gh shim: `gh pr list` prints $T/prs
 snap() { find "$1" -xdev -printf '%p %y %s %T@\n' | sort | sha256sum; }
 G=$T/good; mkfixture "$G"; sha=$(git -C "$G" rev-parse HEAD)
+if [[ $1 == schema ]]; then
 # 1. a card for the good fixture: pinned, valid, every unimplemented floored metric not-measurable with a reason, strict result fail
 before=$(snap "$G"); run --repo "$G" --commit "$sha"; [ "$rc" = 0 ] && ran_case || fail "good fixture: exit $rc: $(cat "$T/err")"
 [ "$(snap "$G")" = "$before" ] && ran_case || fail "the subject was mutated by a run (snapshot differs)"
@@ -179,6 +182,7 @@ run --repo "$T/nowhere" --commit HEAD; [ "$rc" = 2 ] && ran_case || fail "a miss
 mkdir "$T/bare" && git init -q -b main "$T/bare" && git -C "$T/bare" commit -q --allow-empty -m "feat(fix): empty"; run --repo "$T/bare" --commit HEAD; [ "$rc" = 2 ] && grep -q "no adapter" "$T/err" && ran_case || fail "a subject without an adapter was accepted"
 echo "tier1: scorecard: runner: schema, pinning, read-only subject, determinism: ok"
 
+fi
 # ---- the metrics, each with a fixture shown to trip it ----
 m() { card "metric:$1"; }   # m ID.field
 mp() { python3 - "$1" "$2" <<'PY'   # mp ID DOTTED.PATH.INTO.THE.METRIC (a list index is a number)
@@ -188,8 +192,11 @@ for k in sys.argv[2].split("."): v = v[int(k)] if isinstance(v, list) else v[k]
 print(v)
 PY
 }
+G2=$T/good2; mkfixture "$G2"; s2=$(git -C "$G2" rev-parse HEAD)
+case $1 in
+metrics)
 # 5. the good fixture: every metric passes: both verdicts pass; there is no blended result
-G2=$T/good2; mkfixture "$G2"; s2=$(git -C "$G2" rev-parse HEAD); run --repo "$G2" --commit "$s2"; [ "$rc" = 0 ] && ran_case || fail "good2: $(cat "$T/err")"
+run --repo "$G2" --commit "$s2"; [ "$rc" = 0 ] && ran_case || fail "good2: $(cat "$T/err")"
 [ "$(card verdicts.correctness.status)" = pass ] && [ "$(card verdicts.landedness.status)" = pass ] && [ "$(card verdicts.profile.dimensions)" = '{"bare_metal": "pass", "efficiency": "pass"}' ] && ran_case || fail "good fixture: a verdict is not pass (every metric of the table is implemented now): $(card verdicts)"
 [ "$(card verdicts.correctness.not_defined_yet)" = '["generation"]' ] && [ "$(card verdicts.correctness.measured)" = 2 ] && [ "$(card verdicts.correctness.of)" = 3 ] && ran_case || fail "the Correctness verdict does not state its coverage (3 of 4, Trusted generation undefined): $(card verdicts.correctness)"
 [ -z "$(card result 2>/dev/null)" ] && [ -z "$(card implemented_result 2>/dev/null)" ] && ran_case || fail "the card carries a blended result: there are two verdicts and a profile, never one score"
@@ -240,6 +247,8 @@ mkfixture "$T/hangfix" "$(adapter | sed 's/timeout_seconds = 60/timeout_seconds 
 rm -f "$T/mode"
 mkfixture "$T/flood" "$(adapter | sed 's/^command = "echo selftest alpha ok; echo ran: alpha: 3 cases"/command = "yes"/')"; s0=$SECONDS; run --repo "$T/flood" --commit HEAD; [ "$(m velocity.tier1_seconds_cold.status)" = fail ] && [ $((SECONDS - s0)) -lt 20 ] && ran_case || fail "an endless output was not cut off (took $((SECONDS - s0)) s)"
 sed 's#src/\*\*/\*.lean#nowhere/*.lean#' "$G2/scorecard.toml" > "$T/nw.toml"; run --repo "$G2" --commit "$s2" --adapter "$T/nw.toml"; [ "$(m verified.unproved_escapes.status)" = not-measurable ] && ran_case || fail "an empty source scan passed (zero findings of nothing is not zero sorry)"
+;;
+timing)
 # 9. tier 1: a failing command fails; a timeout fails fast; the warm floor is strictly under 60 s, the cold ceiling is 600 s
 mkfixture "$T/t1bad" "$(adapter | sed 's/^command = "echo selftest alpha ok; echo ran: alpha: 3 cases"/command = "exit 7"/')"; run --repo "$T/t1bad" --commit HEAD; [ "$(m velocity.tier1_seconds_cold.status)" = fail ] && grep -q "exited 7" <<<"$(m velocity.tier1_seconds_cold.reason)" && [ "$(card dimensions.velocity.status)" = fail ] && ran_case || fail "a failing tier1 did not fail"
 mkfixture "$T/t1slow" "$(adapter | sed 's/^command = "echo selftest alpha ok; echo ran: alpha: 3 cases"/command = "sleep 30"/; /^\[tier1\]/,/^\[velocity\]/ s/timeout_seconds = 60/timeout_seconds = 1/')"; s0=$SECONDS; run --repo "$T/t1slow" --commit HEAD
@@ -305,6 +314,8 @@ CB=$T/coldbad; mkfixture "$CB" "$(adapter | sed 's/^command = "echo selftest alp
 # the adapter: a warm run is declared whole, with gates, and cannot skip every gate
 for bad in '/^warm_change_cmd/d|declared together' '/^warm_command/d|declared together' 's/^warm_timeout_seconds = 60/warm_timeout_seconds = 0/|warm_timeout_seconds must be' 's/^warm_timeout_seconds = 60/warm_timeout_seconds = 5000/|warm_timeout_seconds must be' 's/^gates = .*/gates = []/|needs .tier1. gates' 's/^gates = .*/&\nwarm_skips = ["nope"]/|warm_skips names declared gates only' 's/^gates = .*/&\nwarm_skips = ["alpha"]/|cannot name every gate'; do
   adapter | sed "${bad%%|*}" > "$T/bad.toml"; run --repo "$G" --commit "$sha" --adapter "$T/bad.toml"; [ "$rc" = 2 ] && grep -q "${bad##*|}" "$T/err" && ran_case || fail "a bad warm declaration (${bad%%|*}) was not rejected (exit $rc): $(cat "$T/err")"; done
+;;
+schema)
 # 10. hand-written tests by the DECISIONS 5 definition: listed by file; generated vectors and unmatched files excluded; tests.extra adds; the generated list cannot be used on a test outside it
 H=$T/tests; mkfixture "$H" "$(adapter | sed 's#^extra = \[\]#extra = ["extras/*.check"]#')"
 ( cd "$H"; mkdir -p tests extras vectors/jts scripts/sub; echo x > tests/abi_test.c; echo x > scripts/test_thing.sh; echo x > src/FooTest.lean; echo x > cli.golden; echo x > extras/a.check; echo x > extras/b.txt; echo x > vectors/jts/y_test.json; echo x > scripts/sub/not_a_t.sh; git add -A; git commit -qm "feat(fix): tests" )
@@ -362,6 +373,8 @@ for sub in 's#"src/\*\*/\*.lean"#"../x/*.lean"#' 's#"c/\*.c"#"/etc/*"#' 's#"docs
 # 16. a hostile adapter regex (catastrophic backtracking on a crafted ledger line) is stopped by the alarm: not-measurable, quickly, the rest of the card still produced
 RX=$T/redos; mkfixture "$RX" "$(adapter | sed 's/entry_regex = .*/entry_regex = "(a+)+$"/')"; ( cd "$RX"; python3 -c 'print("a" * 60 + "!")' > docs/trust-ledger.md; git commit -qam "feat(fix): hostile ledger" )
 s0=$SECONDS; SCORECARD_METRIC_SECONDS=2 run --repo "$RX" --commit HEAD; [ "$rc" = 0 ] && [ "$(m verified.trust_ledger_entries.status)" = not-measurable ] && grep -q "ran over" <<<"$(m verified.trust_ledger_entries.reason)" && [ $((SECONDS - s0)) -lt 20 ] && [ "$(m verified.unproved_escapes.status)" = pass ] && ran_case || fail "a catastrophic regex was not stopped (took $((SECONDS - s0)) s)"
+;;
+execution)
 # 17. executing metrics through the launcher: non-standard axioms (read from the subject's axiom gate), the freestanding build, libc symbols. Each fails on its planted violation, and each silent or garbled
 # output is not-measurable, never zero. (The fake launcher runs our own fixtures on the host; real subjects only ever go through scorecard/sandbox-bwrap.)
 ax() { local d=$T/ax$1; mkfixture "$d" "$(AXIOM_CMD="$2" BUILD_CMD="${3-true}" SYMBOLS_CMD="${4-echo --end-of-symbols--}" ALLOWED_SYMBOLS="${5-}" adapter)"; run --repo "$d" --commit HEAD; }
@@ -431,5 +444,16 @@ cr() { echo "echo corpusrow $1 $H $2 subject=$3 serde=1000 py=400 simd=20000;"; 
 bn 9 "$(all 900) $(cr small 50 600) $(cr big 200 300)"; [ "$(m efficiency.throughput_vs_best.status)" = pass ] && [ "$(m efficiency.throughput_vs_best.corpora_at_or_above_floor)" = 1 ] && [ "$(mp efficiency.throughput_vs_best corpora.0.percent_of_best_scalar)" = 60.0 ] && [ "$(mp efficiency.throughput_vs_best corpora.1.percent_of_best_scalar)" = 30.0 ] && [ "$(mp efficiency.throughput_vs_best corpora.1.best_scalar)" = serde ] && ran_case || fail "the per-corpus rows are not on the card with their percent of the best scalar comparator: $(m efficiency.throughput_vs_best.corpora)"
 bn 10 "$(all 333) $(cr small 50 900)"; [ "$(m efficiency.throughput_vs_best.status)" = fail ] && ran_case || fail "a good second corpus lifted a subject below the floor on the primary corpus (the extra rows are reported, never averaged in)"
 bn 11 "$(all 900) echo corpusrow bad $H 5 subject=9 serde=1000;"; [ "$(m efficiency.throughput_vs_best.status)" = not-measurable ] && grep -q "corpus row bad lacks: py, simd" <<<"$(m efficiency.throughput_vs_best.reason)" && ran_case || fail "a corpus row without every declared comparator was accepted: $(m efficiency.throughput_vs_best.reason)"
+;;
+*) fail "unknown fixture group $1" ;;
+esac
+)
+pids=()
+for group in schema metrics timing execution; do
+  score_group "$group" & pids+=("$!")
+done
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+[ "$failed" = 0 ] || exit 1
 ran_done test_scorecard
 echo "tier1: scorecard: metrics: forbidden constructs, specified share, trusted C, ledger, hand-written tests, tier 1, open PRs, velocity; floors, no averaging, not-measurable fails: ok"
