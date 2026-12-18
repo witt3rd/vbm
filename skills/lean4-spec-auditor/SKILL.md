@@ -7,7 +7,7 @@ description: Independently audit Lean specifications for missing obligations, va
 
 Work independently of the author. Preserve the original acceptance criteria. Report findings before proposing repairs.
 
-For each consequential claim and each objection, include a side-by-side comparison in the report:
+Give each consequential claim and each objection its own row. Identify the exact inference or conclusion the objection targets. Record three independent judgments per row: reconstruction (faithful, mismatched, unresolved), argument (valid, gap, unresolved), original conclusion (established, refuted, open). Justify each with evidence. If the reconstruction is wrong, do not transfer a verdict from it to the source. Preserve the correction alongside the superseded finding.
 
 | Source passage and locator | Lean declaration with binders and hypotheses | Added assumptions or changed scope | What follows, what remains open |
 |---|---|---|---|

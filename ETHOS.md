@@ -10,6 +10,27 @@ The [manifesto](MANIFESTO.md) defines the standard. The [guidelines](guidelines/
 
 Apply the same scrutiny to objections. A failed reconstruction may expose a mistake in our translation, a gap in the argument, or a false conclusion. Distinguish them. A counterexample to an intermediate step may leave the conclusion true. To call the conclusion false, refute it under the original assumptions.
 
+## Intellectual symmetry
+
+**The aim is to determine exactly what follows.** A proposed result and an objection to it carry the same burden of correspondence. Audit each independently.
+
+```text
+Original claim or objection
+    |  Correspondence: have we represented it faithfully?
+    v
+Formal statement with explicit assumptions
+    |  Mathematical proof: what follows from those assumptions?
+    v
+Proof term
+    |  Kernel checking: does this term establish this statement?
+    v
+Machine-checked result
+```
+
+A flawless proof and kernel check cannot repair a mistranslation. Suppose an author claims that every component has a distinct mirror partner. We prove that the component count is even. Four components with no pairing relation satisfy our count, so our reconstruction lost the very property at issue. That example refutes the inference from parity alone. It does not refute the author's claim about a particular system, which may supply additional structure.
+
+Record three judgments separately: fidelity of the reconstruction, validity of the argument, status of the conclusion. An invalid argument and a true conclusion can coexist. If neither the conclusion nor its negation has been established, say **open**.
+
 ## Build for an independent team
 
 Write down the assumptions a new team would otherwise have to ask us about. Keep the method independent of our infrastructure, credentials, agent harness and model provider. A downstream project can use its own tools and deployment environment. It must still show how it meets the claims it makes. Publish reusable practices here; local deployments distribute them and keep their own operational details downstream.

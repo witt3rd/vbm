@@ -4,6 +4,8 @@
 
 **First principle:** Audit the correspondence between the original claim and the theorem as rigorously as the proof. Put the source passage beside the Lean declaration. What did the author say, what did we assume, what did we actually prove? Hold objections to the same standard. A failed argument alone does not refute its conclusion.
 
+[Intellectual symmetry](ETHOS.md#intellectual-symmetry) means asking three separate questions of a claim and of its critics: Did we represent it faithfully? Does the argument work? Is the conclusion established, refuted or still open? The aim is to determine exactly what follows.
+
 ## Why start with the failure?
 
 A model finishes describing a tool call. The connection drops before the response completes. Should the tool run?
