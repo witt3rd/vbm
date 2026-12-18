@@ -10,6 +10,18 @@ Status: draft, revised 2026-11-12. The tooling layers drawn below are built (one
 
 Before cutover, demonstrate that the previously accepted judge evaluates its proposed successor under protected rules, that adoption requires separate authorization, and that a candidate cannot weaken its own checks. Exercise bootstrap, upgrade and rollback on a clean consumer. Preserve published tags, historical pins and existing consumer access. Until then, the separate repository remains authoritative; do not edit vendored copies.
 
+### When done: landing infrastructure
+
+A change belongs to this initiative only if it closes a gap below or resolves a measured blocker. Update this list with the revision and evidence when closing a row. A proof alone cannot close a production row. Keep assurance and velocity separate; neither compensates for the other.
+
+- [x] **Resolve the gate-movement counterexample.** `441082a` specifies invalidation; vbm-land `v0.29.1` implements the rule with a regression vector and mutation test. Adopted here in `21c23d0`. This is not general planner equivalence.
+- [ ] **Demonstrate faster ordinary landings.** First measure matched end-to-end runs before and after the checker change, then address the hub bottleneck. Target lower median wall time for both hub-only and isolated library changes, with no regression in concurrent successful landings per hour or tail latency. Compare dependent-library and judge edits as controls. Hold hardware, workload, checker, obligations and concurrency fixed; separate cold and warm runs. Report sample counts, median, p95, CPU time, retries, failures and completed landings. Include unsuccessful attempts in elapsed batch time. If noise obscures the result, mark it inconclusive. A faster subcommand is not acceptance.
+- [ ] **Run verified policy in production.** Close the [decision inventory](guidelines/correspondence.md) against the shipped executable: selection, invalidation, reuse, eligibility, recovery and release coherence. Remove superseded policy branches. Demonstrate valid progress and fail-closed behavior on real process and Git boundaries, including shared steps, stale evidence, checker failure, inherited failures and lost push acknowledgments. Record trusted assumptions. `aec7212` reaches modeled receipt issuance, not production enforcement.
+- [ ] **Ship and reproduce.** Pass the existing negative, mutation, release and concurrency suites. Verify a signed release in clean consumers, including one without Lean. Confirm ordinary changes land, invalid changes are refused, and reported evidence matches actual executions. Repeat the performance comparison on the shipped candidate.
+- [ ] **Consolidate source.** Meet the cutover conditions above and show that historical pins and a new independent tool release work after migration. No competing authoritative implementation remains.
+
+Stop optimizing once the measured targets hold. Reject speedups that drop required checks. If a comparison regresses, isolate or revert the change before rollout. Close the primary goal independently of migration; if migration is blocked, name the unmet condition rather than opening unrelated work.
+
 ## Target architecture
 
 Everything in this roadmap is ordered to reach one factoring. A VBM library is a thin layer of verified specification on top of shared foundation pieces, which sit on a language-neutral process layer, under a small set of conventions.
