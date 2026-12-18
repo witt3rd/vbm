@@ -228,6 +228,45 @@ example : StepReceipt.covers [requiredStep] [earlier, success] = true ∧
     StepReceipt.covers [requiredStep] [success, ⟨requiredStep, .failed⟩] = false ∧
     StepReceipt.covers [requiredStep] [⟨requiredStep, .unavailable⟩, success] = false := by decide +kernel
 
+theorem supports_iff (b : Baseline) (plan : Reuse) (e : StepIdentity) (rs : List StepReceipt) :
+    b.supports plan e rs = true ↔ (b.attempt ≠ e.attempt ∧ e.area ∈ plan.reused) ∧
+      StepReceipt.covers [b.source e] rs = true := by
+  simp only [Baseline.supports, Bool.and_eq_true, decide_eq_true_eq]
+
+/-- The verdict depends only on judge, area, step and its complete input snapshot. -/
+theorem prior_sound (b : Baseline) (plan : Reuse) (e : StepIdentity) (rs : List StepReceipt)
+    (verdict : String → String → String → String → Prop)
+    (truth : ∀ r ∈ rs, r.outcome = .passed →
+      verdict r.identity.judge r.identity.area r.identity.step r.identity.dependencies)
+    (ok : b.supports plan e rs = true) :
+    verdict e.judge e.area e.step e.dependencies := by
+  have covered := (supports_iff b plan e rs).mp ok |>.2
+  obtain ⟨r, hr, hp, hi⟩ := ((covers_iff _ _).mp covered (b.source e) (by simp)).1
+  have h := truth r hr hp
+  rw [hi] at h
+  exact h
+
+theorem no_prior_after_gate (b : Baseline) (e : StepIdentity) (rs : List StepReceipt)
+    (gate : moved.gateDefining ≠ []) :
+    b.supports (Reuse.assess cfg mine moved passed) e rs = false := by
+  simp [Baseline.supports, (judge_moved cfg mine moved passed gate).1]
+
+private def baseRun : Baseline := ⟨"old", "first"⟩
+private def original : StepReceipt := ⟨baseRun.source requiredStep, .passed⟩
+private def mixed := Reuse.assess cfg1 mineD (movedD "lib/y") ["core", "lib"]
+example : baseRun.supports mixed requiredStep [original] = true ∧
+    baseRun.supports mixed requiredStep [success] = false ∧
+    baseRun.supports mixed requiredStep [earlier] = false ∧
+    baseRun.supports mixed { requiredStep with dependencies := "changed" } [original] = false ∧
+    baseRun.supports mixed requiredStep [original, { original with outcome := .failed }] = false ∧
+    canary.gateDefining ≠ [] := by decide +kernel
+
+example : (∀ r ∈ [original], r.outcome = .passed → r.identity.step = "build") ∧
+    baseRun.supports mixed requiredStep [original] = true := by
+  constructor
+  · intro r hr _; simp only [List.mem_singleton] at hr; subst r; rfl
+  · decide +kernel
+
 end
 
 end VbmAreas

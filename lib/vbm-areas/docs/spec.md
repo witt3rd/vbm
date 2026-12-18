@@ -194,6 +194,10 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 
 `Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
 
+### Prior evidence (additive, not wired)
+
+For a required step and an independently identified validated baseline (candidate and attempt), reconstruct the required prior identity without changing judge, area, step or dependency snapshot. Never rewrite receipts. Require a distinct attempt, an assessed reuse verdict for the area, and uncontradicted success at that exact baseline. Prove acceptance implies the current verdict under explicit assumptions that original passes were truthful and the retained inputs determine the verdict. The baseline, movement, complete step inputs and evidence must refer to the same transition; authenticating that binding is external. A changed snapshot requires fresh work even if path selection allowed reuse.
+
 ### Fresh coverage (additive, not wired)
 
 For an independently supplied list of required fresh identities, require a pass for each and reject every conflicting result for that identity. Other attempts are history, not conflicts. Repeated passes cannot fill missing identities. An empty requirement is covered but establishes no execution. This checks neither selection completeness nor prior-evidence applicability.

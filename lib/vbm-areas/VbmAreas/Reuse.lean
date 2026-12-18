@@ -65,6 +65,20 @@ def StepReceipt.covers (required : List StepIdentity) (evidence : List StepRecei
     evidence.any (fun r => r.freshPass e) &&
     evidence.all (fun r => decide (r.identity = e → r.outcome = .passed))
 
+/-- Origin of the assessed passes, supplied independently of the receipts. -/
+structure Baseline where
+  candidate : String
+  attempt : String
+  deriving Repr
+
+def Baseline.source (b : Baseline) (e : StepIdentity) : StepIdentity :=
+  { e with candidate := b.candidate, attempt := b.attempt }
+
+/-- Check the original evidence, not a receipt relabeled as current. -/
+def Baseline.supports (b : Baseline) (plan : Reuse) (e : StepIdentity)
+    (rs : List StepReceipt) : Bool :=
+  decide (b.attempt ≠ e.attempt ∧ e.area ∈ plan.reused) && StepReceipt.covers [b.source e] rs
+
 end
 
 end VbmAreas
