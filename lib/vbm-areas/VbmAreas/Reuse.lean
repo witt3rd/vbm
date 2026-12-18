@@ -59,6 +59,12 @@ structure StepReceipt where
 def StepReceipt.freshPass (r : StepReceipt) (expected : StepIdentity) : Bool :=
   decide (r.outcome = .passed ∧ r.identity = expected)
 
+/-- Require positive evidence and no contradictory outcome for each fresh identity. -/
+def StepReceipt.covers (required : List StepIdentity) (evidence : List StepReceipt) : Bool :=
+  required.all fun e =>
+    evidence.any (fun r => r.freshPass e) &&
+    evidence.all (fun r => decide (r.identity = e → r.outcome = .passed))
+
 end
 
 end VbmAreas

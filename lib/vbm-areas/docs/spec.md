@@ -194,6 +194,10 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 
 `Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
 
+### Fresh coverage (additive, not wired)
+
+For an independently supplied list of required fresh identities, require a pass for each and reject every conflicting result for that identity. Other attempts are history, not conflicts. Repeated passes cannot fill missing identities. An empty requirement is covered but establishes no execution. This checks neither selection completeness nor prior-evidence applicability.
+
 ### Fresh execution receipts (additive, not wired)
 
 For one required step accept exactly a passing receipt with the expected candidate, judge, area, step, dependency snapshot and attempt identifiers. Identifiers are opaque references supplied by a trusted issuer, not self-authenticating strings. Changing the expected attempt must reject the old receipt even with identical inputs. An unavailable result cannot count as passing. This does not authorize reuse, establish that all steps ran or authenticate the issuer.

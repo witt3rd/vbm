@@ -207,6 +207,27 @@ example : earlier.identity.attempt ≠ requiredStep.attempt ∧ earlier.freshPas
     StepReceipt.freshPass ⟨requiredStep, .failed⟩ requiredStep = false ∧
     StepReceipt.freshPass ⟨requiredStep, .passed⟩ requiredStep = true := by decide +kernel
 
+theorem covers_iff (required : List StepIdentity) (evidence : List StepReceipt) :
+    StepReceipt.covers required evidence = true ↔ ∀ e ∈ required,
+      (∃ r ∈ evidence, r.outcome = .passed ∧ r.identity = e) ∧
+      (∀ r ∈ evidence, r.identity = e → r.outcome = .passed) := by
+  simp only [StepReceipt.covers, StepReceipt.freshPass, List.all_eq_true, List.any_eq_true,
+    Bool.and_eq_true, decide_eq_true_eq]
+
+theorem empty_evidence (required : List StepIdentity) :
+    StepReceipt.covers required [] = true ↔ required = [] := by
+  cases required <;> simp [StepReceipt.covers]
+
+theorem duplicate_evidence (required : List StepIdentity) (rs : List StepReceipt) :
+    StepReceipt.covers required (rs ++ rs) = StepReceipt.covers required rs := by
+  simp [StepReceipt.covers, List.any_append, List.all_append]
+
+private def success : StepReceipt := ⟨requiredStep, .passed⟩
+example : StepReceipt.covers [requiredStep] [earlier, success] = true ∧
+    StepReceipt.covers [requiredStep, earlier.identity] [success, success] = false ∧
+    StepReceipt.covers [requiredStep] [success, ⟨requiredStep, .failed⟩] = false ∧
+    StepReceipt.covers [requiredStep] [⟨requiredStep, .unavailable⟩, success] = false := by decide +kernel
+
 end
 
 end VbmAreas
