@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Align the signed dependency tree with SIMD 0.2.3. No JSON API changes.
+
 ## 0.2.5
 
 - Lean 4.37.0 toolchain upgrade, structural `BEq` on `LeanJson.Compat.Json`, and module hygiene.

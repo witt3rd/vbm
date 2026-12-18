@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Align the Open Responses release with JSON 0.2.6 and SIMD 0.2.3.
+
 ## 0.4.1
 
 - Added `VbmLlm.OpenResponses` (`https://www.openresponses.org/specification`): polymorphic `Item` state machines, `ToolChoice.allowedTools`, `fromChatCompletionBody`, semantic SSE streaming state machine, non-streaming JSON decoder, proofs, and non-vacuity witnesses.
