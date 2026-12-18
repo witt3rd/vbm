@@ -194,6 +194,10 @@ Each has a statement, and, when it has a hypothesis, a non-vacuity witness: a co
 
 `Reuse.assess` takes the already selected candidate and movement decisions. A nonempty `moved.gateDefining` invalidates all carried verdicts even when canary selection left `moved.full` false. All selected stepped areas rerun, no others. Without gate movement the existing reuse partition is unchanged. This separates what validates a judge edit from whether a previous verdict survives it. The caller must report all gate movement, prior passes and dependencies faithfully. This does not certify that the production planner does so.
 
+### Fresh execution receipts (additive, not wired)
+
+For one required step accept exactly a passing receipt with the expected candidate, judge, area, step, dependency snapshot and attempt identifiers. Identifiers are opaque references supplied by a trusted issuer, not self-authenticating strings. Changing the expected attempt must reject the old receipt even with identical inputs. An unavailable result cannot count as passing. This does not authorize reuse, establish that all steps ran or authenticate the issuer.
+
 ### Evidence for a successful attempt (additive, not wired)
 
 Given the independent assessed plan and a report of fresh and carried area names, accept exactly when each disposition agrees with the plan as a set. Reject omissions, extra areas and relabeling; order and duplicate names do not attest execution counts. Prove that an accepted report lists each required stepped area in exactly one disposition and cannot carry a verdict across judge movement. Preserve a mixed success witness and a rejected swap with identical overall coverage. This checks structural correspondence only: callers still owe authentic receipts bound to candidate, judge, dependencies and prior execution. Empty coverage cannot establish actual execution.

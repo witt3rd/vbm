@@ -187,6 +187,26 @@ example : (Reuse.assess cfg1 mineD (movedD "lib/y") ["core", "lib"]).agrees ⟨[
     canary.gateDefining ≠ [] ∧
     (Reuse.assess cfg1 mineD canary ["core", "lib"]).agrees ⟨[], ["lib", "core"]⟩ = true := by decide +kernel
 
+theorem freshPass_iff (r : StepReceipt) (e : StepIdentity) :
+    r.freshPass e = true ↔ r.outcome = .passed ∧ r.identity.candidate = e.candidate ∧
+    r.identity.judge = e.judge ∧ r.identity.area = e.area ∧ r.identity.step = e.step ∧
+    r.identity.dependencies = e.dependencies ∧ r.identity.attempt = e.attempt := by
+  rcases r with ⟨⟨_, _, _, _, _, _⟩, _⟩
+  cases e
+  simp [StepReceipt.freshPass]
+
+theorem stale_attempt_rejected (r : StepReceipt) (e : StepIdentity)
+    (old : r.identity.attempt ≠ e.attempt) : r.freshPass e = false := by
+  have ne : r.identity ≠ e := fun h => old (congrArg StepIdentity.attempt h)
+  simp [StepReceipt.freshPass, ne]
+
+private def requiredStep : StepIdentity := ⟨"c", "j", "core", "build", "deps", "second"⟩
+private def earlier : StepReceipt := ⟨{ requiredStep with attempt := "first" }, .passed⟩
+example : earlier.identity.attempt ≠ requiredStep.attempt ∧ earlier.freshPass requiredStep = false ∧
+    StepReceipt.freshPass ⟨requiredStep, .unavailable⟩ requiredStep = false ∧
+    StepReceipt.freshPass ⟨requiredStep, .failed⟩ requiredStep = false ∧
+    StepReceipt.freshPass ⟨requiredStep, .passed⟩ requiredStep = true := by decide +kernel
+
 end
 
 end VbmAreas

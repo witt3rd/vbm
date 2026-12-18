@@ -36,6 +36,29 @@ def Reuse.agrees (plan report : Reuse) : Bool :=
   Decidable.decide (plan.reused ⊆ report.reused ∧ report.reused ⊆ plan.reused ∧
           plan.rerun ⊆ report.rerun ∧ report.rerun ⊆ plan.rerun)
 
+/-- Opaque issuer references. Equality does not establish authenticity. -/
+structure StepIdentity where
+  candidate : String
+  judge : String
+  area : String
+  step : String
+  dependencies : String
+  attempt : String
+  deriving DecidableEq, Repr
+
+inductive StepOutcome where
+  | passed | failed | unavailable
+  deriving DecidableEq, Repr
+
+structure StepReceipt where
+  identity : StepIdentity
+  outcome : StepOutcome
+  deriving Repr
+
+/-- For fresh work only. Prior evidence requires a separate reuse justification. -/
+def StepReceipt.freshPass (r : StepReceipt) (expected : StepIdentity) : Bool :=
+  decide (r.outcome = .passed ∧ r.identity = expected)
+
 end
 
 end VbmAreas
