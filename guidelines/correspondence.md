@@ -36,6 +36,25 @@ lake build Correspondence && lake env lean ../vbm/docs/examples/LandingEvidence.
 
 [LandingEvidence.lean](../docs/examples/LandingEvidence.lean) proves that the projection loses freshness, then evaluates an alternative. Recording an already-present push separately distinguishes fresh validation in the model. It still cannot distinguish scoped from full validation. The concrete reader is proved for every constructor. Coverage is of the five modeled successful paths only, not the shell program. Failures, earlier attempts, other no-op paths and checker availability are outside this model. The proposed bit is not a deployed field or an independent attestation. This standalone example is not run by the documentation gate.
 
+### Reopen the repair: a sixth path
+
+At `6833123`, `.land/tool/bin/land-direct:266–282` can push a previously validated pin fast-forward without running Tier 1 in this invocation. Unlike the already-present case, the push changes main. Both it and a fresh scoped push report `landed`, exit zero, no validation marker and would report no-op false. The first repair therefore **fails on the expanded domain**, not because the original theorem was wrong but because its coverage was narrower than the intended application.
+
+`Expanded.regression` retains this pair (`some freshScoped`, `none`, where the inner `none` denotes the pinned push). `impossible6` excludes every reader of that projection. `exact6` proves a reader given an additional prior-pin indicator. This is not a recommendation to add bits for every new path: prefer direct evidence of which checks actually ran and a link to any prior validation. Neither field alone establishes reuse eligibility.
+
+### Landing decision inventory (initial source trace, v0.29.0)
+
+Paths below are relative to `.land/tool/`. A related Lean definition is not evidence that production executes it.
+
+| Decision | Runtime authority | Correspondence obligation still open |
+|---|---|---|
+| Protected changes and pin integrity | `bin/land-direct:337–357` and hooks | Show the accepted judge, not its replacement, determines acceptance. |
+| Area selection | `lib/areas.sh` invokes `lib/areas.py:decide` | Compare to `VbmAreas.Config.decide` including deletions, unmapped paths and gate changes. |
+| Reuse | `lib/areas.py:outcome`, `lib/areas.sh` and separate non-area `bin/land-direct:298–384` | Compare area reuse to `VbmAreas.Reuse.decide`; justify dependency coverage and distinguish partial reuse from fresh execution. |
+| Validation and push | `bin/land-direct:187–193,266–282,401–423` | Bind the checked candidate to the actual remote effect, including a lost acknowledgment. |
+| Reporting | `bin/land-direct:66–88` | Check emitted records against execution traces, including refusals and unavailable checks. |
+| Coordinated publication | `bin/land-release` atomic push | Establish tag and dependency coherence separately from atomic transport. |
+
 ## Follow one claim
 
 Use the existing evidence record. Identify the assertion, original passage and locator, revision, assumptions, scope, dependencies, evidence and verification method, contributor and decision authority. At each transformation ask what was lost or added. Trace the actual artifact and observation back to the original requirement. Keep competing readings visible.
