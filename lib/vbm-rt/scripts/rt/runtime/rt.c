@@ -327,7 +327,12 @@ lean_obj_res lean_byte_array_mk(lean_obj_arg a) {
 }
 
 /* `String.push s c` (s owned; c a Unicode scalar value): in place when s is unshared and has room. */
+#if defined(LEAN_VERSION_MINOR) && LEAN_VERSION_MINOR >= 36
+/* lean.h now owns the exclusive, spare-capacity fast path. */
+lean_obj_res lean_string_push_cold(lean_obj_arg s, uint32_t c) {
+#else
 lean_obj_res lean_string_push(lean_obj_arg s, uint32_t c) {
+#endif
   unsigned char b[4]; size_t k;
   if (c < 0x80) { b[0] = (unsigned char)c; k = 1; }
   else if (c < 0x800) { b[0] = 0xc0 | (c >> 6); b[1] = 0x80 | (c & 0x3f); k = 2; }

@@ -30,6 +30,15 @@ int main(void) {
   if (vbm_rt_live() == 0) return 4;
   lean_dec_ref(s);
   if (vbm_rt_live() != 0) return 5;
+  /* Force allocation, then exercise the header's in-place path. */
+  lean_object *str = lean_alloc_string(1, 1, 0);
+  lean_to_string(str)->m_data[0] = 0;
+  str = lean_string_push(str, 0x1f600);
+  str = lean_string_push(str, 'x');
+  if (lean_string_size(str) != 6 || lean_string_len(str) != 2 ||
+      memcmp(lean_string_cstr(str), "\xf0\x9f\x98\x80x", 6)) return 6;
+  lean_dec(str);
+  if (vbm_rt_live() != 0) return 7;
   return 0;
 }
 EOF
