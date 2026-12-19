@@ -507,7 +507,8 @@
       "paths": [
         "lib/vbm-llm/*",
         "lib/vbm-simd/*",
-        "lib/vbm-json/*"
+        "lib/vbm-json/*",
+        "lib/vbm-sse/*"
       ],
       "exclude": [
         "lib/vbm-llm/README.md",
@@ -527,7 +528,13 @@
         "lib/vbm-json/NOTICE",
         "lib/vbm-json/LICENSE",
         "lib/vbm-json/areas.json",
-        "lib/vbm-json/deps"
+        "lib/vbm-json/deps",
+        "lib/vbm-sse/README.md",
+        "lib/vbm-sse/CHANGELOG.md",
+        "lib/vbm-sse/NOTICE",
+        "lib/vbm-sse/LICENSE",
+        "lib/vbm-sse/areas.json",
+        "lib/vbm-sse/deps"
       ],
       "steps": [
         {
