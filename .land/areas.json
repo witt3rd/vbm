@@ -44,6 +44,7 @@
       "paths": [
         "lib/vbm-acp/*",
         "lib/vbm-simd/*",
+        "lib/vbm-rt/*",
         "lib/vbm-json/*",
         "lib/vbm-jsonrpc/*"
       ],
@@ -60,6 +61,12 @@
         "lib/vbm-simd/LICENSE",
         "lib/vbm-simd/areas.json",
         "lib/vbm-simd/deps",
+        "lib/vbm-rt/README.md",
+        "lib/vbm-rt/CHANGELOG.md",
+        "lib/vbm-rt/NOTICE",
+        "lib/vbm-rt/LICENSE",
+        "lib/vbm-rt/areas.json",
+        "lib/vbm-rt/deps",
         "lib/vbm-json/README.md",
         "lib/vbm-json/CHANGELOG.md",
         "lib/vbm-json/NOTICE",
@@ -411,7 +418,8 @@
       "name": "vbm-json",
       "paths": [
         "lib/vbm-json/*",
-        "lib/vbm-simd/*"
+        "lib/vbm-simd/*",
+        "lib/vbm-rt/*"
       ],
       "exclude": [
         "lib/vbm-json/README.md",
@@ -425,7 +433,13 @@
         "lib/vbm-simd/NOTICE",
         "lib/vbm-simd/LICENSE",
         "lib/vbm-simd/areas.json",
-        "lib/vbm-simd/deps"
+        "lib/vbm-simd/deps",
+        "lib/vbm-rt/README.md",
+        "lib/vbm-rt/CHANGELOG.md",
+        "lib/vbm-rt/NOTICE",
+        "lib/vbm-rt/LICENSE",
+        "lib/vbm-rt/areas.json",
+        "lib/vbm-rt/deps"
       ],
       "steps": [
         {
@@ -456,6 +470,7 @@
       "paths": [
         "lib/vbm-jsonrpc/*",
         "lib/vbm-simd/*",
+        "lib/vbm-rt/*",
         "lib/vbm-json/*"
       ],
       "exclude": [
@@ -471,6 +486,12 @@
         "lib/vbm-simd/LICENSE",
         "lib/vbm-simd/areas.json",
         "lib/vbm-simd/deps",
+        "lib/vbm-rt/README.md",
+        "lib/vbm-rt/CHANGELOG.md",
+        "lib/vbm-rt/NOTICE",
+        "lib/vbm-rt/LICENSE",
+        "lib/vbm-rt/areas.json",
+        "lib/vbm-rt/deps",
         "lib/vbm-json/README.md",
         "lib/vbm-json/CHANGELOG.md",
         "lib/vbm-json/NOTICE",
@@ -507,6 +528,7 @@
       "paths": [
         "lib/vbm-llm/*",
         "lib/vbm-simd/*",
+        "lib/vbm-rt/*",
         "lib/vbm-json/*",
         "lib/vbm-sse/*"
       ],
@@ -523,6 +545,12 @@
         "lib/vbm-simd/LICENSE",
         "lib/vbm-simd/areas.json",
         "lib/vbm-simd/deps",
+        "lib/vbm-rt/README.md",
+        "lib/vbm-rt/CHANGELOG.md",
+        "lib/vbm-rt/NOTICE",
+        "lib/vbm-rt/LICENSE",
+        "lib/vbm-rt/areas.json",
+        "lib/vbm-rt/deps",
         "lib/vbm-json/README.md",
         "lib/vbm-json/CHANGELOG.md",
         "lib/vbm-json/NOTICE",
@@ -565,6 +593,7 @@
       "paths": [
         "lib/vbm-mcp/*",
         "lib/vbm-simd/*",
+        "lib/vbm-rt/*",
         "lib/vbm-json/*",
         "lib/vbm-jsonrpc/*",
         "lib/vbm-sse/*"
@@ -582,6 +611,12 @@
         "lib/vbm-simd/LICENSE",
         "lib/vbm-simd/areas.json",
         "lib/vbm-simd/deps",
+        "lib/vbm-rt/README.md",
+        "lib/vbm-rt/CHANGELOG.md",
+        "lib/vbm-rt/NOTICE",
+        "lib/vbm-rt/LICENSE",
+        "lib/vbm-rt/areas.json",
+        "lib/vbm-rt/deps",
         "lib/vbm-json/README.md",
         "lib/vbm-json/CHANGELOG.md",
         "lib/vbm-json/NOTICE",
