@@ -22,7 +22,7 @@ for f in Spec Lanes Shims Find; do
   clang "${cf[@]}" -include "$dep/include/vbm_simd.h" -c "$dep/.lake/build/ir/VbmSimd/$f.c" -o "$tmp/simd$f.o"; objs+=("$tmp/simd$f.o")
 done
 clang "${cf[@]}" -Wall -Wextra -Werror -c "${VBM_ABI_C:-abi/vbm_sse.c}" -o "$tmp/abi.o"; objs+=("$tmp/abi.o")
-clang "${cf[@]}" -Wall -Wextra -Werror -c "${VBM_RT_C:-runtime/rt.c}" -o "$tmp/rt.o"; objs+=("$tmp/rt.o")
+clang "${cf[@]}" -Wall -Wextra -Werror ${VBM_RT_C:+"-DVBM_RT_SOURCE=\"$VBM_RT_C\""} -c runtime/rt.c -o "$tmp/rt.o"; objs+=("$tmp/rt.o")
 for x in "$@"; do clang "${cf[@]}" -c "$x" -o "$tmp/x$(basename "$x").o"; objs+=("$tmp/x$(basename "$x").o"); done
 ld.lld -flavor wasm -error-limit=0 --no-entry --gc-sections --export-memory -z stack-size=1048576 --max-memory=2147483648 \
   --export=vbm_sse_new --export=vbm_sse_feed --export=vbm_sse_free --export=vbm_sse_wasm_alloc --export=vbm_sse_wasm_dealloc --export=vbm_sse_wasm_live ${VBM_LD_EXTRA:-} -o "$out" "${objs[@]}"

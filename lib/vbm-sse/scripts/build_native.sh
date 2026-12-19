@@ -29,7 +29,7 @@ for f in Spec Lanes Shims Find; do
 done
 # the shim is compiled as the scorecard compiles it: freestanding, with the Lean include directory only (lean_mini.h stands in for lean.h); the runtime with the stub headers
 clang "${arch[@]}" -ffreestanding -nostdlib -nostdinc -ffunction-sections -fdata-sections -O2 -fPIC -DNDEBUG -Wall -Wextra -Werror -I include -I "$tc/include" -c "${VBM_ABI_C:-abi/vbm_sse.c}" -o "$tmp/abi.o"; objs+=("$tmp/abi.o")
-clang "${cf[@]}" -Wall -Wextra -Werror -c "${VBM_RT_C:-runtime/rt.c}" -o "$tmp/rt.o"; objs+=("$tmp/rt.o")
+clang "${cf[@]}" -Wall -Wextra -Werror ${VBM_RT_C:+"-DVBM_RT_SOURCE=\"$VBM_RT_C\""} -c runtime/rt.c -o "$tmp/rt.o"; objs+=("$tmp/rt.o")
 for x in ${VBM_EXTRA_C:-}; do clang "${cf[@]}" -c "$x" -o "$tmp/x$(basename "$x").o"; objs+=("$tmp/x$(basename "$x").o"); done
 keep=(vbm_sse_new vbm_sse_feed vbm_sse_free ${VBM_KEEP:-})
 und_args=(); for k in "${keep[@]}"; do und_args+=(--undefined="$k"); done
