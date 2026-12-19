@@ -2,7 +2,7 @@
 
 A Server-Sent Events (SSE) stream reader whose correctness is a machine-checked theorem, written once in Lean 4. It implements the event-stream algorithm of the [HTML Standard](https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream) (sections 9.2.5 and 9.2.6): line splitting on CR, LF and CR LF, field parsing, the byte order mark, event dispatch, `id` and `retry`.
 
-> **Status: pre-release.** The specification, the reference reader, the incremental and array readers, their proofs, the C interface, the freestanding native library, the WebAssembly module and the generated Python and Rust bindings exist. Nothing is published to a package registry. Build from source.
+> **Status: source distribution.** The specification, the reference reader, the incremental and array readers, their proofs, the C interface, the freestanding native library, the WebAssembly module and the generated Python and Rust bindings exist. Nothing is published to a package registry. Build from source.
 
 ## What is proved
 
@@ -56,4 +56,4 @@ mise install
 mise exec -- scripts/tier1.sh      # the check: build with zero warnings, the guards and the real tests
 ```
 
-Requires [mise](https://mise.jdx.dev) (it installs the pinned Lean, 4.35.0), `git`, `python3` and a C compiler. Tier 1 also runs the WebAssembly test (`node`, 18 or later) and the Rust binding test (`cargo`, 1.78 or later: the lock file is version 4; a distribution's older cargo fails): a check whose tool is missing is a FAILURE, not a skip, unless you say `VBM_ALLOW_SKIP=1` (the skipped part is then named as not run; Tier 2 requires every tool). A run from a clean `ubuntu:24.04` with these installed and no network after the fetch passes Tier 1. Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). Licence: Apache-2.0 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).
+Requires [mise](https://mise.jdx.dev) (it installs the pinned Lean, 4.37.0), `git`, `python3` and a C compiler. Tier 1 also runs the WebAssembly test (`node`, 18 or later) and the Rust binding test (`cargo`, 1.78 or later: the lock file is version 4; a distribution's older cargo fails): a check whose tool is missing is a FAILURE, not a skip, unless you say `VBM_ALLOW_SKIP=1` (the skipped part is then named as not run; Tier 2 requires every tool). A run from a clean `ubuntu:24.04` with these installed and no network after the fetch passes Tier 1. Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). Licence: Apache-2.0 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).
