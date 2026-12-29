@@ -13,5 +13,6 @@ def ledger : List Obligation := [
   O "reverse-delta-invertible" (.proved [``VbmDocstoreProofs.diffReverse_applyReverse_exact]),
   O "digest-integrity" (.proved [``VbmDocstoreProofs.applyReverse_digest_integrity, ``VbmDocstoreProofs.verifyDigest_ok_iff]),
   O "cas-conflict-safety" (.proved [``VbmDocstoreProofs.put_cas_conflict_refused, ``VbmDocstoreProofs.put_cas_succeeds_advances]),
+  O "read-after-write" (.proved [``VbmDocstoreProofs.put_getRev_roundtrip]),
   O "history-monotonicity" (.proved [``VbmDocstoreProofs.put_history_monotonic, ``VbmDocstoreProofs.put_non_interference])
 ]
