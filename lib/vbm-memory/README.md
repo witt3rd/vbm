@@ -14,6 +14,16 @@ A specification, its proofs, a reference model (a small in-memory implementation
 
 The existing privacy rules still govern visibility across memory channels. Membership and recorded flow grants are not ownership or a right to write. Neither policy authenticates a network client.
 
+## Memory at an occasion of use
+
+Which histories must a reader distinguish at this decision? Supply a finite list of such pairs and the observations actually available in time to that reader. `Occasion.gaps` returns every supplied pair still indistinguishable. An unavailable path can be modeled by an explicit status, never assumed to have delivered its contents.
+
+- **Coverage.** No gaps exactly when each required pair differs on at least one delivered observation.
+- **Residual.** Adding observations need only separate the gaps left by the old ones, provided the old observations remain available unchanged. An integration that replaces or compresses them must be checked again against the original pairs.
+- **Necessity.** Given full coverage, a path is indispensable exactly when it alone distinguishes some required pair. This is relative to the other paths, not a minimum-cost claim.
+
+An arrival record cannot by itself tell a reader whether the arrival has already been acknowledged. The examples in `VbmMemoryProofs.Occasion` distinguish anticipation, arrival and acknowledgement. The results concern information available under the specified observations, not semantic accuracy, user intent, an obligation to greet, or whether any agent noticed the difference.
+
 ## Build and test
 
 Prerequisites: `git`, [mise](https://mise.jdx.dev). `mise exec -- scripts/tier1.sh` is the gate (Lean 4.35.0, pinned in `mise.toml`).

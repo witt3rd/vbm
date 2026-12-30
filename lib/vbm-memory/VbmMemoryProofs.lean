@@ -2,6 +2,7 @@ module
 
 public import VbmMemoryProofs.Authority
 public import VbmMemoryProofs.Note
+public import VbmMemoryProofs.Occasion
 public import VbmMemoryProofs.Bank
 public import VbmMemoryProofs.Attach
 public import VbmMemoryProofs.Privacy
