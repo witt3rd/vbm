@@ -16,6 +16,12 @@ inductive Lrel {α β : Type} (R : α → β → Prop) : List α → List β →
   | nil : Lrel R [] []
   | cons {a b as bs} : R a b → Lrel R as bs → Lrel R (a :: as) (b :: bs)
 
+theorem Lrel.length_eq {α β : Type} {R : α → β → Prop} {as : List α} {bs : List β}
+    (h : Lrel R as bs) : as.length = bs.length := by
+  induction h with
+  | nil => rfl
+  | cons _ _ ih => exact congrArg Nat.succ ih
+
 theorem Lrel.append {α β : Type} {R : α → β → Prop} {as as' : List α} {bs bs' : List β}
     (h1 : Lrel R as bs) (h2 : Lrel R as' bs') : Lrel R (as ++ as') (bs ++ bs') := by
   induction h1 with
@@ -253,7 +259,7 @@ theorem step_rel (cfg : Config) (s t : State) (e e' : Event) (hs : StateRel s t)
   subst hn
   have hp0 := hp
   cases hp <;> cases he <;>
-    (try (have h1 := any_failed_rel ‹Lrel ARel _ _›; have h2 := fixes_empty_rel ‹Lrel ARel _ _›)) <;>
+    (try (have h1 := any_failed_rel ‹Lrel ARel _ _›; have h2 := fixes_empty_rel ‹Lrel ARel _ _›; have h3 := Lrel.length_eq ‹Lrel ARel _ _›)) <;>
     simp_all [step, onPrepared, onWork, onValidated, onReviewed, onJudged, onPushed, close, ask, feedback, resumeOrFuse, blockedOut, Feedback.kind] <;>
     (repeat' split) <;> (try simp_all) <;> (try grind)
 

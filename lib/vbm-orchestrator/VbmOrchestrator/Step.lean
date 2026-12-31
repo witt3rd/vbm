@@ -61,9 +61,11 @@ def onValidated (cfg : Config) (s : State) (r : Nat) (d : Delivery) (v : Validat
   | .refused w, _ => close s (some (blockedOut .runFailed (orElse w "the lander refused the change")))
   | .unavailable why, _ => close s (some (blockedOut .runFailed (orElse why "the lander could not validate")))
 
-/-- Every reviewer answered. -/
+/-- One answer per configured slot (decision 0001, obligation 4). Refuse a
+partial or overfull batch before acting on findings. Slot identity and the
+review subject must be checked by the port before emitting this event. -/
 def onReviewed (cfg : Config) (s : State) (r : Nat) (d : Delivery) (c : String) (answers : List ReviewAnswer) : State × List Action :=
-  match answers.any answerFailed, answers.flatMap answerFixes with
+  match answers.any answerFailed || answers.length != cfg.reviewers.length, answers.flatMap answerFixes with
   | true, _ => close s (some (blockedOut .unableToReview "a reviewer could not be reached or its reply did not decode"))
   | false, [] => ({ s with phase := .pushing r d c }, [.push c])
   | false, fixes => feedback cfg s r (.findings fixes)

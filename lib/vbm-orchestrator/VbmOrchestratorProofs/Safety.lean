@@ -32,7 +32,7 @@ theorem step_wf (cfg : Config) (s : State) (e : Event) (h : s.phase.wf) : (step 
 
 theorem start_wf : start.1.phase.wf := by simp [start, Phase.wf]
 
-/-- **A task reports a landed commit only with a done-type outcome**: the worker said it was done, the lander validated, the reviewers cleared it. -/
+/-- **A task reports a landed commit only with a done-type outcome**: the worker said it was done. This invariant is not evidence of review. -/
 theorem landed_report_is_done (cfg : Config) (s s' : State) (e : Event) (acts : List Action) (o : Outcome) (sha : String)
     (hw : s.phase.wf) (hs : step cfg s e = (s', acts)) (h : Action.report o (some sha) ∈ acts) : outcomeIsDone o = true := by
   have := report_origin cfg s s' e acts o (some sha) hs h

@@ -1,6 +1,7 @@
 module
 
 public import VbmOrchestratorProofs.Machine
+public import VbmOrchestratorProofs.Council
 public import VbmOrchestratorProofs.Run
 public import VbmOrchestratorProofs.Safety
 public import VbmOrchestratorProofs.Shape
