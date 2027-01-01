@@ -79,7 +79,7 @@ structure CutoffConfig where
 ```
 Validated score cutoff (`0 ≤ minScore`) and optional `topK` cap, constructed via `CutoffConfig.make`.
 
-## Planned Modules & Properties to Prove
+## Modules and properties
 
 1. **Core Types (`VbmRank.Types`)**:
    - `RrfConfig.make` refuses `k = 0` with `.zeroRrfK` and accepts `k > 0`.
@@ -98,3 +98,5 @@ Validated score cutoff (`0 ≤ minScore`) and optional `topK` cap, constructed v
    - Non-negativity: weighted scores of non-negative item scores with non-negative channel weights remain non-negative.
    - Cutoff filtering: every retained item satisfies `cutoff.minScore ≤ item.score`, and `topK` caps the output length (`result.length ≤ k`).
    - Deterministic tie-breaking: output ordering is total, deterministic, and independent of channel permutation.
+
+4. **Budgeted batching (`VbmRank.Batch`)**: `splitBatches` greedily packs consecutive items by a caller-supplied natural cost and budget. Flattening returns the original ranked list, with no empty batch and no over-budget batch containing more than one item. This contract does not certify cost estimates or provider acceptance.

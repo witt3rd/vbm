@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Add opt-in lossless batching of ordered candidates with caller-defined costs. Prove exact reconstruction, nonempty batches and the singleton exception to the budget bound.
+
 ## 0.1.0
 
 - Initial release of `vbm-rank` in `lib/vbm-rank`:

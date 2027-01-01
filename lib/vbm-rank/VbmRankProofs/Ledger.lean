@@ -1,4 +1,5 @@
 import VbmRank.Types
+import VbmRankProofs.Batch
 import VbmRankProofs.Rrf
 import VbmRankProofs.MultiChannel
 import LandLedger
@@ -50,6 +51,7 @@ end VbmRank
 open Land.Ledger
 
 def ledger : List Obligation := [
+  O "lossless-budgeted-batches" (.proved [``VbmRank.splitBatches_spec, ``VbmRank.splitBatches_witness]),
   O "the-library-has-a-name" (.proved [``VbmRank.libraryName_nonempty]),
   O "rrf-config-valid" (.proved [``VbmRank.RrfConfig.default_k, ``VbmRank.RrfConfig.make_zero, ``VbmRank.RrfConfig.make_ok_witness]),
   O "channel-weight-nonneg" (.proved [``VbmRank.Channel.make_negative, ``VbmRank.Channel.make_ok_witness]),
