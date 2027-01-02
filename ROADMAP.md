@@ -1,5 +1,7 @@
 # VBM roadmap: the next verified bare-metal libraries (draft, revision 2)
 
+Read the [mission](MISSION.md) and [acceptance scorecard](USER_STORIES.md) first. The library sequence below is historical design guidance, not a backlog. At `9dd238f`, 23 family cards exist and all 22 library toolchain files specify Lean 4.37.0. JSON, SSE, RT, JSON-RPC, ACP, MCP and journal already have family cards; HTTP/1, OAuth, URI, baseN and land have external registry entries instead. Neither listing establishes completion. Other proposals remain uncommitted here; consult the [registry](README.md#registry) for current membership.
+
 Status: draft, revised 2026-11-12. The tooling layers drawn below are built (one way to land, vendor, pin and release across twelve repositories; see docs/family-design.md), and so are the libraries already released; none of the libraries LISTED below as next is. It lists the libraries we intend to write next in the `vbm-<name>` family, in dependency order, with an honest estimate of what each can prove, what it cannot, and how it is likely to score.
 
 ## Landing infrastructure: verify first, consolidate second
